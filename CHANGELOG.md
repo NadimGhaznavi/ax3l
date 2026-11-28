@@ -9,6 +9,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.5.10] - 2026-11-28 @ 15:58
+
 ### Summary
 
 Clarify how plotted score percentiles relate to each run's high score.

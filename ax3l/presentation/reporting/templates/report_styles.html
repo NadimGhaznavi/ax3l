@@ -59,6 +59,15 @@
       .experiment-board { grid-column: auto; grid-row: auto; }
     }
     .report-links a { border: 0; padding: 0; overflow-wrap: anywhere; }
+    .settings-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem; padding: 1rem; }
+    .reasoning-toggle { display: inline-flex; align-items: center; gap: .75rem; cursor: pointer; }
+    .reasoning-toggle input { appearance: none; position: relative; margin: 0; width: 2.75rem; height: 1.5rem; border: 1px solid var(--border); border-radius: 1rem; background: #35495e; cursor: pointer; }
+    .reasoning-toggle input::before { content: ''; position: absolute; top: .2rem; left: .2rem; width: .95rem; height: .95rem; border-radius: 50%; background: var(--text); }
+    .reasoning-toggle input:checked { background: #24754d; }
+    .reasoning-toggle input:checked::before { left: 1.45rem; }
+    .reasoning-toggle input:focus-visible { outline: 2px solid var(--link); outline-offset: 3px; }
+    .reasoning-toggle input:disabled { opacity: .6; cursor: wait; }
+    #simulation-settings-status { color: var(--muted); }
     .experiment-views { padding: 1rem; }
     .experiment-views > header { border: 0; margin: 0 0 1rem; padding: 0; }
     .experiment-views h2 { padding: 0; border: 0; background: transparent; font-size: 1.3rem; }

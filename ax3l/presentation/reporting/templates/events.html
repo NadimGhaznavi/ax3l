@@ -52,6 +52,16 @@
     </figure>
     </div>
   </section>
+  <section class="simulation-settings" aria-labelledby="simulation-settings-title">
+    <h2 id="simulation-settings-title">Simulation Settings</h2>
+    <div class="settings-controls">
+      <label class="reasoning-toggle" for="show-reasoning">
+        <input id="show-reasoning" type="checkbox" role="switch"{% if show_reasoning %} checked{% endif %}>
+        <span>Show reasoning</span>
+      </label>
+      <span id="simulation-settings-status" role="status"></span>
+    </div>
+  </section>
   <section class="experiment-views" aria-labelledby="view-status-title">
     <header>
       <h2 id="view-status-title">Experiment Status</h2>
@@ -127,6 +137,33 @@
       lastRefreshed.textContent = `Last Refresh: ${timestamp.slice(0, 10)} ${timestamp.slice(11, 19)} UTC`;
     }
     updateLastRefreshed();
+
+    const showReasoning = document.querySelector('#show-reasoning');
+    const settingsStatus = document.querySelector('#simulation-settings-status');
+    let settingsRevision = 0;
+    showReasoning.addEventListener('change', async () => {
+      const selected = showReasoning.checked;
+      settingsRevision += 1;
+      showReasoning.disabled = true;
+      settingsStatus.textContent = 'Saving…';
+      const request = new AbortController();
+      const timeout = window.setTimeout(() => request.abort(), {{ request_timeout_seconds | tojson }} * 1000);
+      try {
+        const response = await fetch('/simulation-settings', {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ show_reasoning: selected }), signal: request.signal
+        });
+        if (!response.ok) throw new Error(`HTTP ${response.status}`);
+        settingsStatus.textContent = 'Saved.';
+      } catch (error) {
+        showReasoning.checked = !selected;
+        settingsStatus.textContent = 'Unable to save. Try again.';
+      } finally {
+        window.clearTimeout(timeout);
+        settingsRevision += 1;
+        showReasoning.disabled = false;
+      }
+    });
 
     const interval = document.querySelector('#refresh-interval');
     const status = document.querySelector('#refresh-status');
@@ -236,6 +273,7 @@
     initializeFilters();
 
     async function refreshEvents(currentGeneration) {
+      const currentSettingsRevision = settingsRevision;
       const request = new AbortController();
       controller = request;
       const timeout = window.setTimeout(() => request.abort(), {{ request_timeout_seconds | tojson }} * 1000);
@@ -270,6 +308,9 @@
         document.querySelector('#experiment-cycles').textContent = page.querySelector('#experiment-cycles').textContent;
         document.querySelector('#games-played').textContent = page.querySelector('#games-played').textContent;
         document.querySelector('#moves-made').textContent = page.querySelector('#moves-made').textContent;
+        if (!showReasoning.disabled && currentSettingsRevision === settingsRevision) {
+          showReasoning.checked = page.querySelector('#show-reasoning').checked;
+        }
         const currentBoard = document.querySelector('#current-board');
         const nextBoard = page.querySelector('#current-board');
         if (currentBoard.querySelector('img')?.getAttribute('src') !== nextBoard.querySelector('img')?.getAttribute('src') || !currentBoard.querySelector('img')) {

@@ -14,6 +14,9 @@ class ExperimentFixture(unittest.TestCase):
         self.snake = FakeSnake((10,) + (9,) * 100)
         self.model = FixtureLLM()
         self.enterContext(patch('ax3l.app.experiment.ExperimentLoop.ExperimentDb', return_value=self.store))
+        self.settings = self.enterContext(patch(
+            'ax3l.app.experiment.ExperimentLoop.SimulationSettingsDb')).return_value
+        self.settings.show_reasoning.return_value = True
         self.enterContext(patch('ax3l.app.experiment.ExperimentLoop.EventLogDb',
                                return_value=MemoryEvents(self.log)))
         self.shuffle = self.enterContext(patch('ax3l.app.experiment.ExperimentLoop.shuffle',

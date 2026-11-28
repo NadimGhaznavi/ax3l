@@ -175,6 +175,7 @@ exec /usr/bin/systemd-analyze "$@"
                                'constants/DScoreDistribution.py',
                                'presentation/reporting/PresentationValues.py', 'app/reporting/ReportBackground.py',
                                'app/experiment/ExperimentLoop.py', 'interface/database/ExperimentDb.py',
+                               'interface/database/SimulationSettingsDb.py',
                                'interface/ViewConversation.py', 'entities/ExperimentState.py',
                                'entities/ExperimentView.py', 'entities/ViewProposal.py', 'entities/ConversationTimer.py',
                                'presentation/ViewPrompts.py',

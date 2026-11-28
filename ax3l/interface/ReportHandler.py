@@ -1,6 +1,7 @@
 """Translate HTTP requests into reporting queries and HTML responses."""
 
 from http.server import BaseHTTPRequestHandler
+import json
 import logging
 import re
 from time import perf_counter
@@ -54,6 +55,38 @@ class ReportHandler(BaseHTTPRequestHandler):
             elapsed = perf_counter() - started
             if elapsed >= 1:
                 logging.warning("Report %s took %.3f seconds", self.path, elapsed)
+        self._send_body(body, content_type)
+
+    def do_POST(self):
+        try:
+            if urlsplit(self.path).path != "/simulation-settings":
+                raise ReportRequestError(404, "Not Found")
+            if self.headers.get_content_type() != "application/json":
+                raise ReportRequestError(415, "Expected application/json")
+            try:
+                length = int(self.headers.get("Content-Length", "0"))
+            except ValueError as error:
+                raise ReportRequestError(400, "Invalid content length") from error
+            if length < 1 or length > 1024:
+                raise ReportRequestError(400, "Settings body must contain 1 to 1024 bytes")
+            try:
+                settings = json.loads(self.rfile.read(length))
+            except (ValueError, UnicodeDecodeError) as error:
+                raise ReportRequestError(400, "Invalid JSON settings") from error
+            if (not isinstance(settings, dict) or set(settings) != {"show_reasoning"}
+                    or type(settings["show_reasoning"]) is not bool):
+                raise ReportRequestError(400, "show_reasoning must be a boolean")
+            self.reports.set_show_reasoning(settings["show_reasoning"])
+        except ReportRequestError as error:
+            self.send_error(error.status, error.message)
+            return
+        except Exception:
+            logging.exception("Unable to save simulation settings")
+            self.send_error(500, "Unable to save simulation settings")
+            return
+        self._send_body(json.dumps(settings).encode("utf-8"), "application/json")
+
+    def _send_body(self, body: bytes, content_type: str) -> None:
         try:
             self.send_response(200)
             self.send_header("Content-Type", content_type)

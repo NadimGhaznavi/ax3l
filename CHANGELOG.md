@@ -9,6 +9,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.5.10] - 2026-11-28 @ 15:58
+
+### Summary
+
+Clarify how plotted score percentiles relate to each run's high score.
+
+### Changed
+
+- Add one sentence before the image reference in every selection and evaluation
+  prompt explaining the 150-epoch score buckets, percentile interpolation,
+  placement at each bucket's final epoch, and the high score across the full run.
+
 ## [0.5.9] - 2026-11-28 @ 15:48
 
 ### Changed

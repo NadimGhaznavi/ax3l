@@ -67,11 +67,13 @@ class DEventCategory:
         COMPARED = "configuration_compared"
         GOLDEN_CREATED = "golden_config_created"
         STATE_SAVED = "view_experiment_state_saved"
+        SIMULATION_SETTINGS_UPDATED = "simulation_settings_updated"
         LABELS = {
             PROPOSAL_ACCEPTED: "Proposal accepted",
             COMPARED: "Compared",
             GOLDEN_CREATED: "Golden created",
             STATE_SAVED: "View experiment saved",
+            SIMULATION_SETTINGS_UPDATED: "Simulation settings updated",
         }
 
     ALL = (Conversation, LLM, Tool, SnakeLab, Configuration)

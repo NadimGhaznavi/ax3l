@@ -17,6 +17,7 @@ from ax3l.app.experiment.ConfigurationLog import ConfigurationLog
 from ax3l.interface.database.DbMgr import DbMgr
 from ax3l.interface.database.EventLogDb import EventLogDb
 from ax3l.interface.database.ExperimentDb import ExperimentDb
+from ax3l.interface.database.SimulationSettingsDb import SimulationSettingsDb
 from ax3l.constants.DAx3l import DAx3l
 from ax3l.constants.DEventCategory import DEventCategory as Events
 from ax3l.constants.DSnakeLab import DSnakeLab
@@ -35,6 +36,7 @@ class ExperimentLoop:
     def __init__(self, db: DbMgr, llm: LLM, snake: SnakeLab):
         self._snake = snake
         self._store = ExperimentDb(db)
+        self._settings = SimulationSettingsDb(db)
         self._events = EventLogDb(db)
         self._configuration_log = ConfigurationLog(self._events)
         self._conversation = ViewConversation(llm, self._events)
@@ -179,7 +181,8 @@ class ExperimentLoop:
         context = self._result_context(name, state.reference_run_id, state.latest_run_id)
         context.update(previous_hypothesis=proposal.hypothesis,
                        previous_values=parameter_comparison(context["reference_config"], proposal.values))
-        content = self._prompts.render_evaluation(VIEWS[name], context)
+        content = self._prompts.render_evaluation(
+            VIEWS[name], context, show_reasoning=self._settings.show_reasoning())
         observation = self._conversation.evaluate(VIEWS[name], content, state.experiment_id)
         state.observations[name] = observation
         if state.latest_run_id == state.golden_run_id:
@@ -209,7 +212,7 @@ class ExperimentLoop:
                        historical_simulation_data=historical_values(
                            view, self._snake.get_scored_runs(state.config["seed"])))
         prompt = self._prompts.render(view, context, no_history=no_history, duplicate=revising,
-                                      invalid=correcting)
+                                      invalid=correcting, show_reasoning=self._settings.show_reasoning())
         proposal = self._conversation.propose(view, prompt, state.experiment_id)
         if revising:
             proposal = ViewProposal(proposal.hypothesis, {**state.proposals[name].values, **proposal.values})

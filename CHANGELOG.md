@@ -9,6 +9,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.5.11] - 2026-11-28 @ 16:28
+
+### Summary
+
+Control whether Qwen is asked to show reasoning from the reporting page.
+
+### Added
+
+- Add a Simulation Settings section between Current Experiment and Experiment
+  Status with a persistent Show reasoning toggle, enabled by default.
+- When disabled, append “Do not show your reasoning, just submit your results
+  using the appropriate tool.” to selection and evaluation prompts across all
+  views. Read the shared setting when each new conversation is built.
+
 ## [0.5.10] - 2026-11-28 @ 15:58
 
 ### Summary

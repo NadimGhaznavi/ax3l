@@ -64,6 +64,13 @@ when matching configurations already exist.
 
 ### Result evaluation
 
+The reporting page's **Simulation Settings** section includes **Show reasoning**,
+enabled by default. Turning it off appends “Do not show your reasoning, just
+submit your results using the appropriate tool.” to all views' selection and
+evaluation prompts. The setting is stored in the shared event database and
+survives service restarts. Changes apply when the next conversation is built;
+conversations already in progress keep their original prompt.
+
 After each candidate run, the system applies the golden rule and runs the active
 view's evaluation. It receives that candidate's hypothesis, chosen settings,
 reference and candidate high scores, and a per-view image of recorded results.

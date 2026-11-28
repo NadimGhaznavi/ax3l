@@ -72,7 +72,7 @@ def complete_candidate(data, score=12, phase='evaluating'):
 
 def render_status(data, events=()):
     return ReportRenderer().recent(dict(
-        experiment=data, events=events, current_run=None, current_board_gif_url=None,
+        experiment=data, events=events, current_run=None, current_board_gif_url=None, show_reasoning=True,
         snake_lab_status='Idle', high_score=None, all_time_high_score=None,
         experiment_cycles=0, simulations_submitted=0, games_played=0, moves_made=0,
     )).decode()
@@ -430,8 +430,9 @@ class ExperimentStatusTests(unittest.TestCase):
         snake.get_run_result.side_effect = runs.__getitem__
         background.status.return_value = dict(snake_lab_status='Running Simulation', all_time_high_score=10)
         background.episode_totals.return_value = {}
-        with patch('ax3l.app.reporting.Reports.DbMgr'), patch('ax3l.app.reporting.Reports.EventLogDb') as log, \
+        with patch('ax3l.app.reporting.Reports.DbMgr') as db, patch('ax3l.app.reporting.Reports.EventLogDb') as log, \
                 patch('ax3l.app.reporting.Reports.ExperimentStatusDb') as status:
+            db.return_value.query.return_value = []
             log.return_value.recent.return_value = []
             log.return_value.current_golden_config.return_value = None
             status.return_value.read.return_value = data

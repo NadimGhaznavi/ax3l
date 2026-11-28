@@ -28,6 +28,9 @@ Use the 'timer' tool to check how long you have been working on this task. The t
 
 ### Parameters
 
+The EpsilonNice feature is a late stage exploration parameter. The probability setting determintes how often the exploration occurs. The steps are the number of safe (no collision) steps that are taken when EpsilonNice is triggered.
+
+
 ```json
 {{ previous_values | tojson(indent=2) }}
 ```

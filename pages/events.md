@@ -45,9 +45,14 @@ and their validated results use the Tool category.
 | `simulation_failed` | SnakeLab |
 | `simulation_restarted` | SnakeLab |
 | `view_experiment_state_saved` | Configuration |
+| `simulation_settings_updated` | Configuration |
 | `proposal_accepted` | Configuration |
 | `configuration_compared` | Configuration |
 | `golden_config_created` | Configuration |
+
+`simulation_settings_updated` stores the reporting page's Show reasoning choice
+as JSON (`show_reasoning`: `true` or `false`). The most recent event controls
+new selection and evaluation prompts; without one, reasoning remains enabled.
 
 Each inference request creates one `llm_response_captured` event, shown as
 **Captured output**. Its JSON message holds the accumulated streamed reasoning,

@@ -8,6 +8,7 @@ from ax3l.app.reporting.ReportBackground import ReportBackground
 from ax3l.interface.database.DbMgr import DbMgr
 from ax3l.interface.database.EventLogDb import EventLogDb
 from ax3l.interface.database.ExperimentStatusDb import ExperimentStatusDb
+from ax3l.interface.database.SimulationSettingsDb import SimulationSettingsDb
 from ax3l.interface.SimulationGifStore import SimulationGifStore
 from ax3l.interface.SnakeLab import SnakeLab
 
@@ -44,6 +45,7 @@ class Reports:
             events = log.recent()
             golden = log.current_golden_config()
             experiment = ExperimentStatusDb(db).read()
+            show_reasoning = SimulationSettingsDb(db).show_reasoning()
         state = experiment["state"]
         runs = {run_id: self._snake.get_run_result(run_id)
                 for run_id in dict.fromkeys((state.reference_run_id, state.run_id))
@@ -62,8 +64,13 @@ class Reports:
             default=None,
         )
         return dict(events=events, experiment=experiment, high_score=score, current_run=current,
+                    show_reasoning=show_reasoning,
                     current_board_gif_url=self.animation_url(golden["process_id"], current["id"])
                     if current else None, **totals)
+
+    def set_show_reasoning(self, show_reasoning: bool) -> None:
+        with self._database() as db:
+            SimulationSettingsDb(db).set_show_reasoning(show_reasoning)
 
     def event(self, event_id: int) -> dict | None:
         with self._events() as log:

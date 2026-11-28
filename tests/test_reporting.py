@@ -84,6 +84,7 @@ class CapturedOutputHttpTests(unittest.TestCase):
         reports.event.side_effect = lambda event_id: self.event if event_id == 181 else None
         reports.recent.side_effect = lambda: dict(
             events=[self.event], experiment=dict(state=None), current_run=None,
+            show_reasoning=True,
             snake_lab_status='Idle', high_score=None, all_time_high_score=None,
             experiment_cycles=0, simulations_submitted=0, games_played=0, moves_made=0)
         server = make_server('127.0.0.1', 0)
@@ -191,7 +192,7 @@ class ExperimentStatusTests(unittest.TestCase):
                              category='Conversation', name='prompt_sent', source_name='GoldenConfig',
                              parameter=parameter, content='Choose a value.', prompt_text='Choose a value.')
                 page = templates.get_template('events.html').render(
-                    events=[event], high_score=None, all_time_high_score=None,
+                    events=[event], high_score=None, all_time_high_score=None, show_reasoning=True,
                     experiment_cycles=0, simulations_submitted=0, games_played=0, moves_made=0,
                     experiment_totals=dict(elapsed='—', input_tokens=None, output_tokens=None),
                     experiment_sections=[], experiment_summary=dict(title='No active experiment',

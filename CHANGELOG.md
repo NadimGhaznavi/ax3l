@@ -9,6 +9,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.5.11] - 2026-11-28 @ 16:28
+
 ### Summary
 
 Control whether Qwen is asked to show reasoning from the reporting page.

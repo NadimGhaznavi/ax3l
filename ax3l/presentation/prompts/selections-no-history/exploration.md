@@ -36,6 +36,8 @@ The attached image shows the baseline run in orange.
 
 ## Parameters to tune
 
+The EpsilonNice feature is a late stage exploration parameter. The probability setting determintes how often the exploration occurs. The steps are the number of safe (no collision) steps that are taken when EpsilonNice is triggered.
+
 ```json
 {{ parameters | tojson(indent=2) }}
 ```

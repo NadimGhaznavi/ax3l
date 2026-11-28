@@ -33,6 +33,8 @@ The JSON below shows the changes that were made. Sometimes the hypothesis doesn'
 - Golden high score: {{ reference_high_score }}
 - Latest high score: {{ latest_high_score }}
 
+Each score point shows the linearly interpolated 90th or 25th percentile of episode scores in a consecutive, non-overlapping 150-epoch bucket (the final bucket may be shorter), plotted at the bucket's last epoch; the reported high score is the best single-episode score across the entire run.
+
 The attached image compares Golden (orange) and Latest (blue).
 
 ## Submit Observations

@@ -94,12 +94,17 @@ def render_distribution(scores: dict[int, int | None]) -> bytes:
     images = [image.quantize(palette=palette, dither=Image.Dither.NONE) for image in images]
     output = BytesIO()
     images[0].save(output, format='GIF', save_all=True, append_images=images[1:],
-                   duration=[2000] * (len(images) - 1) + [5000], loop=0, disposal=2)
+                   duration=[DScoreDistribution.FRAME_SECONDS * 1000] * (len(images) - 1)
+                   + [DScoreDistribution.FINAL_FRAME_SECONDS * 1000], loop=0, disposal=2)
     return output.getvalue()
 
 
 def distribution(scores: dict[int, int | None]) -> dict:
     """Keep the animation and page counts in the same database snapshot."""
+    checkpoint_count = max(scores, default=0) // DScoreDistribution.CHECKPOINT_INTERVAL
+    playback_seconds = ((checkpoint_count + 1) * DScoreDistribution.FRAME_SECONDS
+                        + DScoreDistribution.FINAL_FRAME_SECONDS)
     return dict(total=len(scores), scored=sum(score is not None for score in scores.values()),
                 checkpoint_interval=DScoreDistribution.CHECKPOINT_INTERVAL,
+                refresh_seconds=max(DScoreDistribution.REFRESH_SECONDS, playback_seconds),
                 animation=b64encode(render_distribution(scores)).decode('ascii'))

@@ -9,7 +9,7 @@
 <body class="chart-page score-distribution-page">
   <header><h1>Score Distribution Histogram</h1><a href="/">Back to event log</a></header>
   <section class="report-description" aria-label="About the histogram">
-  <p>
+  <p id="distribution-summary">
     All simulations: {{ total }} ({{ scored }} scored).
   </p>
 
@@ -18,15 +18,48 @@
     for two seconds each. All simulations, including the partial block, appear for five seconds before restarting.
     The final all-simulations distribution sets fixed X and Y axes for every frame.
     Blue bars count the latest high scores; unscored runs are excluded from bars.
-    Reload to refresh.
+    Scores refresh automatically, allowing at least one complete animation before checking for updates.
   </p>
   </section>
-  <main class="panel">
+  <p id="distribution-refresh-status" role="status"></p>
+  <noscript>Reload to refresh the scores.</noscript>
+  <main class="panel" data-refresh-seconds="{{ refresh_seconds }}">
     <img class="score-distribution" width="800" height="480" src="data:image/gif;base64,{{ animation }}"
          alt="Cumulative score distribution every {{ checkpoint_interval }} simulation IDs, followed by all {{ total }} simulations ({{ scored }} scored). Fixed X and Y axes based on all simulations. Each frame includes its range and counts.">
     {% if not scored %}
     <p>No scores recorded yet.</p>
     {% endif %}
   </main>
+  <script>
+    const panel = document.querySelector('main');
+    const summary = document.querySelector('#distribution-summary');
+    const status = document.querySelector('#distribution-refresh-status');
+
+    async function refreshDistribution() {
+      const request = new AbortController();
+      const timeout = window.setTimeout(() => request.abort(), {{ request_timeout_seconds | tojson }} * 1000);
+      try {
+        const response = await fetch(window.location.href, {
+          cache: 'no-store', signal: request.signal
+        });
+        if (!response.ok) throw new Error(`HTTP ${response.status}`);
+        const page = new DOMParser().parseFromString(await response.text(), 'text/html');
+        const nextPanel = page.querySelector('main');
+        if (panel.querySelector('img').getAttribute('src') !== nextPanel.querySelector('img').getAttribute('src')) {
+          panel.replaceChildren(...nextPanel.childNodes);
+        }
+        panel.dataset.refreshSeconds = nextPanel.dataset.refreshSeconds;
+        summary.textContent = page.querySelector('#distribution-summary').textContent;
+        status.textContent = '';
+      } catch (error) {
+        status.textContent = 'Unable to refresh. Showing the last loaded scores; retrying automatically.';
+      } finally {
+        window.clearTimeout(timeout);
+        window.setTimeout(refreshDistribution, Number(panel.dataset.refreshSeconds) * 1000);
+      }
+    }
+
+    window.setTimeout(refreshDistribution, Number(panel.dataset.refreshSeconds) * 1000);
+  </script>
 </body>
 </html>

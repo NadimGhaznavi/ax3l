@@ -9,6 +9,23 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [5.0.13] - 2026-11-28 @ 22:11
+
+### Changed
+
+- Increased max length of LLM hypothesis from 280 to 400:
+  - This is the HYPOTHESIS_MAX_LENGTH and OBSERVATIONS_MAX_LENGTH settings.
+
+### Summary
+
+Keep the animated score histogram up to date while its reporting page is open.
+
+### Fixed
+
+- Refresh histogram scores automatically after at least one full animation and
+  60 seconds. Update the GIF and counts together when scores change, preserve
+  unchanged playback, and retain the current chart while retrying failed refreshes.
+
 ## [0.5.11] - 2026-11-28 @ 16:28
 
 ### Summary

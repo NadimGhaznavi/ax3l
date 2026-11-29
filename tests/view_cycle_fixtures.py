@@ -3,6 +3,7 @@
 from copy import deepcopy
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import json
+from pathlib import Path
 import re
 from threading import Event, Thread
 from uuid import uuid4
@@ -11,6 +12,10 @@ import zmq
 
 from ax3l.entities.ExperimentView import VIEWS
 from ax3l.interface.LLM import LLM
+
+
+DUPLICATE_NOTICE = (Path(__file__).resolve().parents[1] /
+                    'ax3l/presentation/prompts/common/duplicate-configuration.md').read_text().splitlines()[0]
 
 
 class MemoryLog:
@@ -208,7 +213,7 @@ class LocalLLM:
         parameters = json.loads(re.findall(r'```json\n(.*?)\n```', tuning, re.S)[0])
         primary = next(iter(changed))
         current = parameters[primary]['value']
-        if current == changed[primary] or text.startswith('This configuration is a duplicate,'):
+        if current == changed[primary] or text.startswith(DUPLICATE_NOTICE):
             changed[primary] = {'reward-signals': current + 1,
                                'architecture': current + 8,
                                'training': current / 2,

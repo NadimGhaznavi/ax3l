@@ -9,6 +9,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Summary
+
+Keep conversation tests aligned with configured text limits and prompt notices.
+
+### Fixed
+
+- Derive overlong hypotheses, observations, and expected length feedback from
+  the configured limits in boundary, timer, restart, and integration tests.
+- Read the duplicate-configuration notice from its template in test fixtures
+  and assertions so repeated revisions continue to propose different values.
+
 ## [5.0.14] - 2026-11-29 @ 00:10
 
 ### Summary

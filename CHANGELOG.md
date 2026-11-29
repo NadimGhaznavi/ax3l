@@ -9,6 +9,27 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [5.0.17] - 2026-11-29 @ 08:14
+
+### Summary
+
+Clarify Simulation Settings and align the Experiment Status layout.
+
+### Added
+
+- Add a reminder in Simulation Settings to also adjust the llama-server settings.
+
+### Changed
+
+- Make Simulation collapsible with the conversation panels, retaining its state
+  on refresh and including it in Expand all and Collapse all.
+- Move Totals below Evaluation for every view and align fixed-width title,
+  Tokens in, Tokens out, and Elapsed time columns across the status rows.
+
+### Fixed
+
+- Refresh the event-log entry count without replacing the Simulation Settings reminder.
+
 ## [5.0.16] - 2026-11-29 @ 07:03
 
 ### Summary

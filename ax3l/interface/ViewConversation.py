@@ -47,9 +47,11 @@ class ViewConversation:
         self._llm = llm
         self._events = events
         self._prompts = ViewPrompts()
+        self._selection_timer: ConversationTimer | None = None
 
     def propose(self, view: ExperimentView, prompt: str | list[dict],
-                experiment_id: str) -> ViewProposal:
+                experiment_id: str, *, continue_timer: bool = False) -> ViewProposal:
+        """Request a proposal, retaining the selection deadline for revisions."""
         schema = dict(type="object", additionalProperties=False,
                       required=["hypothesis", "values"], properties={
             "hypothesis": dict(type="string", minLength=1, pattern=r"\S",
@@ -64,22 +66,30 @@ class ViewConversation:
         # can be returned as tool feedback without accepting the proposal.
         arguments_schema["properties"]["values"] = {}
 
-        return self._request(view, prompt, schema, "submit_view", "Tuning",
-                             "Record your next hypothesis and proposed parameter values.", experiment_id,
-                             lambda arguments: ViewProposal(**arguments), arguments_schema=arguments_schema)
+        timer = self._selection_timer if continue_timer else None
+        # A failed conversation must leave the next attempt with a fresh timer.
+        self._selection_timer = None
+        proposal, self._selection_timer = self._request(
+            view, prompt, schema, "submit_view", "Tuning",
+            "Record your next hypothesis and proposed parameter values.", experiment_id,
+            lambda arguments: ViewProposal(**arguments), arguments_schema=arguments_schema, timer=timer)
+        return proposal
 
     def evaluate(self, view: ExperimentView, content: list[dict], experiment_id: str) -> str:
         schema = dict(type="object", additionalProperties=False, required=["observations"], properties={
             "observations": dict(type="string", minLength=1, pattern=r"\S",
                                  maxLength=DViewConversation.OBSERVATIONS_MAX_LENGTH),
         })
-        return self._request(view, content, schema, "submit_observations", "Evaluating",
-                             "Record short observations about the results against the hypothesis.",
-                             experiment_id, lambda arguments: arguments["observations"], arguments_schema=schema)
+        observations, _ = self._request(
+            view, content, schema, "submit_observations", "Evaluating",
+            "Record short observations about the results against the hypothesis.",
+            experiment_id, lambda arguments: arguments["observations"], arguments_schema=schema)
+        return observations
 
     def _request(self, view: ExperimentView, content: str | list[dict], schema: dict, tool_name: str,
                  action: str, description: str, experiment_id: str,
-                 accept: Callable[[dict], Result], *, arguments_schema: dict) -> Result:
+                 accept: Callable[[dict], Result], *, arguments_schema: dict,
+                 timer: ConversationTimer | None = None) -> tuple[Result, ConversationTimer]:
         tool = dict(type="function", function=dict(
             name=tool_name, description=description, parameters=schema,
         ))
@@ -89,7 +99,6 @@ class ViewConversation:
             name="timer", description=f"Check the {stage} countdown (MM:SS). Negative values show time past zero.",
             parameters=timer_schema,
         ))]
-        timer = None
         conversation = self._events.log(Events.Conversation.STARTED, Events.Conversation.CATEGORY, "INFO",
                                     f"{action} {view.name} with {self._llm.url}.", process_id=experiment_id)
 
@@ -164,7 +173,7 @@ class ViewConversation:
                         result = accept(arguments)
                         log(Events.Tool, Events.Tool.COMPLETED,
                             json.dumps(dict(status="accepted", **arguments), allow_nan=False))
-                        return result
+                        return result, timer
                     log(Events.Tool, Events.Tool.FAILED, feedback, "WARNING")
                 messages.append(assistant)
                 message = dict(role="tool", tool_call_id=call["id"], content=feedback)

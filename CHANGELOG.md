@@ -9,6 +9,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Summary
+
+Keep the selection countdown running while rejected configurations are corrected.
+
+### Changed
+
+- HTTP_TIMEOUT_SECONDS from 1800 to 900 seconds (15 min).
+
+### Fixed
+
+- Preserve the original countdown across duplicate-configuration revisions and
+  invalid-parameter corrections, including when the countdown has passed zero.
+  New selections, evaluations, and retries after timeouts or restarts still
+  start a fresh countdown.
+
 ## [5.0.13] - 2026-11-28 @ 22:11
 
 ### Changed

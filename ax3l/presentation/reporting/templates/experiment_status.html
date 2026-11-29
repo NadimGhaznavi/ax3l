@@ -7,7 +7,7 @@
 {%- endmacro %}
 {% macro simulation_status(simulation) -%}
 <details class="view-section view-simulation" id="simulation-status" data-experiment-id="{{ experiment_id }}" open>
-  <summary><span class="view-heading"><span class="view-title" id="simulation-status-title">{{ 'Baseline simulation' if simulation.baseline else 'Simulation' }}</span>{{ metrics() }}<span class="view-state{% if simulation.status in ('Failed', 'Cancelled') %} failed{% endif %}">{{ simulation.status }}</span></span></summary>
+  <summary><span class="view-heading"><span class="view-title" id="simulation-status-title">{{ 'Baseline simulation' if simulation.baseline else 'Simulation' }}</span>{{ metrics(simulation) }}<span class="view-state{% if simulation.status in ('Failed', 'Cancelled') %} failed{% endif %}">{{ simulation.status }}</span></span></summary>
   <div class="view-body">
     <div class="view-scores">
       {% if not simulation.baseline %}<span>Baseline high score: <strong>{{ '{:,}'.format(simulation.reference_score) if simulation.reference_score is not none else '—' }}</strong></span>{% endif %}

@@ -9,6 +9,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Summary
+
+Show simulation runtime in Experiment Status and include it in elapsed totals.
+
+### Fixed
+
+- Read simulation elapsed time from SnakeLab's run timestamps, updating active
+  runs on refresh and retaining the recorded duration for finished runs.
+- Display simulation runtime for candidate and baseline runs, and include the
+  candidate's duration in the experiment's total elapsed time.
+
 ## [5.0.18] - 2026-11-29 @ 08:29
 
 ### Summary

@@ -122,14 +122,17 @@ class SnakeLabDb:
 
     def get_run_result(self, run_id: str) -> dict | None:
         rows = self._db.query(
-            "SELECT r.run_id, r.status, r.high_score, c.* FROM simulation_runs r "
+            "SELECT r.run_id, r.status, r.high_score, "
+            "GREATEST(0, TIMESTAMPDIFF(SECOND, r.started_at, COALESCE(r.completed_at, "
+            "CASE WHEN r.status IN ('running', 'paused', 'cancelling') "
+            "THEN CURRENT_TIMESTAMP(6) END))) AS elapsed_seconds, c.* FROM simulation_runs r "
             "JOIN configurations c ON c.run_id = r.run_id WHERE r.run_id = %s",
             (run_id,),
         )
         if not rows:
             return None
         row = rows[0]
-        return {**{key: row[key] for key in ("run_id", "status", "high_score")},
+        return {**{key: row[key] for key in ("run_id", "status", "high_score", "elapsed_seconds")},
                 "config": _config_from_row(row)}
 
 

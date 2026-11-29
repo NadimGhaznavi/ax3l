@@ -2,6 +2,7 @@
 
 import os
 from copy import deepcopy
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 import unittest
 from unittest.mock import patch
@@ -175,7 +176,8 @@ class SnakeLabDbTests(unittest.TestCase):
         self.addCleanup(lambda: db.close() if db._connection.open else None)
         db.execute("""CREATE TEMPORARY TABLE simulation_runs (
             id INT AUTO_INCREMENT PRIMARY KEY, run_id CHAR(36),
-            status VARCHAR(16), high_score INT NULL)""")
+            status VARCHAR(16), high_score INT NULL,
+            started_at DATETIME(6), completed_at DATETIME(6))""")
         schema = (Path(__file__).resolve().parents[1] /
                   "pages/snake-lab/database-v3.sql").read_text()
         schema = schema[schema.index("CREATE TABLE"):schema.index(",\n\n    CONSTRAINT")]
@@ -235,6 +237,50 @@ class SnakeLabDbTests(unittest.TestCase):
         self.assertEqual(dal.get_config(ids[-1]), config)
         self.assertIsInstance(dal.get_config(ids[-1])['game']['rewards']['food'], float)
         self.assertIsNone(dal.get_config(str(uuid4())))
+
+    def test_run_elapsed_uses_recorded_timestamps_and_database_clock(self):
+        from ax3l.interface.database.SnakeLabDb import SnakeLabDb
+        db = self.configuration_db()
+        db.execute("SET time_zone = '-05:00'")
+        observed = datetime(2026, 11, 29, 17, 4, 6, tzinfo=timezone.utc)
+        frozen = int(observed.timestamp())
+        db.execute('SET timestamp = %s', (frozen,))
+        started = datetime(2026, 11, 29, 11)
+        completed = started + timedelta(seconds=3661)
+        config = SimulationConfiguration.defaults()
+        dal = SnakeLabDb(db)
+        cases = [
+            ('queued', None, None, None),
+            ('running', None, None, None),
+            ('running', started, None, 3846),
+            ('paused', started, None, 3846),
+            ('cancelling', started, None, 3846),
+            ('completed', started, completed, 3661),
+            ('failed', started, completed, 3661),
+            ('cancelled', started, completed, 3661),
+            ('completed', started, None, None),
+            ('failed', started, None, None),
+            ('cancelled', started, None, None),
+            ('completed', None, completed, None),
+            ('completed', started, started, 0),
+            ('completed', started, started + timedelta(microseconds=900000), 0),
+            ('running', datetime(2026, 11, 29, 12, 4, 7), None, 0),
+        ]
+        for status, start, end, expected in cases:
+            with self.subTest(status=status, start=start, end=end):
+                run_id = self.insert_config(db, config, status)
+                db.execute('UPDATE simulation_runs SET started_at=%s, completed_at=%s WHERE run_id=%s',
+                           (start, end, run_id))
+                self.assertEqual(dal.get_run_result(run_id)['elapsed_seconds'], expected)
+
+        run_id = self.insert_config(db, config, 'running')
+        db.execute('UPDATE simulation_runs SET started_at=%s WHERE run_id=%s', (started, run_id))
+        db.execute('SET timestamp = %s', (frozen + 60,))
+        self.assertEqual(dal.get_run_result(run_id)['elapsed_seconds'], 3906)
+        db.execute("UPDATE simulation_runs SET status='completed', completed_at=CURRENT_TIMESTAMP(6) "
+                   "WHERE run_id=%s", (run_id,))
+        db.execute('SET timestamp = %s', (frozen + 120,))
+        self.assertEqual(dal.get_run_result(run_id)['elapsed_seconds'], 3906)
 
     def test_scored_runs_include_all_same_seed_configurations_and_close_the_connection(self):
         from ax3l.interface.database.SnakeLabDb import SnakeLabDb

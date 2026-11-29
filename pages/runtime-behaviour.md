@@ -75,7 +75,17 @@ After each candidate run, the system applies the golden rule and runs the active
 view's evaluation. It receives that candidate's hypothesis, chosen settings,
 reference and candidate high scores, and a per-view image of recorded results.
 No other view evaluates that simulation. Qwen submits nonblank Observations of
-at most 280 characters through `submit_observations`.
+at most 400 characters through `submit_observations`.
+
+Rejected hypothesis and observation submissions, including invalid parameter
+proposals, count toward `DViewConversation.SUBMISSION_FAILURE_LIMIT` (5).
+On the fifth rejection, Ax3l reloads the saved pending stage and rebuilds its
+prompt and image from the current templates and recorded run data, matching
+the conversation reset performed by `reset-conversation.sh`. The new conversation
+starts with no previous replies or correction feedback, a fresh failure counter,
+and a fresh timer. Completed simulations, comparisons, accepted proposals,
+experiment progress, and conversation logs are preserved. Timer checks do not
+count as failed submissions.
 
 All eight selection prompts and all four evaluation prompts ask Qwen to aim for
 five minutes and use the argument-free `timer` tool to check its progress. Each

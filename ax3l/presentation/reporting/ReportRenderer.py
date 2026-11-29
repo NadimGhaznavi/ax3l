@@ -57,11 +57,13 @@ class ReportRenderer:
         current = data["current_run"]
         values = {key: value for key, value in data.items() if key not in ("current_run", "events", "experiment")}
         sections = experiment_sections(data["experiment"])
+        experiment = experiment_summary(data["experiment"], sections)
+        stages = sections + ([experiment["simulation"]] if experiment["simulation"] else [])
         return self._render("events.html", hostname=socket.gethostname(),
                             current_board_svg=board_svg(current.get("high_score_snapshot"))
                             if current else None, events=events,
-                            experiment_sections=sections, experiment_totals=experiment_totals(sections),
-                            experiment_summary=experiment_summary(data["experiment"], sections),
+                            experiment_sections=sections, experiment_totals=experiment_totals(stages),
+                            experiment_summary=experiment,
                             experiment_id=data["experiment"]["state"].experiment_id
                             if data["experiment"]["state"] else "", **values)
 

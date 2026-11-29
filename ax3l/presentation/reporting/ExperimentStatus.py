@@ -28,7 +28,7 @@ def _elapsed(seconds: int | None) -> str:
 
 
 def experiment_totals(sections: list[dict]) -> dict:
-    """Sum the recorded conversation metrics across the displayed conversations."""
+    """Sum the recorded metrics across the displayed experiment stages."""
     totals = {}
     for key in ("elapsed_seconds", "input_tokens", "output_tokens"):
         recorded = [section[key] for section in sections if section[key] is not None]
@@ -57,6 +57,7 @@ def experiment_summary(data: dict, sections: list[dict]) -> dict:
         if section["status"] in ("Failed", "Interrupted"):
             phase = f"{section['stage'].capitalize()} {section['status'].lower()}"
     reference, candidate = data["reference_run"], data["candidate_run"]
+    elapsed_seconds = candidate["elapsed_seconds"] if candidate else None
     simulation_status = (candidate["status"].capitalize() if candidate else
                          "Submitting" if state.phase == "submitting" else
                          "Awaiting selection" if state.phase in ("choosing", "revising", "correcting") else
@@ -84,6 +85,8 @@ def experiment_summary(data: dict, sections: list[dict]) -> dict:
     return dict(title=title, phase=phase, seed=state.config["seed"], failures=state.failures,
                 loss_limit=DAx3l.SEED_ROTATION_FAILURES, simulation=dict(
                     baseline=baseline, status=simulation_status, run_id=state.run_id,
+                    elapsed=_elapsed(elapsed_seconds), elapsed_seconds=elapsed_seconds,
+                    input_tokens=None, output_tokens=None,
                     reference_run_id=state.reference_run_id, reference_score=reference_score,
                     candidate_score=candidate_score, outcome=outcome))
 

@@ -24,6 +24,10 @@ from ax3l.presentation.ViewPrompts import ViewPrompts
 Result = TypeVar("Result")
 
 
+class SubmissionFailureLimitError(RuntimeError):
+    """Request a saved-stage reset after too many rejected submissions."""
+
+
 def _nonfinite(value):
     raise ValueError(f"Nonfinite JSON number: {value}")
 
@@ -109,6 +113,7 @@ class ViewConversation:
 
         outcome, level = "View submission accepted.", "INFO"
         executing_tool = False
+        submission_failures = 0
         try:
             message = dict(role="user", content=content)
             messages = []
@@ -175,8 +180,15 @@ class ViewConversation:
                             json.dumps(dict(status="accepted", **arguments), allow_nan=False))
                         return result, timer
                     log(Events.Tool, Events.Tool.FAILED, feedback, "WARNING")
+                    submission_failures += 1
+                    if submission_failures >= DViewConversation.SUBMISSION_FAILURE_LIMIT:
+                        raise SubmissionFailureLimitError(
+                            f"{stage.capitalize()} conversation reset after {submission_failures} rejected submissions.")
                 messages.append(assistant)
                 message = dict(role="tool", tool_call_id=call["id"], content=feedback)
+        except SubmissionFailureLimitError as error:
+            outcome, level = str(error), "WARNING"
+            raise
         except KeyboardInterrupt:
             outcome = "View conversation interrupted."
             raise

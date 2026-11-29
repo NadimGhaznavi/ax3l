@@ -9,6 +9,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [5.0.18] - 2026-11-29 @ 08:29
+
+### Summary
+
+Keep the Experiment Status layout consistent during automatic refreshes.
+
+### Fixed
+
+- Refresh report styles with the status panels so Simulation stays aligned on
+  one line and Evaluation retains its gap above Totals after layout updates.
+
 ## [5.0.17] - 2026-11-29 @ 08:14
 
 ### Summary

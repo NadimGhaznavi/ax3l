@@ -9,6 +9,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [5.0.21] - 2026-11-29 @ 11:30
+
 ### Summary
 
 Reset stalled selection and evaluation conversations after repeated rejected submissions.

@@ -57,7 +57,8 @@ def status_data(name='reward-signals', phase='choosing'):
                             view_index=order.index(name), golden_run_id='baseline-run',
                             reference_run_id='baseline-run', latest_run_id='baseline-run')
     return dict(state=state, events=[], selection_config=baseline, reference_config=baseline,
-                latest_config=None, reference_run=dict(status='completed', high_score=10, config=baseline),
+                latest_config=None, reference_run=dict(status='completed', high_score=10, config=baseline,
+                                                      elapsed_seconds=9999),
                 candidate_run=None)
 
 
@@ -66,7 +67,8 @@ def complete_candidate(data, score=12, phase='evaluating'):
     state.phase, state.run_id, state.latest_run_id = phase, 'candidate-run', 'candidate-run'
     state.golden_run_id = 'candidate-run' if score >= 10 else 'baseline-run'
     state.config = apply_values(data['selection_config'], {'game.rewards.food': 12})
-    data.update(candidate_run=dict(status='completed', high_score=score, config=state.config),
+    data.update(candidate_run=dict(status='completed', high_score=score, config=state.config,
+                                   elapsed_seconds=None),
                 latest_config=state.config)
 
 
@@ -272,6 +274,34 @@ class ExperimentStatusTests(unittest.TestCase):
         self.assertEqual(experiment_totals(experiment_sections(data)),
                          dict(elapsed='00:03', input_tokens=0, output_tokens=None))
 
+    def test_simulation_runtime_is_displayed_and_included_once_in_totals(self):
+        for name in VIEWS:
+            for seconds, elapsed, total in ((3661, '01:01:01', '01:01:07'),
+                                            (0, '00:00', '00:06'), (None, '—', '00:06')):
+                with self.subTest(view=name, seconds=seconds):
+                    data = status_data(name)
+                    complete_candidate(data, phase='completed')
+                    data['candidate_run']['elapsed_seconds'] = seconds
+                    data['events'] = (conversation('selection-cycle', name, 'selection') +
+                                      conversation('selection-cycle', name, 'evaluation', start=30))
+                    parsed = PanelParser(render_status(data))
+                    self.assertEqual(' '.join(''.join(parsed.summaries[1]).split()),
+                                     f'Simulation Tokens in (—) Tokens out (—) Elapsed time ({elapsed}) Completed')
+                    self.assertEqual(' '.join(''.join(parsed.totals).split()),
+                                     f'Totals: Tokens in (4,482) Tokens out (1,156) Elapsed time ({total})')
+
+    def test_active_simulation_runtime_updates_with_refreshed_run_data(self):
+        data = status_data('training', 'running')
+        data['state'].run_id = 'candidate-run'
+        data['events'] = conversation('selection-cycle', 'training', 'selection')
+        data['candidate_run'] = dict(status='running', high_score=None, config=data['state'].config,
+                                     elapsed_seconds=65)
+        for seconds, elapsed, total in ((65, '01:05', '01:08'), (125, '02:05', '02:08')):
+            data['candidate_run']['elapsed_seconds'] = seconds
+            parsed = PanelParser(render_status(data))
+            self.assertIn(f'Elapsed time ({elapsed})', ''.join(parsed.summaries[1]))
+            self.assertIn(f'Elapsed time ({total})', ''.join(parsed.totals))
+
     def test_each_view_has_only_its_own_selection_and_evaluation(self):
         for name in VIEWS:
             with self.subTest(name=name):
@@ -370,7 +400,10 @@ class ExperimentStatusTests(unittest.TestCase):
                 self.assertIn('Baseline simulation', html)
                 self.assertNotIn('Prompt not sent yet.', html)
                 complete_candidate(data, phase='completed')
-                self.assertIn('Golden baseline established.', render_status(data))
+                data['candidate_run']['elapsed_seconds'] = 65
+                html = render_status(data)
+                self.assertIn('Golden baseline established.', html)
+                self.assertIn('Elapsed time (01:05)', ''.join(PanelParser(html).summaries[0]))
 
     def test_summary_includes_loss_limit_before_initialization(self):
         summary = experiment_summary(dict(state=None), [])
@@ -412,7 +445,8 @@ class ExperimentStatusTests(unittest.TestCase):
         data['state'].run_id = 'candidate-run'
         for status in ('queued', 'running', 'paused', 'cancelling', 'failed', 'cancelled', 'completed'):
             with self.subTest(status=status):
-                data['candidate_run'] = dict(status=status, high_score=12, config=data['state'].config)
+                data['candidate_run'] = dict(status=status, high_score=12, config=data['state'].config,
+                                             elapsed_seconds=None)
                 summary = experiment_summary(data, experiment_sections(data))
                 self.assertEqual(summary['simulation']['status'], status.capitalize())
                 self.assertEqual(summary['simulation']['candidate_score'], 12 if status == 'completed' else None)
@@ -444,7 +478,8 @@ class ExperimentStatusTests(unittest.TestCase):
         data['state'].run_id = 'candidate-run'
         snake, background = Mock(), Mock()
         runs = {'baseline-run': data['reference_run'],
-                'candidate-run': dict(status='running', high_score=None, config=data['state'].config)}
+                'candidate-run': dict(status='running', high_score=None, config=data['state'].config,
+                                      elapsed_seconds=65)}
         snake.get_run_result.side_effect = runs.__getitem__
         background.status.return_value = dict(snake_lab_status='Running Simulation', all_time_high_score=10)
         background.episode_totals.return_value = {}
@@ -457,6 +492,7 @@ class ExperimentStatusTests(unittest.TestCase):
             result = Reports(snake, background, Mock()).recent()['experiment']
         self.assertEqual(result['candidate_run'], runs['candidate-run'])
         self.assertEqual(result['reference_run'], runs['baseline-run'])
+        self.assertIn('Elapsed time (01:05)', ''.join(PanelParser(render_status(result)).summaries[1]))
         self.assertEqual(snake.get_run_result.call_count, 2)
         snake.get_config.assert_not_called()
 

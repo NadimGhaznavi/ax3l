@@ -46,6 +46,7 @@ and their validated results use the Tool category.
 | `simulation_restarted` | SnakeLab |
 | `view_experiment_state_saved` | Configuration |
 | `simulation_settings_updated` | Configuration |
+| `seed_rotation_requested` | Configuration |
 | `proposal_accepted` | Configuration |
 | `configuration_compared` | Configuration |
 | `golden_config_created` | Configuration |
@@ -53,6 +54,12 @@ and their validated results use the Tool category.
 `simulation_settings_updated` stores the reporting page's Show reasoning choice
 as JSON (`show_reasoning`: `true` or `false`). The most recent event controls
 new selection and evaluation prompts; without one, reasoning remains enabled.
+
+`seed_rotation_requested` queues a manual seed increment. The experiment reads
+the latest request after the current view or baseline completes. Its next seed
+baseline checkpoint records that request's event ID, combining pending requests
+and preventing a repeated increment after restart. Later checkpoint writes do
+not overwrite a queued request.
 
 Each inference request creates one `llm_response_captured` event, shown as
 **Captured output**. Its JSON message holds the accumulated streamed reasoning,

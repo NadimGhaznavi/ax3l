@@ -45,10 +45,11 @@ separately, shared settings are available on every eligible turn. Duplicate
 candidates return to the same view with a notice and the rejected proposal.
 SnakeLab validates submitted configurations against its JSON schema.
 
-Seed rotation belongs to the system. Sixteen consecutive strictly lower candidate
-scores trigger a seed increment and a run of the current golden settings on that
-seed. That run establishes a new baseline, clears comparison ownership, and
-resets the counter. Any candidate promotion, including a tie, also resets it.
+Seed rotation belongs to the system. Sixteen consecutive candidate scores equal
+to or lower than the golden trigger a seed increment and a run of the current
+golden settings on that seed. That run establishes a new baseline, clears
+comparison ownership, and resets the counter. Only a strictly higher candidate
+score also resets it; tie promotions increment the counter.
 Baseline runs and duplicate revisions do not count as unsuccessful candidates.
 
 `ExperimentState`, `ViewProposal`, and `ViewHistory` hold checkpoint data. The

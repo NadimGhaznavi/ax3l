@@ -166,7 +166,9 @@ class ExperimentLoop:
             shuffle(order)
             index = 0
         config = deepcopy(self._completed_result(previous.golden_run_id)["config"])
-        rotate = previous.failures >= DAx3l.SEED_ROTATION_FAILURES
+        request_id = self._store.seed_rotation_request_id()
+        rotate = (previous.failures >= DAx3l.SEED_ROTATION_FAILURES
+                  or request_id > previous.seed_rotation_request_id)
         if rotate:
             config["seed"] += 1
         state = ExperimentState(
@@ -175,6 +177,7 @@ class ExperimentLoop:
             reference_run_id=previous.golden_run_id, latest_run_id=previous.golden_run_id,
             order=order, view_index=index, failures=previous.failures,
             golden_history=previous.golden_history,
+            seed_rotation_request_id=request_id if rotate else previous.seed_rotation_request_id,
         )
         self._store.save(state)
         return state
@@ -277,7 +280,7 @@ class ExperimentLoop:
                 reason = f"High score: {latest['high_score']} {'>=' if won else '<'} {golden['high_score']}."
                 comparison = dict(golden_run_id=state.golden_run_id, latest_run_id=state.run_id,
                                   current_golden_run_id=winner, reason=reason,
-                                  failures=0 if won else state.failures + 1)
+                                  failures=0 if latest["high_score"] > golden["high_score"] else state.failures + 1)
                 self._events.log(Events.Configuration.COMPARED, Events.Configuration.CATEGORY, "INFO",
                                  json.dumps(comparison), process_id=state.run_id)
             winner, reason, failures = (comparison["current_golden_run_id"], comparison["reason"],

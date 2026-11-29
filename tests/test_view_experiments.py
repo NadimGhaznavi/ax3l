@@ -69,15 +69,19 @@ class ProposalBoundaryTests(unittest.TestCase):
         self.assertEqual(result.hypothesis, hypothesis)
 
     def test_overlong_text_gets_tool_feedback_until_a_valid_submission(self):
-        for name, field in (('submit_view', 'hypothesis'), ('submit_observations', 'observations')):
+        for name, field, limit in (
+            ('submit_view', 'hypothesis', DViewConversation.HYPOTHESIS_MAX_LENGTH),
+            ('submit_observations', 'observations', DViewConversation.OBSERVATIONS_MAX_LENGTH),
+        ):
             with self.subTest(name=name):
                 arguments = {field: 'Short enough.'}
                 if name == 'submit_view':
                     arguments['values'] = {'training.gamma': .95}
                 llm, log = Mock(url='http://local'), MemoryLog()
+                lengths = (limit + 20, limit + 1)
                 llm.complete.side_effect = [
                     (200, '', self.response(name, dict(arguments, **{field: 'x' * length})))
-                    for length in (300, 281)
+                    for length in lengths
                 ] + [(200, '', self.response(name, arguments))]
                 conversation = ViewConversation(llm, log)
                 if name == 'submit_view':
@@ -88,14 +92,14 @@ class ProposalBoundaryTests(unittest.TestCase):
                     self.assertEqual(conversation.evaluate(VIEWS['training'], [], 'experiment'), arguments[field])
                 requests = [json.loads(call.args[0]) for call in llm.complete.call_args_list]
                 self.assertEqual([len(request['messages']) for request in requests], [1, 3, 5])
-                for request, length in zip(requests[1:], (300, 281)):
+                for request, length in zip(requests[1:], lengths):
                     assistant, feedback = request['messages'][-2:]
                     self.assertEqual(assistant['role'], 'assistant')
                     self.assertEqual(feedback['role'], 'tool')
                     self.assertEqual(feedback['tool_call_id'], assistant['tool_calls'][0]['id'])
                     self.assertIn(field, feedback['content'])
                     self.assertIn(str(length), feedback['content'])
-                    self.assertIn('280', feedback['content'])
+                    self.assertIn(f'the maximum is {limit}', feedback['content'])
                     self.assertIn(name, feedback['content'])
                 self.assertEqual(sum(e['name'] == 'tool_execution_failed' for e in log.events), 2)
                 self.assertEqual(log.events[-1]['log_level'], 'INFO')
@@ -103,7 +107,7 @@ class ProposalBoundaryTests(unittest.TestCase):
     def test_length_feedback_does_not_hide_other_invalid_arguments(self):
         llm, log = Mock(url='http://local'), MemoryLog()
         llm.complete.return_value = 200, '', self.response('submit_observations', {
-            'observations': 'x' * 300, 'values': {'seed': 12},
+            'observations': 'x' * (DViewConversation.OBSERVATIONS_MAX_LENGTH + 1), 'values': {'seed': 12},
         })
         with self.assertRaises(ValidationError):
             ViewConversation(llm, log).evaluate(VIEWS['training'], [], 'experiment')
@@ -255,6 +259,8 @@ class ProposalBoundaryTests(unittest.TestCase):
     def assert_timer_survives_correction(self, tool):
         llm, log = Mock(url='http://local'), MemoryLog()
         field = 'hypothesis' if tool == 'submit_view' else 'observations'
+        limit = (DViewConversation.HYPOTHESIS_MAX_LENGTH if tool == 'submit_view'
+                 else DViewConversation.OBSERVATIONS_MAX_LENGTH)
         arguments = {field: 'Short enough.'}
         if tool == 'submit_view':
             arguments['values'] = {'training.gamma': .95}
@@ -267,12 +273,13 @@ class ProposalBoundaryTests(unittest.TestCase):
                 clock.return_value = {1: 1040.9, 3: 1080, 5: 1091, 7: 1095}[step]
                 if step in (1, 5):
                     return 200, '', self.response('timer', {})
-                return 200, '', self.response(tool, dict(arguments, **{field: 'x' * 281}) if step == 3 else arguments)
+                submission = dict(arguments, **{field: 'x' * (limit + 1)}) if step == 3 else arguments
+                return 200, '', self.response(tool, submission)
             llm.complete.side_effect = respond
             request(VIEWS['training'], [dict(type='text', text='Review training.')], 'experiment')
         requests = [json.loads(call.args[0]) for call in llm.complete.call_args_list]
         self.assertEqual(requests[1]['messages'][-1]['content'], '00:50')
-        self.assertIn('281 characters', requests[2]['messages'][-1]['content'])
+        self.assertIn(f'{limit + 1} characters', requests[2]['messages'][-1]['content'])
         self.assertEqual(requests[3]['messages'][-1]['content'], '-00:01')
         self.assertEqual(sum(e['name'] == 'tool_execution_failed' for e in log.events), 1)
 
@@ -567,7 +574,9 @@ class ViewCycleTests(ExperimentFixture):
                 function = response['choices'][0]['message']['tool_calls'][0]['function']
                 arguments = json.loads(function['arguments'])
                 field = 'hypothesis' if tool == 'submit_view' else 'observations'
-                arguments[field] = 'x' * 300
+                limit = (DViewConversation.HYPOTHESIS_MAX_LENGTH if tool == 'submit_view'
+                         else DViewConversation.OBSERVATIONS_MAX_LENGTH)
+                arguments[field] = 'x' * (limit + 1)
                 function['arguments'] = json.dumps(arguments)
             return response
         self.model.respond = interrupt_correction

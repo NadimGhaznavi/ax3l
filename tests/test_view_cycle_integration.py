@@ -8,6 +8,9 @@ from collections import Counter
 from copy import deepcopy
 import json
 import os
+from pathlib import Path
+import subprocess
+import sys
 from threading import Event
 import unittest
 from unittest.mock import call, patch
@@ -148,7 +151,8 @@ class ViewCycleIntegrationTests(unittest.TestCase):
         orders = [list(VIEWS), list(reversed(VIEWS)), list(VIEWS)[1:] + list(VIEWS)[:1]]
         rounds = iter(orders)
         expected = orders[0] + orders[1] + orders[2][:1]
-        self.scores = iter((10, 11, 12, 12, 13, 14, 15, 15, 16, 17))
+        scores = (10, 11, 12, 12, 13, 14, 15, 15, 16, 17)
+        self.scores = iter(scores)
         experiments = set()
         def next_round(names):
             names[:] = next(rounds)
@@ -167,7 +171,7 @@ class ViewCycleIntegrationTests(unittest.TestCase):
                     self.assertEqual(set(state.proposals), {name})
                     self.assertEqual(set(state.observations), {name})
                     self.assertEqual(state.golden_history.view, name)
-                    self.assertEqual(state.failures, 0)
+                    self.assertEqual(state.failures, int(scores[index + 1] == scores[index]))
                     runs = self.db.query('SELECT run_id FROM simulation_runs ORDER BY id')
                     self.assertEqual(len(runs), index + 2)
                     self.assertEqual(state.reference_run_id, runs[-2]['run_id'])
@@ -537,8 +541,8 @@ class ViewCycleIntegrationTests(unittest.TestCase):
         self.assertEqual(self.count_events('configuration_compared'), 4)
         self.assertEqual(ExperimentDb(self.db).load().view_index, 3)
 
-    def test_sixteen_losses_rotate_seed_and_keep_the_next_view(self):
-        self.scores = iter((10,) + (9,) * 16 + (4, 5))
+    def test_sixteen_ties_and_losses_rotate_seed_and_keep_the_next_view(self):
+        self.scores = iter((10,) + (9, 10) * 8 + (4, 5))
         with patch('ax3l.app.experiment.ExperimentLoop.shuffle',
                    side_effect=lambda names: names.reverse()) as shuffle:
             self.assertEqual(self.service(cycles=16), 0)
@@ -557,9 +561,46 @@ class ViewCycleIntegrationTests(unittest.TestCase):
         rows = self.db.query('SELECT seed FROM configurations JOIN simulation_runs USING (run_id) ORDER BY id')
         self.assertEqual([row['seed'] for row in rows], [before.config['seed']] * 17 + [state.config['seed']] * 2)
         self.assertEqual(self.count_events('configuration_compared'), 17)
-        self.assertEqual(self.count_events('golden_config_created'), 3)
+        self.assertEqual(self.count_events('golden_config_created'), 11)
         evaluations = [name for name, tool in self.request_steps() if tool == 'submit_observations']
         self.assertEqual(evaluations, list(reversed(VIEWS)) * 4 + [state.view_name])
+
+    def test_manual_seed_request_survives_evaluation_and_service_restart(self):
+        self.scores = iter((10, 11, 4, 3, 2))
+        respond = self.model.respond
+        requested = []
+        def queue_during_evaluation(request):
+            if request['tools'][0]['function']['name'] == 'submit_observations' and not requested:
+                before = ExperimentDb(self.db).load()
+                self.assertEqual(before.phase, 'evaluating')
+                result = subprocess.run([sys.executable, '-B', '-m', 'ax3l.server.IncrementSeed'],
+                                        cwd=Path(__file__).resolve().parents[1], capture_output=True,
+                                        text=True, timeout=10)
+                self.assertEqual(result.returncode, 0, result.stderr)
+                self.assertIn('Seed increment queued.', result.stdout)
+                self.assertEqual(ExperimentDb(self.db).load(), before)
+                requested.append(ExperimentDb(self.db).seed_rotation_request_id())
+            return respond(request)
+        self.model.respond = queue_during_evaluation
+        self.assertEqual(self.service(), 0)
+        before = ExperimentDb(self.db).load()
+        self.assertEqual(before.seed_rotation_request_id, 0)
+        self.assertEqual(before.failures, 0)
+        self.assertEqual(self.count_events('simulation_submitted'), 2)
+        self.assertEqual(self.service(), 0)
+        state = ExperimentDb(self.db).load()
+        self.assertEqual(state.seed_rotation_request_id, requested[0])
+        self.assertEqual(state.view_index, before.view_index + 1)
+        expected = deepcopy(SnakeLab(self.control.endpoint).get_config(before.golden_run_id))
+        expected['seed'] += 1
+        self.assertEqual(SnakeLab(self.control.endpoint).get_config(state.golden_run_id), expected)
+        self.assertIsNone(state.golden_history)
+        runs = self.db.query('SELECT run_id, high_score FROM simulation_runs ORDER BY id')
+        self.assertEqual([run['high_score'] for run in runs], [10, 11, 4, 3])
+        self.assertEqual(state.golden_run_id, runs[2]['run_id'])
+        self.assertEqual(self.service(), 0)
+        self.assertEqual(self.count_events('simulation_submitted'), 5)
+        self.assertEqual(self.count_events('golden_config_created'), 3)
 
     def test_service_runs_four_separate_views_and_persists_golden_evidence(self):
         self.scores = iter((10, 11, 9, 11, 8))
@@ -574,7 +615,7 @@ class ViewCycleIntegrationTests(unittest.TestCase):
         self.assertEqual(state.latest_run_id, rows[4]['run_id'])
         self.assertEqual(state.golden_history.latest_run_id, rows[3]['run_id'])
         self.assertEqual(state.golden_history.reference_run_id, rows[1]['run_id'])
-        self.assertEqual(state.failures, 1)
+        self.assertEqual(state.failures, 3)
         for name, expected in (('conversation_started', 8), ('conversation_ended', 8),
                                ('configuration_compared', 4), ('proposal_accepted', 4),
                                ('simulation_submitted', 5), ('simulation_completed', 5),
@@ -613,6 +654,7 @@ class ViewCycleIntegrationTests(unittest.TestCase):
         self.assertEqual(len(self.model.requests), 2)
 
     def test_restart_after_comparison_preserves_counter_and_single_promotion(self):
+        self.scores = iter((10, 10))
         save = ExperimentDb.save
         def stop(store, state):
             if state.phase == 'evaluating':
@@ -625,7 +667,7 @@ class ViewCycleIntegrationTests(unittest.TestCase):
         self.assertEqual(len(self.model.requests), 2)
         self.assertEqual(ExperimentDb(self.db).load().failures, 1)
         self.assertEqual(self.count_events('configuration_compared'), 1)
-        self.assertEqual(self.count_events('golden_config_created'), 1)
+        self.assertEqual(self.count_events('golden_config_created'), 2)
 
     def test_cancelled_checkpoint_retries_once_after_interrupted_recovery(self):
         self.scores = iter((10, 99, 9))

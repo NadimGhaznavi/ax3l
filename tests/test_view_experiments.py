@@ -549,14 +549,15 @@ class ViewCycleTests(ExperimentFixture):
         self.assertIn('Baseline Results', prompt_text(self.model.requests[-2]))
         self.assertEqual(self.store.load().golden_history.latest_run_id, list(self.snake.results)[6])
 
-    def test_tie_promotes_candidate_and_resets_failures(self):
+    def test_tie_promotes_candidate_and_increments_failures(self):
         self.snake = FakeSnake((10, 9, 10))
         self.loop().run(cycles=1)
         self.assertEqual(self.store.load().failures, 1)
         self.loop().run(cycles=1)
         state = self.store.load()
         self.assertEqual(state.golden_run_id, state.run_id)
-        self.assertEqual(state.failures, 0)
+        self.assertEqual(state.failures, 2)
+        self.assertEqual(self.store.comparison(state.run_id)['failures'], 2)
         self.assertEqual(state.golden_history.view, 'training')
         self.assertEqual(self.event_count('golden_config_created'), 2)
 
@@ -763,7 +764,7 @@ class ViewCycleTests(ExperimentFixture):
                 self.loop().run(cycles=1)
                 self.assertEqual(self.event_count('configuration_compared'), 1)
                 self.assertEqual(self.event_count('golden_config_created'), 1 + (score >= 10))
-                self.assertEqual(self.store.load().failures, int(score < 10))
+                self.assertEqual(self.store.load().failures, int(score <= 10))
                 self.assertEqual(len(self.snake.submissions), 2)
 
     def test_lost_submission_reply_is_reconciled_without_resubmitting(self):

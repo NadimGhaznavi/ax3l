@@ -144,24 +144,34 @@ those older results are preserved. An existing Ax3l golden reference is reused.
 
 A candidate with a high score **equal to or higher than** the golden becomes the
 new golden. Its producing view becomes the sole owner of comparison history,
-and the consecutive-loss counter resets to zero. A strictly lower score retains
-the golden and increments the counter once. Cancelled runs retry the saved
+and a strictly higher score resets the seed rotation counter to zero. A tie
+increments the counter once despite promotion. A strictly lower score retains
+the golden and also increments the counter once. Cancelled runs retry the saved
 configuration, including default and rotated baselines, without repeating LLM
 selection or advancing the view. Their partial scores are never compared or
 counted as completed losses. Failed or unresolved runs stop progress.
 
-After **16 consecutive strictly lower candidate scores**, the system increments
-the seed by one and runs the current golden settings with only that seed changed.
+After **16 consecutive candidate scores equal to or lower than the golden**,
+the system increments the seed by one and runs the current golden settings with
+only that seed changed.
 This result becomes the new golden baseline even if its score is lower than the
 previous seed's score. It resets the counter and clears comparison history for
 all views. The pending view then selects from this new baseline; rotation does
 not consume or skip its turn. Baseline runs require no LLM conversation and do
 not count as candidate experiments.
 
+`scripts/increment-seed.sh` queues the same rotation without waiting for the
+counter to reach sixteen. The current view finishes selection, simulation,
+comparison, and evaluation first. The next cycle establishes a golden baseline
+on seed +1 before starting the next view. Requests are recorded separately from
+experiment checkpoints, survive restarts, and combine into one increment if
+queued before a rotation starts. The seed baseline checkpoint records which
+request it handles so recovery does not repeat the increment.
+
 ## Persistence and reporting
 
 `ExperimentState` stores the shuffled order, active position, candidate settings,
-run IDs, consecutive-loss count, and the current golden's `ViewHistory`.
+run IDs, seed rotation counter, and the current golden's `ViewHistory`.
 `ExperimentDb` saves these checkpoints through the shared `DbMgr` and event log.
 Accepted proposals and evaluations are saved before continuing. Restart resumes
 the pending stage without repeating accepted work or reshuffling the round.

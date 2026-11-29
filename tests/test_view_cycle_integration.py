@@ -20,6 +20,7 @@ from ax3l.interface.database.ExperimentStatusDb import ExperimentStatusDb
 from ax3l.interface.database.SnakeLabDb import CONFIGURATION_FIELDS, CONFIGURATION_COLUMNS, _config_values
 from ax3l.constants.DSnakeLab import DSnakeLab
 from ax3l.constants.DAx3l import DAx3l
+from ax3l.constants.DViewConversation import DViewConversation
 from ax3l.entities.ExperimentState import ExperimentState
 from ax3l.entities.ExperimentView import VIEWS
 from ax3l.entities.ViewProposal import ViewProposal
@@ -190,6 +191,7 @@ class ViewCycleIntegrationTests(unittest.TestCase):
                        'golden score (34). The 90th percentile chart shows the latest model '
                        'consistently underperforming the golden model. The larger '
                        'architecture did not improve navigation.')
+        observation = (observation + ' ') * (DViewConversation.OBSERVATIONS_MAX_LENGTH // len(observation) + 1)
         respond = self.model.respond
         def overlong(request):
             response = respond(request)
@@ -197,7 +199,8 @@ class ViewCycleIntegrationTests(unittest.TestCase):
                 function = response['choices'][0]['message']['tool_calls'][0]['function']
                 arguments = json.loads(function['arguments'])
                 field = 'hypothesis' if function['name'] == 'submit_view' else 'observations'
-                arguments[field] = 'x' * 300 if field == 'hypothesis' else observation
+                arguments[field] = ('x' * (DViewConversation.HYPOTHESIS_MAX_LENGTH + 1)
+                                    if field == 'hypothesis' else observation)
                 function['arguments'] = json.dumps(arguments)
             return response
         self.model.respond = overlong
@@ -213,8 +216,13 @@ class ViewCycleIntegrationTests(unittest.TestCase):
             assistant, feedback = corrected['messages'][1:]
             self.assertEqual(feedback['role'], 'tool')
             self.assertEqual(feedback['tool_call_id'], assistant['tool_calls'][0]['id'])
-            self.assertIn('300', feedback['content'])
-            self.assertIn('280', feedback['content'])
+            function = assistant['tool_calls'][0]['function']
+            field = 'hypothesis' if function['name'] == 'submit_view' else 'observations'
+            limit = (DViewConversation.HYPOTHESIS_MAX_LENGTH if field == 'hypothesis'
+                     else DViewConversation.OBSERVATIONS_MAX_LENGTH)
+            length = len(json.loads(function['arguments'])[field])
+            self.assertIn(f'{length} characters', feedback['content'])
+            self.assertIn(f'the maximum is {limit}', feedback['content'])
         self.assertEqual(self.count_events('conversation_started'), 8)
         self.assertEqual(self.count_events('conversation_ended'), 8)
         self.assertEqual(self.count_events('tool_execution_failed'), 8)
@@ -318,7 +326,9 @@ class ViewCycleIntegrationTests(unittest.TestCase):
                 function = response['choices'][0]['message']['tool_calls'][0]['function']
                 arguments = json.loads(function['arguments'])
                 field = 'hypothesis' if stage[1] == 'submit_view' else 'observations'
-                arguments[field] = 'x' * 300
+                limit = (DViewConversation.HYPOTHESIS_MAX_LENGTH if field == 'hypothesis'
+                         else DViewConversation.OBSERVATIONS_MAX_LENGTH)
+                arguments[field] = 'x' * (limit + 1)
                 function['arguments'] = json.dumps(arguments)
             return response
         self.model.respond = stalled
@@ -450,7 +460,8 @@ class ViewCycleIntegrationTests(unittest.TestCase):
             if tool == 'submit_observations':
                 if attempts[tool] == 1:
                     function = response['choices'][0]['message']['tool_calls'][0]['function']
-                    function['arguments'] = json.dumps(dict(observations='x' * 300))
+                    function['arguments'] = json.dumps(dict(
+                        observations='x' * (DViewConversation.OBSERVATIONS_MAX_LENGTH + 1)))
                 else:
                     self.model.status = 504
             return response

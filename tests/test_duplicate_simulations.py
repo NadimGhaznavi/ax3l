@@ -11,7 +11,7 @@ from ax3l.entities.ViewProposal import ViewProposal
 from ax3l.interface.SimulationConfiguration import SimulationConfiguration
 from experiment_fixture import ExperimentFixture
 from test_view_experiments import prompt_text
-from view_cycle_fixtures import FakeSnake
+from view_cycle_fixtures import DUPLICATE_NOTICE, FakeSnake
 
 
 class DuplicateSimulationTests(ExperimentFixture):
@@ -36,7 +36,7 @@ class DuplicateSimulationTests(ExperimentFixture):
                 self.loop().run(cycles=1)
                 request = self.model.requests[0]
                 text = prompt_text(request)
-                self.assertTrue(text.startswith('This configuration is a duplicate,'))
+                self.assertTrue(text.startswith(DUPLICATE_NOTICE))
                 self.assertIn('Rejected hypothesis.', text)
                 self.assertIn('Baseline Results', text)
                 self.assertEqual(set(self.store.load().proposals), {name})

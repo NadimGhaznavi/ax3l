@@ -9,6 +9,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [5.0.21] - 2026-11-29 @ 11:30
+
+### Summary
+
+Reset stalled selection and evaluation conversations after repeated rejected submissions.
+
+### Fixed
+
+- Count rejected submissions against `DViewConversation.SUBMISSION_FAILURE_LIMIT`
+  (5), then reload the saved stage and rebuild its prompt and image with a fresh
+  conversation, timer, and counter. Preserve completed runs, comparisons,
+  accepted work, and conversation logs, matching the conversation reset helper.
+
 ## [5.0.19] - 2026-11-29 @ 09:31
 
 ### Summary

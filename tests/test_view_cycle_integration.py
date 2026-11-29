@@ -233,6 +233,57 @@ class ViewCycleIntegrationTests(unittest.TestCase):
         data['latest_config'] = data['state'].config
         self.assertEqual([section['status'] for section in experiment_sections(data)], ['Saved', 'Saved'])
 
+    def test_failure_limit_resets_each_stage_without_repeating_completed_work(self):
+        respond = self.model.respond
+        attempts = Counter()
+        pending = {}
+        limit = DViewConversation.SUBMISSION_FAILURE_LIMIT
+
+        def reject_until_two_resets(request):
+            name = requested_view(request)
+            tool = request['tools'][0]['function']['name']
+            stage = name, tool
+            attempts[stage] += 1
+            state = ExperimentDb(self.db).load()
+            if stage not in pending:
+                pending[stage] = state
+            self.assertEqual(state, pending[stage])
+            response = respond(request)
+            if attempts[stage] <= limit * 2:
+                function = response['choices'][0]['message']['tool_calls'][0]['function']
+                arguments = json.loads(function['arguments'])
+                field = 'hypothesis' if tool == 'submit_view' else 'observations'
+                length = (DViewConversation.HYPOTHESIS_MAX_LENGTH if tool == 'submit_view'
+                          else DViewConversation.OBSERVATIONS_MAX_LENGTH)
+                arguments[field] = 'x' * (length + 1)
+                function['arguments'] = json.dumps(arguments)
+            return response
+
+        self.model.respond = reject_until_two_resets
+        self.scores = iter((10, 11, 12, 13, 14))
+        with self.assertLogs(level='WARNING') as warnings:
+            self.assertEqual(self.service(cycles=4), 0)
+        self.assertEqual(len(warnings.output), 16)
+        self.assertEqual(set(attempts.values()), {2 * limit + 1})
+        self.assertEqual(len(attempts), 8)
+        for stage in attempts:
+            requests = [request for request in self.model.requests
+                        if (requested_view(request), request['tools'][0]['function']['name']) == stage]
+            self.assertEqual([len(request['messages']) for request in requests],
+                             list(range(1, 2 * limit, 2)) * 2 + [1])
+            self.assertTrue(all(request['messages'][0] == requests[0]['messages'][0] for request in requests))
+            self.assertTrue(all(request['tools'] == requests[0]['tools'] for request in requests))
+        self.assertEqual(self.count_events('tool_execution_failed'), limit * 16)
+        self.assertEqual(self.count_events('llm_request_failed'), 0)
+        self.assertEqual(self.count_events('conversation_started'), 24)
+        self.assertEqual(self.count_events('conversation_ended'), 24)
+        self.assertEqual(self.count_events('proposal_accepted'), 4)
+        self.assertEqual(self.count_events('simulation_submitted'), 5)
+        self.assertEqual(self.count_events('configuration_compared'), 4)
+        data = ExperimentStatusDb(self.db).read()
+        data['latest_config'] = data['state'].config
+        self.assertEqual([section['status'] for section in experiment_sections(data)], ['Saved', 'Saved'])
+
     def test_invalid_parameter_proposals_are_corrected_before_any_simulation_submission(self):
         invalid = {'reward-signals': {'game.rewards.food': 21},
                    'architecture': {'model.hidden_size': 65},

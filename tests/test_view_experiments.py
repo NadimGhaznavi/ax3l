@@ -17,7 +17,7 @@ from ax3l.entities.ExperimentView import VIEWS
 from ax3l.entities.ExperimentState import ExperimentState
 from ax3l.interface.LLM import LLMTimeoutError
 from ax3l.interface.SimulationConfiguration import SCHEMA, SimulationConfiguration
-from ax3l.interface.ViewConversation import ViewConversation
+from ax3l.interface.ViewConversation import SubmissionFailureLimitError, ViewConversation
 from experiment_fixture import ExperimentFixture
 from view_cycle_fixtures import FakeSnake, MemoryLog
 
@@ -112,6 +112,55 @@ class ProposalBoundaryTests(unittest.TestCase):
         with self.assertRaises(ValidationError):
             ViewConversation(llm, log).evaluate(VIEWS['training'], [], 'experiment')
         llm.complete.assert_called_once()
+
+    def test_rejected_submissions_end_at_the_configured_failure_limit(self):
+        self.assertEqual(DViewConversation.SUBMISSION_FAILURE_LIMIT, 5)
+        cases = [
+            ('submit_view', dict(hypothesis='x' * (DViewConversation.HYPOTHESIS_MAX_LENGTH + 1),
+                                 values={'training.gamma': .95})),
+            ('submit_observations', dict(observations='x' * (DViewConversation.OBSERVATIONS_MAX_LENGTH + 1))),
+            ('submit_view', dict(hypothesis='Invalid gamma.', values={'training.gamma': 1})),
+        ]
+        for tool, arguments in cases:
+            for limit in (5, 2):
+                with self.subTest(tool=tool, arguments=arguments, limit=limit):
+                    llm, log = Mock(url='http://local'), MemoryLog()
+                    llm.complete.return_value = 200, '', self.response(tool, arguments)
+                    conversation = ViewConversation(llm, log)
+                    request = conversation.propose if tool == 'submit_view' else conversation.evaluate
+                    with patch.object(DViewConversation, 'SUBMISSION_FAILURE_LIMIT', limit):
+                        with self.assertRaisesRegex(SubmissionFailureLimitError, f'{limit} rejected submissions'):
+                            request(VIEWS['training'], [], 'experiment')
+                    self.assertEqual(llm.complete.call_count, limit)
+                    self.assertEqual(sum(e['name'] == 'tool_execution_failed' for e in log.events), limit)
+                    self.assertEqual(sum(e['name'] == 'llm_request_failed' for e in log.events), 0)
+                    self.assertEqual(log.events[-1]['name'], 'conversation_ended')
+                    self.assertEqual(log.events[-1]['log_level'], 'WARNING')
+
+    def test_timer_checks_do_not_count_toward_the_submission_failure_limit(self):
+        llm, log = Mock(url='http://local'), MemoryLog()
+        llm.complete.side_effect = [
+            (200, '', self.response('submit_observations', dict(
+                observations='x' * (DViewConversation.OBSERVATIONS_MAX_LENGTH + 1)))),
+            (200, '', self.response('timer', {})),
+            (200, '', self.response('timer', {})),
+            (200, '', self.response('submit_observations', dict(observations='Results support the hypothesis.'))),
+        ]
+        with patch.object(DViewConversation, 'SUBMISSION_FAILURE_LIMIT', 2):
+            self.assertEqual(ViewConversation(llm, log).evaluate(VIEWS['training'], [], 'experiment'),
+                             'Results support the hypothesis.')
+        self.assertEqual(llm.complete.call_count, 4)
+        self.assertEqual(log.events[-1]['log_level'], 'INFO')
+
+    def test_a_valid_fifth_submission_is_accepted_without_resetting(self):
+        llm, log = Mock(url='http://local'), MemoryLog()
+        rejected = dict(observations='x' * (DViewConversation.OBSERVATIONS_MAX_LENGTH + 1))
+        llm.complete.side_effect = [(200, '', self.response('submit_observations', rejected))] * 4 + [
+            (200, '', self.response('submit_observations', dict(observations='Valid fifth submission.')))]
+        self.assertEqual(ViewConversation(llm, log).evaluate(VIEWS['training'], [], 'experiment'),
+                         'Valid fifth submission.')
+        self.assertEqual(llm.complete.call_count, 5)
+        self.assertEqual(log.events[-1]['log_level'], 'INFO')
 
     def test_valid_partial_simulation_values_are_accepted(self):
         for values in (
@@ -623,6 +672,77 @@ class ViewCycleTests(ExperimentFixture):
 
     def test_evaluation_restart_rebuilds_prompt_and_image_without_repeating_simulations(self):
         self.assert_fresh_conversation_after_restart('submit_observations')
+
+    def assert_failure_limit_rebuilds_saved_stage(self, tool):
+        self.shuffle.side_effect = lambda names: None
+        respond = self.model.respond
+        template_dir = Path(__file__).resolve().parents[1] / 'ax3l/presentation/prompts'
+        folder = 'selections-no-history' if tool == 'submit_view' else 'evaluations'
+        template_name = f'{folder}/reward-signals.md'
+        updated_templates = {}
+        loader = ChoiceLoader([DictLoader(updated_templates), FileSystemLoader(template_dir)])
+        read_episodes = self.snake.get_reward_episodes
+        changed_episodes = read_episodes('reference')
+        for row in changed_episodes:
+            row['outcome'] = 'wall'
+        before = []
+        attempts = 0
+        limit = DViewConversation.SUBMISSION_FAILURE_LIMIT
+
+        def reject_then_check_timer(request):
+            nonlocal attempts
+            response = respond(request)
+            if tool_name(request) != tool:
+                return response
+            attempts += 1
+            if attempts == limit + 1:
+                return dict(choices=[dict(message=dict(role='assistant', tool_calls=[dict(
+                    id='timer', type='function', function=dict(name='timer', arguments='{}'))]))])
+            if attempts > limit + 1:
+                raise KeyboardInterrupt()
+            clock.return_value += 80
+            function = response['choices'][0]['message']['tool_calls'][0]['function']
+            arguments = json.loads(function['arguments'])
+            field = 'hypothesis' if tool == 'submit_view' else 'observations'
+            length = (DViewConversation.HYPOTHESIS_MAX_LENGTH if tool == 'submit_view'
+                      else DViewConversation.OBSERVATIONS_MAX_LENGTH)
+            arguments[field] = 'x' * (length + 1)
+            function['arguments'] = json.dumps(arguments)
+            if attempts == limit:
+                before.append((self.store.load(), len(self.snake.submissions),
+                               self.event_count('configuration_compared')))
+                updated_templates[template_name] = ((template_dir / template_name).read_text() +
+                                                     '\nFresh prompt after automatic reset.\n')
+            return response
+
+        self.model.respond = reject_then_check_timer
+        with patch('ax3l.presentation.ViewPrompts.FileSystemLoader', return_value=loader), \
+                patch.object(self.snake, 'get_reward_episodes', side_effect=lambda run:
+                             changed_episodes if before else read_episodes(run)), \
+                patch('ax3l.interface.ViewConversation.monotonic', return_value=0) as clock, \
+                self.assertLogs(level='WARNING'):
+            with self.assertRaises(KeyboardInterrupt):
+                self.loop().run(cycles=1)
+        requests = [request for request in self.model.requests if tool_name(request) == tool]
+        self.assertEqual([len(request['messages']) for request in requests],
+                         list(range(1, 2 * limit, 2)) + [1, 3])
+        original, restarted = requests[0], requests[-2]
+        self.assertNotIn('Fresh prompt after automatic reset.', prompt_text(original))
+        self.assertIn('Fresh prompt after automatic reset.', prompt_text(restarted))
+        self.assertNotEqual(original['messages'][0]['content'][1]['image_url']['url'],
+                            restarted['messages'][0]['content'][1]['image_url']['url'])
+        self.assertEqual(requests[-1]['messages'][-1]['content'], '05:00')
+        state, submissions, comparisons = before[0]
+        self.assertEqual(self.store.load(), state)
+        self.assertEqual(len(self.snake.submissions), submissions)
+        self.assertEqual(self.event_count('configuration_compared'), comparisons)
+        self.assertEqual(self.event_count('tool_execution_failed'), limit)
+
+    def test_selection_failure_limit_rebuilds_saved_prompt_image_and_timer(self):
+        self.assert_failure_limit_rebuilds_saved_stage('submit_view')
+
+    def test_evaluation_failure_limit_rebuilds_saved_prompt_image_and_timer(self):
+        self.assert_failure_limit_rebuilds_saved_stage('submit_observations')
 
     def test_comparison_replay_does_not_count_failure_or_promote_twice(self):
         for score in (9, 10, 11):

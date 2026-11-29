@@ -28,12 +28,13 @@ from ax3l.entities.ViewProposal import ViewProposal
 from ax3l.interface.LLM import LLM, LLMTimeoutError
 from ax3l.interface.SimulationConfiguration import SimulationConfiguration
 from ax3l.interface.SnakeLab import SnakeLab
-from ax3l.interface.ViewConversation import ViewConversation
+from ax3l.interface.ViewConversation import SubmissionFailureLimitError, ViewConversation
 from ax3l.presentation.ViewPrompts import ViewPrompts
 
 
 class ExperimentLoop:
     def __init__(self, db: DbMgr, llm: LLM, snake: SnakeLab):
+        self._llm = llm
         self._snake = snake
         self._store = ExperimentDb(db)
         self._settings = SimulationSettingsDb(db)
@@ -63,6 +64,11 @@ class ExperimentLoop:
                         completed += 1
                     else:
                         self._choose_view(state)
+                except SubmissionFailureLimitError as error:
+                    logging.warning("%s Reloading the saved stage and rebuilding its prompt and image.", error)
+                    state = self._store.load()
+                    self._conversation = ViewConversation(self._llm, self._events)
+                    self._prompts = ViewPrompts()
                 except LLMTimeoutError:
                     logging.warning("LLM timed out while %s %s; restarting the conversation "
                                     "with its original prompt in %s seconds.",

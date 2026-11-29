@@ -54,8 +54,8 @@ class ExperimentDb:
     def run_events(self, run_id: str) -> dict[str, int]:
         rows = self._db.query("""
             SELECT name, event_id FROM events WHERE process_id = %s AND
-                ((category = %s AND name = %s) OR (category = %s AND name IN (%s, %s, %s)))
+                ((category = %s AND name = %s) OR (category = %s AND name IN (%s, %s, %s, %s, %s)))
         """, (run_id, Events.Configuration.CATEGORY, Events.Configuration.PROPOSAL_ACCEPTED,
               Events.SnakeLab.CATEGORY, Events.SnakeLab.SUBMITTED, Events.SnakeLab.STARTED,
-              Events.SnakeLab.COMPLETED))
+              Events.SnakeLab.COMPLETED, Events.SnakeLab.CANCELLED, Events.SnakeLab.FAILED))
         return {row["name"]: row["event_id"] for row in rows}

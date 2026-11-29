@@ -74,11 +74,7 @@ class ExperimentLoop:
                     state.phase = "revising"
                     self._store.save(state)
                     continue
-                state.phase = "submitting"
-                self._store.save(state)
-                state.run_id = self._snake.submit_simulation(state.config)
-                state.phase = "running"
-                self._store.save(state)
+                self._submit(state)
             elif state.phase == "submitting":
                 match = self._snake.find_config_run(state.config)
                 if match is None or match == state.preceding_match:
@@ -95,9 +91,16 @@ class ExperimentLoop:
                     state.phase = "comparing"
                     self._store.save(state)
                 elif status in ("failed", "cancelled"):
-                    self._events.log(Events.SnakeLab.TERMINAL_EVENTS[status], Events.SnakeLab.CATEGORY, "ERROR",
-                                     f"Simulation {status}.", process_id=state.run_id)
-                    raise RuntimeError(f"Simulation {state.run_id} {status}; no completed result to compare.")
+                    event = Events.SnakeLab.TERMINAL_EVENTS[status]
+                    if event not in self._store.run_events(state.run_id):
+                        self._events.log(event, Events.SnakeLab.CATEGORY, "ERROR",
+                                         f"Simulation {status}.", process_id=state.run_id)
+                    if status == "failed":
+                        raise RuntimeError(f"Simulation {state.run_id} {status}; no completed result to compare.")
+                    logging.warning("Simulation %s was cancelled; resubmitting its saved configuration.",
+                                    state.run_id)
+                    state.preceding_match = self._snake.find_config_run(state.config)
+                    self._submit(state)
                 else:
                     if status == "running" and Events.SnakeLab.STARTED not in self._store.run_events(state.run_id):
                         self._events.log(Events.SnakeLab.STARTED, Events.SnakeLab.CATEGORY, "INFO",
@@ -107,6 +110,14 @@ class ExperimentLoop:
                 self._finish(state)
             else:
                 raise ValueError(f"Unknown experiment phase: {state.phase}")
+
+    def _submit(self, state: ExperimentState) -> None:
+        """Checkpoint each submission so a lost reply can be reconciled on restart."""
+        state.phase = "submitting"
+        self._store.save(state)
+        state.run_id = self._snake.submit_simulation(state.config)
+        state.phase = "running"
+        self._store.save(state)
 
     def _recover_invalid_proposal(self, state: ExperimentState) -> None:
         """Recheck unsent proposals saved before parameter validation was enforced."""

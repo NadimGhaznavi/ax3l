@@ -25,7 +25,7 @@ from ax3l.entities.ExperimentState import ExperimentState
 from ax3l.entities.ExperimentView import VIEWS
 from ax3l.entities.ViewProposal import ViewProposal
 from ax3l.interface.SimulationConfiguration import SimulationConfiguration
-from ax3l.interface.SnakeLab import SnakeLab
+from ax3l.interface.SnakeLab import SnakeLab, SnakeLabQueryError
 from ax3l.presentation.reporting.ExperimentStatus import experiment_sections
 from ax3l.server.Ax3lServer import main
 from view_cycle_fixtures import LocalLLM, LocalSnakeControl, episodes, requested_view
@@ -575,6 +575,57 @@ class ViewCycleIntegrationTests(unittest.TestCase):
         self.assertEqual(ExperimentDb(self.db).load().failures, 1)
         self.assertEqual(self.count_events('configuration_compared'), 1)
         self.assertEqual(self.count_events('golden_config_created'), 1)
+
+    def test_cancelled_checkpoint_retries_once_after_interrupted_recovery(self):
+        self.scores = iter((10, 99, 9))
+        cancelled = []
+        status = SnakeLab.get_simulation_status
+        def stop_after_cancellation(snake, run_id):
+            if len(self.model.requests) == 1:
+                self.db.execute("UPDATE simulation_runs SET status='cancelled', high_score=99 WHERE run_id=%s",
+                                (run_id,))
+                cancelled.append(run_id)
+                raise KeyboardInterrupt()
+            return status(snake, run_id)
+        with patch.object(SnakeLab, 'get_simulation_status', stop_after_cancellation):
+            self.assertEqual(self.service(), 130)
+        store = ExperimentDb(self.db)
+        before = store.load()
+        self.assertEqual(before.phase, 'running')
+        save = ExperimentDb.save
+        def stop_before_retry_checkpoint(store, state):
+            if state.phase == 'submitting' and state.run_id == cancelled[0]:
+                raise KeyboardInterrupt()
+            save(store, state)
+        # Read the persisted cancellation through the same database fallback used
+        # after a SnakeLab restart, whose control process has forgotten the run.
+        request = SnakeLab._request
+        def forget_cancelled(snake, method, payload):
+            if method == 'simulation.status' and payload['run_id'] == cancelled[0]:
+                raise SnakeLabQueryError(dict(code='run_not_found'))
+            return request(snake, method, payload)
+        with patch.object(SnakeLab, '_request', forget_cancelled):
+            with patch.object(ExperimentDb, 'save', stop_before_retry_checkpoint):
+                self.assertEqual(self.service(), 130)
+            self.assertEqual(store.load(), before)
+            self.assertEqual(self.count_events('simulation_cancelled'), 1)
+            self.assertEqual(self.service(), 0)
+        state = store.load()
+        self.assertEqual(state.phase, 'completed')
+        self.assertEqual(state.proposals, before.proposals)
+        self.assertEqual(state.order, before.order)
+        self.assertEqual(state.view_index, before.view_index)
+        self.assertNotEqual(state.run_id, cancelled[0])
+        self.assertEqual(state.failures, 1)
+        self.assertEqual(state.golden_run_id, before.golden_run_id)
+        self.assertIsNone(store.comparison(cancelled[0]))
+        rows = self.db.query('SELECT * FROM configurations ORDER BY run_id')
+        configs = {row.pop('run_id'): row for row in rows}
+        self.assertEqual(configs[cancelled[0]], configs[state.run_id])
+        self.assertEqual(self.count_events('simulation_submitted'), 3)
+        self.assertEqual(self.count_events('simulation_cancelled'), 1)
+        self.assertEqual(self.count_events('configuration_compared'), 1)
+        self.assertEqual(len(self.model.requests), 2)
 
     def test_checkpoint_write_rolls_back_envelope_and_preserves_previous_snapshot(self):
         store = ExperimentDb(self.db)

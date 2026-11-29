@@ -5,10 +5,22 @@ from unittest.mock import patch
 
 from PIL import Image, ImageDraw
 
-from ax3l.activity.ScoreDistribution import distribution_frames, render_distribution, PLOT
+from ax3l.activity.ScoreDistribution import distribution, distribution_frames, render_distribution, PLOT
 
 
 class ScoreDistributionTests(unittest.TestCase):
+    def test_refresh_allows_full_gif_playback_including_gaps_and_partial_blocks(self):
+        from base64 import b64decode
+        for scores in ({}, {1: None}, {1: 0}, {2: 4, 1351: 9}):
+            with self.subTest(scores=scores):
+                snapshot = distribution(scores)
+                with Image.open(BytesIO(b64decode(snapshot['animation']))) as gif:
+                    playback_ms = 0
+                    for frame in range(gif.n_frames):
+                        gif.seek(frame)
+                        playback_ms += gif.info['duration']
+                self.assertEqual(snapshot['refresh_seconds'], max(60, playback_ms // 1000))
+
     def test_2054_simulations_have_41_cumulative_checkpoints_and_all_runs(self):
         scores = {number: number % 20 for number in range(1, 2055)}
         frames = distribution_frames(scores)
@@ -195,12 +207,21 @@ class ScoreDistributionTests(unittest.TestCase):
             self.assertIn('every 50 simulations (#1–50, #1–100, …)', page)
             self.assertIn('every 50 simulation IDs', page)
             self.assertNotIn('Plotly', page)
-            self.assertNotIn('<script', page)
+            self.assertIn('Scores refresh automatically', page)
+            self.assertIn('data-refresh-seconds="60"', page)
             self.assertIn('Back to event log', page)
             encoded = re.search(r'data:image/gif;base64,([^" ]+)', page)[1]
             gif = Image.open(BytesIO(b64decode(encoded)))
             self.assertEqual(gif.n_frames, 2)
             snake.get_run_scores.assert_called_once()
+            # Refreshes must include both new submissions and newly recorded scores.
+            snake.get_run_scores.return_value = {1: 0, 2: 4, 3: 9, 4: 15, 5: None}
+            with urlopen(url) as response:
+                updated = response.read().decode()
+            self.assertIn('All simulations: 5 (4 scored).', updated)
+            updated_gif = re.search(r'data:image/gif;base64,([^" ]+)', updated)[1]
+            self.assertNotEqual(updated_gif, encoded)
+            self.assertEqual(b64decode(updated_gif), render_distribution(snake.get_run_scores.return_value))
             snake.get_run_scores.return_value = {}
             with urlopen(url) as response:
                 self.assertIn('No scores recorded yet.', response.read().decode())

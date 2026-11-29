@@ -70,6 +70,9 @@ See [Runtime Behaviour](/pages/runtime-behaviour).
 - Reads from MariaDB.
 - Summarizes the current system state, e.g., the number of simulations run.
 - Presents a histogram showing score distribution across simulation runs.
+- Refreshes the histogram's scores automatically after at least 60 seconds and
+  one complete GIF playback. Unchanged scores keep the current animation;
+  failed refreshes retain the last successful chart and retry automatically.
 - Simulation details show recorded training, exploration, and termination counts. Run labels use the first UUID group; navigation retains full UUIDs.
 - Presents a plot of the high score over time, including local golden baselines
   established by seed rotations, which may decrease the score.

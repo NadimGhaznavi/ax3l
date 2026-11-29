@@ -9,6 +9,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [5.0.16] - 2026-11-29 @ 07:03
+
 ### Summary
 
 Recover experiments cancelled by SnakeLab shutdown without trapping Ax3l in a restart loop.

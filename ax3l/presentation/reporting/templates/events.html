@@ -291,6 +291,7 @@
         const viewState = new Map(Array.from(viewStatus.querySelectorAll('.view-section'), section =>
           [`${section.dataset.experimentId}:${section.id}`, { open: section.open, scrollLeft: section.querySelector('.view-table-wrap')?.scrollLeft }]
         ));
+        document.querySelector('#report-styles').textContent = page.querySelector('#report-styles').textContent;
         viewStatus.replaceChildren(...page.querySelector('#view-conversations').childNodes);
         for (const section of viewStatus.querySelectorAll('.view-section')) {
           const saved = viewState.get(`${section.dataset.experimentId}:${section.id}`);

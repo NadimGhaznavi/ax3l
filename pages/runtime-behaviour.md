@@ -79,12 +79,14 @@ at most 280 characters through `submit_observations`.
 
 All eight selection prompts and all four evaluation prompts ask Qwen to aim for
 five minutes and use the argument-free `timer` tool to check its progress. Each
-conversation starts its own countdown when its first prompt is sent, using
+selection or evaluation starts its countdown when its first prompt is sent, using
 `DViewConversation.TIMER_SECONDS` (300 seconds). It returns `MM:SS`, reaches
 `00:00`, and continues as negative time such as `-00:01`. Expiry is advisory:
 Qwen can keep checking the timer and submit its proposal or observations afterward.
-Timer calls and submission corrections keep the original countdown; each fresh
-conversation, including after a timeout or restart, starts a new one.
+Timer calls and submission corrections keep the original countdown.
+Duplicate-configuration revision conversations also keep the original selection
+deadline. A new selection or evaluation, or a retry after a timeout or restart,
+starts a new countdown.
 
 Inference responses stream into a durable **Captured output** event in the
 EventLog. Reasoning, assistant text, and tool-call fragments are saved as they

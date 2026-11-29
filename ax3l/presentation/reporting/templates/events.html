@@ -289,19 +289,20 @@
         const scrollY = window.scrollY;
         const scrollLeft = main.scrollLeft;
         const viewState = new Map(Array.from(viewStatus.querySelectorAll('.view-section'), section =>
-          [`${section.dataset.experimentId}:${section.id}`, { open: section.open, scrollLeft: section.querySelector('.view-table-wrap').scrollLeft }]
+          [`${section.dataset.experimentId}:${section.id}`, { open: section.open, scrollLeft: section.querySelector('.view-table-wrap')?.scrollLeft }]
         ));
         viewStatus.replaceChildren(...page.querySelector('#view-conversations').childNodes);
         for (const section of viewStatus.querySelectorAll('.view-section')) {
           const saved = viewState.get(`${section.dataset.experimentId}:${section.id}`);
           if (saved) {
             section.open = saved.open;
-            section.querySelector('.view-table-wrap').scrollLeft = saved.scrollLeft;
+            const table = section.querySelector('.view-table-wrap');
+            if (table) table.scrollLeft = saved.scrollLeft;
           }
         }
         main.replaceChildren(...page.querySelector('main').childNodes);
         initializeFilters();
-        document.querySelector('.note').textContent = page.querySelector('.note').textContent;
+        document.querySelector('.event-log-panel > .note').textContent = page.querySelector('.event-log-panel > .note').textContent;
         document.querySelector('#snake-lab-status').textContent = page.querySelector('#snake-lab-status').textContent;
         document.querySelector('#experiment-high-score').textContent = page.querySelector('#experiment-high-score').textContent;
         document.querySelector('#experiment-all-time-high-score').textContent = page.querySelector('#experiment-all-time-high-score').textContent;

@@ -81,7 +81,7 @@ def render_status(data, events=()):
 class PanelParser(HTMLParser):
     def __init__(self, html):
         super().__init__()
-        self.panels, self.links = [], []
+        self.panels, self.simulations, self.links = [], [], []
         self.summaries, self.totals, self.tables = [], [], []
         self._text = None
         self._view_table = False
@@ -89,8 +89,9 @@ class PanelParser(HTMLParser):
 
     def handle_starttag(self, tag, attrs):
         attrs = dict(attrs)
-        if tag == 'details' and attrs.get('class') == 'view-section':
-            self.panels.append(attrs)
+        if tag == 'details' and 'view-section' in attrs.get('class', '').split():
+            panels = self.simulations if 'view-simulation' in attrs['class'].split() else self.panels
+            panels.append(attrs)
         if tag == 'a':
             self.links.append(attrs['href'])
         if tag == 'summary':
@@ -210,11 +211,15 @@ class ExperimentStatusTests(unittest.TestCase):
         html = render_status(data)
         parsed = PanelParser(html)
         self.assertEqual(len(parsed.panels), 2)
+        self.assertEqual(len(parsed.simulations), 1)
+        self.assertIn('open', parsed.simulations[0])
+        self.assertEqual(parsed.simulations[0]['data-experiment-id'], 'selection-cycle')
         for link in ('/events/10', '/events/30', '/events/12', '/events/12/reason',
                      '/simulations/baseline-run', '/simulations/candidate-run'):
             self.assertIn(link, parsed.links)
         positions = [html.index(marker) for marker in (
-            'id="selection-reward-signals"', 'id="simulation-status-title"', 'id="evaluation-reward-signals"')]
+            'id="selection-reward-signals"', 'id="simulation-status-title"',
+            'id="evaluation-reward-signals"', 'id="experiment-totals"')]
         self.assertEqual(positions, sorted(positions))
         self.assertEqual(html.count('>Baseline</th>'), 2)
         for heading in ('Saved', 'Setting or step', 'LLM details', 'LLM choice',
@@ -231,10 +236,10 @@ class ExperimentStatusTests(unittest.TestCase):
             '<a href="/events/32">Response (details)</a>', '<table')]
         self.assertEqual(positions, sorted(positions))
         self.assertNotIn('Measured results support the hypothesis.', evaluation_html.split('<table', 1)[1])
-        self.assertIn('Reward Signals Selection: Elapsed (00:03), tokens in (2,241), tokens out (578)',
-                      ''.join(parsed.summaries[0]))
-        self.assertEqual(''.join(parsed.totals).strip(),
-                         'Totals: Elapsed (00:06), tokens in (4,482), tokens out (1,156)')
+        self.assertIn('Reward Signals Selection: Tokens in (2,241) Tokens out (578) Elapsed time (00:03)',
+                      ' '.join(''.join(parsed.summaries[0]).split()))
+        self.assertEqual(' '.join(''.join(parsed.totals).split()),
+                         'Totals: Tokens in (4,482) Tokens out (1,156) Elapsed time (00:06)')
         self.assertIn('Food Reward', html)
         self.assertIn('Reward for eating food.', html)
         self.assertIn('viewStatus.replaceChildren', html)
@@ -276,7 +281,18 @@ class ExperimentStatusTests(unittest.TestCase):
                                  [f'selection-{name}', f'evaluation-{name}'])
                 self.assertEqual(sections[1]['status'], 'Awaiting simulation results')
                 self.assertTrue(all(row['choice'] == '—' for row in sections[1]['rows']))
-                self.assertEqual(len(PanelParser(render_status(data)).panels), 2)
+                html = render_status(data)
+                parsed = PanelParser(html)
+                self.assertEqual(len(parsed.panels), 2)
+                self.assertEqual(len(parsed.simulations), 1)
+                self.assertEqual(len(parsed.summaries), 3)
+                positions = [html.index(f'id="{identifier}"') for identifier in (
+                    f'selection-{name}', 'simulation-status', f'evaluation-{name}', 'experiment-totals')]
+                self.assertEqual(positions, sorted(positions))
+                for summary in parsed.summaries:
+                    heading = ''.join(summary)
+                    positions = [heading.index(label) for label in ('Tokens in', 'Tokens out', 'Elapsed time')]
+                    self.assertEqual(positions, sorted(positions))
 
     def test_evaluation_shows_the_active_views_proposal(self):
         data = status_data()
@@ -340,6 +356,7 @@ class ExperimentStatusTests(unittest.TestCase):
                      latest_config=None, reference_run=None, candidate_run=None)
         html = render_status(empty)
         self.assertEqual(len(PanelParser(html).panels), 0)
+        self.assertEqual(len(PanelParser(html).simulations), 0)
         self.assertIn('Waiting for initialization', html)
         for field, title in (('baseline', 'Default baseline'), ('seed_baseline', 'Seed rotation baseline')):
             with self.subTest(field=field):
@@ -348,6 +365,7 @@ class ExperimentStatusTests(unittest.TestCase):
                 data['state'].order = []
                 html = render_status(data)
                 self.assertEqual(len(PanelParser(html).panels), 0)
+                self.assertEqual(len(PanelParser(html).simulations), 1)
                 self.assertIn(title, html)
                 self.assertIn('Baseline simulation', html)
                 self.assertNotIn('Prompt not sent yet.', html)

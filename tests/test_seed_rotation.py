@@ -111,6 +111,28 @@ class SeedRotationTests(ExperimentFixture):
         self.loop().run(cycles=1)
         self.assertEqual(len(self.snake.submissions), 4)
 
+    def test_cancelled_seed_baseline_retries_without_skipping_the_pending_view(self):
+        previous = self.at_rotation()
+        self.snake.scores = iter((99, 4, 3))
+        submit = self.snake.submit_simulation
+        def cancel(config):
+            run_id = submit(config)
+            if len(self.snake.submissions) == 3:
+                self.snake.results[run_id]['status'] = 'cancelled'
+            return run_id
+        with patch.object(self.snake, 'submit_simulation', side_effect=cancel):
+            self.loop().run(cycles=1)
+        state = self.store.load()
+        self.assertEqual(len(self.snake.submissions), 5)
+        self.assertEqual(self.snake.submissions[2], self.snake.submissions[3])
+        self.assertEqual(state.config['seed'], previous.config['seed'] + 1)
+        self.assertEqual(state.view_index, previous.view_index + 1)
+        self.assertEqual(state.reference_run_id, list(self.snake.results)[3])
+        self.assertEqual(state.failures, 1)
+        self.assertEqual(len(self.model.requests), 4)
+        self.assertEqual(self.event_count('simulation_cancelled'), 1)
+        self.assertEqual(self.event_count('golden_config_created'), 2)
+
     def test_seed_changes_are_rejected_with_feedback_before_accepting_valid_values(self):
         for values in ({'new seed': True}, {'seed': 1971}):
             llm = Mock(url='http://fixture')

@@ -213,7 +213,8 @@ class ExperimentLoop:
                            view, self._snake.get_scored_runs(state.config["seed"])))
         prompt = self._prompts.render(view, context, no_history=no_history, duplicate=revising,
                                       invalid=correcting, show_reasoning=self._settings.show_reasoning())
-        proposal = self._conversation.propose(view, prompt, state.experiment_id)
+        proposal = self._conversation.propose(view, prompt, state.experiment_id,
+                                              continue_timer=revising or correcting)
         if revising:
             proposal = ViewProposal(proposal.hypothesis, {**state.proposals[name].values, **proposal.values})
         state.config = apply_values(state.config, proposal.values)

@@ -320,6 +320,35 @@ class ProposalBoundaryTests(unittest.TestCase):
                     llm.complete.assert_called_once()
                     self.assertEqual(log.events[-1]['log_level'], 'ERROR')
 
+    def test_selection_timer_resets_after_a_revision_timeout_and_for_a_new_selection(self):
+        llm, log = Mock(url='http://local'), MemoryLog()
+        conversation = ViewConversation(llm, log)
+        arguments = dict(hypothesis='Test gamma.', values={'training.gamma': .95})
+        llm.complete.return_value = 200, '', self.response('submit_view', arguments)
+        with patch('ax3l.interface.ViewConversation.monotonic', return_value=1000) as clock:
+            conversation.propose(VIEWS['training'], 'Tune training.', 'experiment')
+            clock.return_value = 1400
+            llm.complete.side_effect = [
+                (200, '', self.response('timer', {})), LLMTimeoutError('Revision stalled.'),
+            ]
+            with self.assertRaises(LLMTimeoutError):
+                conversation.propose(VIEWS['training'], 'Revise training.', 'experiment', continue_timer=True)
+            clock.return_value = 2000
+            llm.complete.side_effect = [
+                (200, '', self.response('timer', {})),
+                (200, '', self.response('submit_view', arguments)),
+            ]
+            conversation.propose(VIEWS['training'], 'Revise training.', 'experiment', continue_timer=True)
+            clock.return_value = 3000
+            llm.complete.side_effect = [
+                (200, '', self.response('timer', {})),
+                (200, '', self.response('submit_view', arguments)),
+            ]
+            conversation.propose(VIEWS['training'], 'Tune training again.', 'next-experiment')
+        requests = [json.loads(call.args[0]) for call in llm.complete.call_args_list]
+        self.assertEqual([requests[index]['messages'][-1]['content'] for index in (2, 4, 6)],
+                         ['-01:40', '05:00', '05:00'])
+
     def test_invalid_tool_results_are_rejected_once_and_conversations_always_end(self):
         view = VIEWS['reward-signals']
         template = dict(hypothesis='Test rewards.',

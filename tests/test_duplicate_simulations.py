@@ -81,3 +81,51 @@ class DuplicateSimulationTests(ExperimentFixture):
         self.assertEqual(len(self.model.requests), 3)
         self.assertEqual(len(self.snake.submissions), 2)
         self.assertEqual(self.event_count('configuration_compared'), 1)
+
+    def test_duplicate_and_invalid_revisions_keep_the_original_countdown_for_every_view(self):
+        invalid_values = {'reward-signals': {'game.rewards.food': 21},
+                          'architecture': {'model.hidden_size': 65},
+                          'training': {'training.gamma': 1},
+                          'exploration': {'epsilon_nice.probability': 0}}
+        respond = self.model.respond
+        for name in VIEWS:
+            with self.subTest(view=name):
+                self.snake = FakeSnake((10, 12))
+                self.log.events.clear()
+                self.model.requests.clear()
+                state = self.ready(name)
+                state.phase = 'choosing'
+                self.store.save(state)
+                duplicate = dict(hypothesis='Keep settings.', values=state.proposals[name].values)
+                invalid = dict(hypothesis='Invalid settings.', values=invalid_values[name])
+                responses = iter((
+                    (1060, 'timer', {}), (1100, 'submit_view', duplicate),
+                    (1310, 'timer', {}), (1315, 'submit_view', invalid),
+                    (1320, 'timer', {}), (1340, 'submit_view', duplicate),
+                    (1360, 'timer', {}), (1400, None, None),
+                    (1405, 'timer', {}), (1410, None, None),
+                ))
+                with patch('ax3l.interface.ViewConversation.monotonic', return_value=1000) as clock:
+                    def revise(request):
+                        now, tool, arguments = next(responses)
+                        clock.return_value = now
+                        if tool is None:
+                            return respond(request)
+                        return dict(choices=[dict(message=dict(role='assistant', tool_calls=[dict(
+                            id='revision', type='function',
+                            function=dict(name=tool, arguments=json.dumps(arguments)),
+                        )]))])
+                    self.model.respond = revise
+                    self.loop().run(cycles=1)
+                requests = self.model.requests
+                self.assertEqual([len(request['messages']) for request in requests],
+                                 [1, 3, 1, 3, 5, 7, 1, 3, 1, 3])
+                self.assertEqual([requests[index]['messages'][-1]['content'] for index in (1, 3, 5, 7, 9)],
+                                 ['04:00', '-00:10', '-00:20', '-01:00', '04:55'])
+                for index in (2, 6):
+                    self.assertIn('## Rejected proposal', prompt_text(requests[index]))
+                    self.assertIn('Keep settings.', prompt_text(requests[index]))
+                self.assertIn('## Rejected proposal', requests[4]['messages'][-1]['content'])
+                self.assertEqual(len(self.snake.submissions), 2)
+                self.assertEqual(self.event_count('configuration_compared'), 1)
+                self.assertEqual(self.event_count('tool_execution_failed'), 1)

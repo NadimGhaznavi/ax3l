@@ -9,6 +9,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Summary
+
+Clarify the llama-server adjustment required when changing Simulation Settings.
+
+### Added
+
+- Add a reminder in Simulation Settings to also adjust the llama-server settings.
+
 ## [5.0.16] - 2026-11-29 @ 07:03
 
 ### Summary

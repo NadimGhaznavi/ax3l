@@ -160,6 +160,14 @@ all views. The pending view then selects from this new baseline; rotation does
 not consume or skip its turn. Baseline runs require no LLM conversation and do
 not count as candidate experiments.
 
+`scripts/increment-seed.sh` queues the same rotation without waiting for the
+counter to reach sixteen. The current view finishes selection, simulation,
+comparison, and evaluation first. The next cycle establishes a golden baseline
+on seed +1 before starting the next view. Requests are recorded separately from
+experiment checkpoints, survive restarts, and combine into one increment if
+queued before a rotation starts. The seed baseline checkpoint records which
+request it handles so recovery does not repeat the increment.
+
 ## Persistence and reporting
 
 `ExperimentState` stores the shuffled order, active position, candidate settings,

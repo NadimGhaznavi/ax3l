@@ -24,6 +24,7 @@ class ExperimentState:
     observations: dict[str, str] = field(default_factory=dict)
     run_id: str | None = None
     preceding_match: str | None = None
+    seed_rotation_request_id: int = 0
 
     @property
     def view_name(self) -> str:

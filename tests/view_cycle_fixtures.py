@@ -45,6 +45,10 @@ class MemoryStore:
         self.state = deepcopy(state)
         self.snapshots.append(deepcopy(state))
 
+    def seed_rotation_request_id(self):
+        events = [event for event in self.log.events if event['name'] == 'seed_rotation_requested']
+        return events[-1]['event_id'] if events else 0
+
     def comparison(self, run_id):
         events = [e for e in self.log.events if e['name'] == 'configuration_compared'
                   and e.get('process_id') == run_id]

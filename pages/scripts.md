@@ -24,6 +24,7 @@ service. Ax3l's helpers manage only `ax3l-server.service`,
 | `install-services.sh` | Copies modules, installs three systemd units, and starts Ax3l services. | `sudo scripts/install-services.sh` |
 | `restart.sh` | Validates configuration, regenerates service units, and restarts Ax3l services. | `sudo scripts/restart.sh` |
 | `reset-conversation.sh` | Restarts the pending conversation with a fresh prompt and image from the saved stage. | `sudo scripts/reset-conversation.sh` |
+| `increment-seed.sh` | Queues a seed increment after the current view finishes, then establishes a new golden baseline. | `sudo scripts/increment-seed.sh` |
 | `services.sh` | Starts or stops Ax3l services in dependency order. | `sudo scripts/services.sh start` or `sudo scripts/services.sh stop` |
 | `uninstall.sh` | Removes Ax3l service units, installation, credentials, database/account, and Linux account/group. **Deletes Ax3l data.** | `sudo scripts/uninstall.sh` |
 | `backup-db.sh` | Dumps the configured Ax3l database to a private timestamped file. | `sudo scripts/backup-db.sh` |
@@ -74,6 +75,25 @@ Deploy prompt or plot changes before resetting; this helper uses the installed
 application and does not copy code from the checkout or install dependencies.
 Use `sudo scripts/upgrade.sh` to update the local installation; an upgrade also
 restarts Ax3l and rebuilds a pending conversation.
+
+## Request a seed increment
+
+```sh
+sudo scripts/increment-seed.sh
+```
+
+The helper queues a request in Ax3l's event database. It does not restart services
+or interrupt the current selection, simulation, comparison, or evaluation. Once
+that view finishes, Ax3l increments the current golden configuration's seed by
+one and runs it. That result becomes the new golden baseline even if its high
+score is lower. The counter and comparison history clear when the baseline
+completes, then the next pending view runs normally.
+
+Queued requests survive checkpoints and restarts. Multiple requests queued
+before rotation starts combine into one increment. A request made while Ax3l is
+stopped waits until its saved workflow resumes and reaches the next completed
+view or baseline. The helper uses the installed application and database
+credentials; deploy the feature with `sudo scripts/upgrade.sh` before using it.
 
 ## Network configuration
 

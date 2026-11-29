@@ -8,6 +8,9 @@ from collections import Counter
 from copy import deepcopy
 import json
 import os
+from pathlib import Path
+import subprocess
+import sys
 from threading import Event
 import unittest
 from unittest.mock import call, patch
@@ -561,6 +564,43 @@ class ViewCycleIntegrationTests(unittest.TestCase):
         self.assertEqual(self.count_events('golden_config_created'), 11)
         evaluations = [name for name, tool in self.request_steps() if tool == 'submit_observations']
         self.assertEqual(evaluations, list(reversed(VIEWS)) * 4 + [state.view_name])
+
+    def test_manual_seed_request_survives_evaluation_and_service_restart(self):
+        self.scores = iter((10, 11, 4, 3, 2))
+        respond = self.model.respond
+        requested = []
+        def queue_during_evaluation(request):
+            if request['tools'][0]['function']['name'] == 'submit_observations' and not requested:
+                before = ExperimentDb(self.db).load()
+                self.assertEqual(before.phase, 'evaluating')
+                result = subprocess.run([sys.executable, '-B', '-m', 'ax3l.server.IncrementSeed'],
+                                        cwd=Path(__file__).resolve().parents[1], capture_output=True,
+                                        text=True, timeout=10)
+                self.assertEqual(result.returncode, 0, result.stderr)
+                self.assertIn('Seed increment queued.', result.stdout)
+                self.assertEqual(ExperimentDb(self.db).load(), before)
+                requested.append(ExperimentDb(self.db).seed_rotation_request_id())
+            return respond(request)
+        self.model.respond = queue_during_evaluation
+        self.assertEqual(self.service(), 0)
+        before = ExperimentDb(self.db).load()
+        self.assertEqual(before.seed_rotation_request_id, 0)
+        self.assertEqual(before.failures, 0)
+        self.assertEqual(self.count_events('simulation_submitted'), 2)
+        self.assertEqual(self.service(), 0)
+        state = ExperimentDb(self.db).load()
+        self.assertEqual(state.seed_rotation_request_id, requested[0])
+        self.assertEqual(state.view_index, before.view_index + 1)
+        expected = deepcopy(SnakeLab(self.control.endpoint).get_config(before.golden_run_id))
+        expected['seed'] += 1
+        self.assertEqual(SnakeLab(self.control.endpoint).get_config(state.golden_run_id), expected)
+        self.assertIsNone(state.golden_history)
+        runs = self.db.query('SELECT run_id, high_score FROM simulation_runs ORDER BY id')
+        self.assertEqual([run['high_score'] for run in runs], [10, 11, 4, 3])
+        self.assertEqual(state.golden_run_id, runs[2]['run_id'])
+        self.assertEqual(self.service(), 0)
+        self.assertEqual(self.count_events('simulation_submitted'), 5)
+        self.assertEqual(self.count_events('golden_config_created'), 3)
 
     def test_service_runs_four_separate_views_and_persists_golden_evidence(self):
         self.scores = iter((10, 11, 9, 11, 8))

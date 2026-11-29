@@ -11,7 +11,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Summary
 
-Rotate seeds after sixteen candidates without a higher score, including ties.
+Rotate seeds after sixteen candidates without a higher score, including ties,
+and support queued manual seed increments.
+
+### Added
+
+- Add `scripts/increment-seed.sh` to queue a seed increment after the current
+  view finishes, without interrupting services, conversations, or simulations.
+  Run golden on the next seed and adopt its score as the new baseline. Preserve
+  queued requests across checkpoints and restarts, combining pending requests
+  into one rotation.
 
 ### Changed
 

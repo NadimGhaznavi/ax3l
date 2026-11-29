@@ -166,7 +166,9 @@ class ExperimentLoop:
             shuffle(order)
             index = 0
         config = deepcopy(self._completed_result(previous.golden_run_id)["config"])
-        rotate = previous.failures >= DAx3l.SEED_ROTATION_FAILURES
+        request_id = self._store.seed_rotation_request_id()
+        rotate = (previous.failures >= DAx3l.SEED_ROTATION_FAILURES
+                  or request_id > previous.seed_rotation_request_id)
         if rotate:
             config["seed"] += 1
         state = ExperimentState(
@@ -175,6 +177,7 @@ class ExperimentLoop:
             reference_run_id=previous.golden_run_id, latest_run_id=previous.golden_run_id,
             order=order, view_index=index, failures=previous.failures,
             golden_history=previous.golden_history,
+            seed_rotation_request_id=request_id if rotate else previous.seed_rotation_request_id,
         )
         self._store.save(state)
         return state

@@ -34,6 +34,20 @@ class ExperimentDb:
         EventLogDb(self._db).log(Events.Configuration.STATE_SAVED, Events.Configuration.CATEGORY, "INFO",
                      json.dumps(asdict(state), allow_nan=False), process_id=state.experiment_id)
 
+    def request_seed_rotation(self) -> int:
+        """Queue a rotation separately from the running experiment's checkpoints."""
+        return EventLogDb(self._db).log(
+            Events.Configuration.SEED_ROTATION_REQUESTED, Events.Configuration.CATEGORY, "INFO",
+            "Increment the seed after the current view finishes.",
+        )
+
+    def seed_rotation_request_id(self) -> int:
+        rows = self._db.query("""
+            SELECT event_id FROM events WHERE category = %s AND name = %s
+            ORDER BY event_id DESC LIMIT 1
+        """, (Events.Configuration.CATEGORY, Events.Configuration.SEED_ROTATION_REQUESTED))
+        return rows[0]["event_id"] if rows else 0
+
     def initial_config(self, experiment_id: str) -> dict:
         rows = self._db.query("""
             SELECT JSON_EXTRACT(m.content, '$.config') AS config

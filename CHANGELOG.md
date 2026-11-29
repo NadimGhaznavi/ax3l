@@ -9,6 +9,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- Increased max length of LLM hypothesis from 280 to 400:
+  - This is the HYPOTHESIS_MAX_LENGTH and OBSERVATIONS_MAX_LENGTH settings.
+
 ### Summary
 
 Keep the animated score histogram up to date while its reporting page is open.

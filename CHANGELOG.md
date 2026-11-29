@@ -9,6 +9,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [5.0.22] - 2026-11-29 @ 17:03
+
 ### Summary
 
 Rotate seeds after sixteen candidates without a higher score, including ties,

@@ -9,6 +9,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Summary
+
+Recover experiments cancelled by SnakeLab shutdown without trapping Ax3l in a restart loop.
+
+### Fixed
+
+- Retry confirmed cancelled simulations with the saved configuration, retaining
+  the accepted proposal, pending view, golden reference, and loss counter until
+  a completed result is available. Cover default and seed rotation baselines.
+- Checkpoint replacement submissions and reconcile lost acknowledgements without
+  repeating the simulation. Keep failed and unresolved submissions blocked.
+- Avoid duplicating terminal simulation events when recovery is interrupted.
+
 ## [5.0.15] - 2026-11-29 @ 00:43
 
 ### Summary

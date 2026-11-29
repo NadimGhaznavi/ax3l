@@ -695,6 +695,94 @@ class ViewCycleTests(ExperimentFixture):
         self.assertEqual(len(self.snake.submissions), 2)
         self.assertEqual(len(self.model.requests), 2)
 
+    def test_cancelled_candidate_retries_saved_selection_and_ignores_partial_score(self):
+        submit = self.snake.submit_simulation
+        cancelled = []
+        def cancel(config):
+            run_id = submit(config)
+            if len(self.snake.submissions) == 2:
+                self.snake.results[run_id].update(status='cancelled', high_score=99)
+                cancelled.append(run_id)
+            return run_id
+        with patch.object(self.snake, 'submit_simulation', side_effect=cancel):
+            self.loop().run(cycles=1)
+        state = self.store.load()
+        self.assertEqual(len(self.snake.submissions), 3)
+        self.assertEqual(self.snake.submissions[1], self.snake.submissions[2])
+        self.assertEqual([tool_name(request) for request in self.model.requests],
+                         ['submit_view', 'submit_observations'])
+        self.assertEqual(state.view_index, 0)
+        self.shuffle.assert_called_once()
+        self.assertEqual(state.failures, 1)
+        self.assertEqual(state.golden_run_id, next(iter(self.snake.results)))
+        self.assertEqual(self.event_count('simulation_cancelled'), 1)
+        self.assertEqual(self.event_count('configuration_compared'), 1)
+        self.assertIsNone(self.store.comparison(cancelled[0]))
+
+    def test_cancelled_default_baseline_retries_before_requesting_selection(self):
+        submit = self.snake.submit_simulation
+        def cancel(config):
+            run_id = submit(config)
+            if len(self.snake.submissions) == 1:
+                self.snake.results[run_id].update(status='cancelled', high_score=99)
+            return run_id
+        with patch.object(self.snake, 'submit_simulation', side_effect=cancel):
+            self.loop().run(cycles=1)
+        self.assertEqual(len(self.snake.submissions), 3)
+        self.assertEqual(self.snake.submissions[:2], [SimulationConfiguration.defaults()] * 2)
+        self.assertEqual(len(self.model.requests), 2)
+        self.assertEqual(self.event_count('simulation_cancelled'), 1)
+        self.assertEqual(self.event_count('simulation_completed'), 2)
+        self.assertFalse(any(event['name'] == 'golden_config_created'
+                             and event['process_id'] == next(iter(self.snake.results))
+                             for event in self.log.events))
+
+    def test_cancelled_run_replacement_with_lost_reply_is_reconciled_once(self):
+        submit = self.snake.submit_simulation
+        def cancel_then_lose_reply(config):
+            run_id = submit(config)
+            if len(self.snake.submissions) == 2:
+                self.snake.results[run_id]['status'] = 'cancelled'
+            elif len(self.snake.submissions) == 3:
+                raise TimeoutError('Lost replacement reply')
+            return run_id
+        with patch.object(self.snake, 'submit_simulation', side_effect=cancel_then_lose_reply):
+            with self.assertRaisesRegex(TimeoutError, 'Lost replacement reply'):
+                self.loop().run(cycles=1)
+        state = self.store.load()
+        cancelled = list(self.snake.results)[1]
+        self.assertEqual(state.phase, 'submitting')
+        self.assertEqual(state.preceding_match, cancelled)
+        self.assertEqual(state.failures, 0)
+        self.loop().run(cycles=1)
+        resumed = self.store.load()
+        self.assertEqual(resumed.phase, 'completed')
+        self.assertEqual(resumed.run_id, list(self.snake.results)[2])
+        self.assertEqual(resumed.proposals, state.proposals)
+        self.assertEqual(resumed.order, state.order)
+        self.assertEqual(len(self.snake.submissions), 3)
+        self.assertEqual(len(self.model.requests), 2)
+        self.assertEqual(self.event_count('simulation_cancelled'), 1)
+
+    def test_unacknowledged_cancelled_run_replacement_is_never_retried(self):
+        submit = self.snake.submit_simulation
+        def cancel_then_no_reply(config):
+            if len(self.snake.submissions) == 2:
+                raise TimeoutError('No replacement reply')
+            run_id = submit(config)
+            if len(self.snake.submissions) == 2:
+                self.snake.results[run_id]['status'] = 'cancelled'
+            return run_id
+        with patch.object(self.snake, 'submit_simulation', side_effect=cancel_then_no_reply) as attempt:
+            with self.assertRaisesRegex(TimeoutError, 'No replacement reply'):
+                self.loop().run(cycles=1)
+            self.assertEqual(self.store.load().phase, 'submitting')
+            with self.assertRaisesRegex(RuntimeError, 'will not be retried'):
+                self.loop().run(cycles=1)
+            self.assertEqual(attempt.call_count, 3)
+        self.assertEqual(len(self.snake.submissions), 2)
+        self.assertEqual(len(self.model.requests), 1)
+
     def test_invalid_observations_retry_only_the_unaccepted_evaluation(self):
         respond = self.model.respond
         def invalid(request):

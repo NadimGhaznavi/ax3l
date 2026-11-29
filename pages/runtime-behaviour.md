@@ -135,8 +135,10 @@ those older results are preserved. An existing Ax3l golden reference is reused.
 A candidate with a high score **equal to or higher than** the golden becomes the
 new golden. Its producing view becomes the sole owner of comparison history,
 and the consecutive-loss counter resets to zero. A strictly lower score retains
-the golden and increments the counter once. Failed, cancelled, or unresolved
-runs stop progress and do not count as completed losses.
+the golden and increments the counter once. Cancelled runs retry the saved
+configuration, including default and rotated baselines, without repeating LLM
+selection or advancing the view. Their partial scores are never compared or
+counted as completed losses. Failed or unresolved runs stop progress.
 
 After **16 consecutive strictly lower candidate scores**, the system increments
 the seed by one and runs the current golden settings with only that seed changed.
@@ -158,8 +160,11 @@ These checkpoints target a fresh installation and experiment history.
 Submission intent is saved before calling SnakeLab. If the acknowledgement is
 lost, restart looks for a newly recorded matching configuration, excluding a
 matching run that existed before submission. An unresolved submission raises an
-error and is never automatically resent. Failed or cancelled runs must be
-resolved before continuing. Comparison decisions store the resulting loss count,
+error and is never automatically resent. A confirmed cancellation starts a new
+submission with the same configuration and the same acknowledgement recovery
+rules; the cancelled run is excluded when reconciling the replacement. Failed
+runs must be resolved before continuing. Terminal events are recorded once per
+run, including across restarts. Comparison decisions store the resulting loss count,
 so replay after interruption neither increments it twice nor duplicates a
 committed promotion. Rotated baselines use the same recovery rules.
 

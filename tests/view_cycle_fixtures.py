@@ -213,11 +213,14 @@ class LocalLLM:
         parameters = json.loads(re.findall(r'```json\n(.*?)\n```', tuning, re.S)[0])
         primary = next(iter(changed))
         current = parameters[primary]['value']
+        if text.startswith(DUPLICATE_NOTICE):
+            rejected = json.loads(re.findall(r'```json\n(.*?)\n```', text, re.S)[0])
+            current = rejected.get(primary, current)
         if current == changed[primary] or text.startswith(DUPLICATE_NOTICE):
             changed[primary] = {'reward-signals': current + 1,
                                'architecture': current + 8,
-                               'training': current / 2,
-                               'exploration': current - .05}[view.name]
+                               'training': round(current + .0001, 4),
+                               'exploration': round(current - .005, 3)}[view.name]
         changed.update({name: value for name, value in {
             'training.sequence_length': 8, 'training.gamma': .95,
         }.items() if name in properties})

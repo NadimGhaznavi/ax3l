@@ -153,8 +153,9 @@ Start the continuous four-view experiment service with:
 Use `--cycles 1` to stop after one view's selection, simulation, and evaluation,
 or `--cycles 4` for four view turns. Initial and rotated-seed baselines do not
 count toward that limit. Each round shuffles the views; each turn starts from the
-current golden. Seed rotation is automatic after 16 consecutive strictly lower
-scores. Equal scores promote the candidate and reset that counter. See
+current golden. Seed rotation is automatic after 16 consecutive scores equal to
+or lower than the golden. Equal scores promote the candidate and increment that
+counter; only strictly higher scores reset it. See
 [runtime behavior](runtime-behaviour.md).
 `--llm-url http://HOST:51001` overrides the configured
 inference URL. The old optimization entry point and raw-output options remain

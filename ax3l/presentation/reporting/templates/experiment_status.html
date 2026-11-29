@@ -25,7 +25,7 @@
   <strong>{{ experiment_summary.title }}</strong>
   <span>{{ experiment_summary.phase }}</span>
   {% if experiment_summary.seed is not none %}<span>Seed: {{ experiment_summary.seed }}</span>{% endif %}
-  {% if experiment_summary.failures is not none %}<span>Consecutive losses: {{ experiment_summary.failures }} / {{ experiment_summary.loss_limit }}</span>{% endif %}
+  {% if experiment_summary.failures is not none %}<span>Runs without improvement: {{ experiment_summary.failures }} / {{ experiment_summary.loss_limit }}</span>{% endif %}
 </div>
 {% if experiment_sections %}
 {% for view in experiment_sections %}

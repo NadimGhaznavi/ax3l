@@ -277,7 +277,7 @@ class ExperimentLoop:
                 reason = f"High score: {latest['high_score']} {'>=' if won else '<'} {golden['high_score']}."
                 comparison = dict(golden_run_id=state.golden_run_id, latest_run_id=state.run_id,
                                   current_golden_run_id=winner, reason=reason,
-                                  failures=0 if won else state.failures + 1)
+                                  failures=0 if latest["high_score"] > golden["high_score"] else state.failures + 1)
                 self._events.log(Events.Configuration.COMPARED, Events.Configuration.CATEGORY, "INFO",
                                  json.dumps(comparison), process_id=state.run_id)
             winner, reason, failures = (comparison["current_golden_run_id"], comparison["reason"],

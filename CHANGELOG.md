@@ -9,6 +9,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Summary
+
+Rotate seeds after sixteen candidates without a higher score, including ties.
+
+### Changed
+
+- Increment the seed rotation counter on ties as well as lower scores, while
+  preserving tie promotions. Reset it only for a strictly higher candidate
+  score or a fresh baseline, and label it as runs without improvement in reports.
+
 ## [5.0.21] - 2026-11-29 @ 11:30
 
 ### Summary

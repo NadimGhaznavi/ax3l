@@ -1,4 +1,4 @@
-"""System-owned seed rotation after sixteen consecutive strictly lower scores."""
+"""System-owned seed rotation after sixteen candidates without a higher score."""
 
 from copy import deepcopy
 import json
@@ -35,18 +35,29 @@ class SeedRotationTests(ExperimentFixture):
         self.assertEqual(self.event_count('configuration_compared'), 17)
         self.assertEqual(self.event_count('golden_config_created'), 3)
 
-    def test_tie_or_improvement_restarts_the_full_sixteen_loss_count(self):
-        for score in (10, 11):
-            with self.subTest(score=score):
-                self.log.events.clear()
-                self.store.state = None
-                self.model.requests.clear()
-                self.snake = FakeSnake((10,) + (9,) * 15 + (score,) + (9,) * 15)
-                self.loop().run(cycles=31)
-                self.assertEqual(self.store.load().failures, 15)
-                self.assertTrue(all(config['seed'] == SimulationConfiguration.defaults()['seed']
-                                    for config in self.snake.submissions))
-                self.assertEqual(self.event_count('golden_config_created'), 2)
+    def test_improvement_restarts_the_full_sixteen_candidate_count(self):
+        self.snake = FakeSnake((10,) + (9,) * 15 + (11,) + (9,) * 15)
+        self.loop().run(cycles=31)
+        self.assertEqual(self.store.load().failures, 15)
+        self.assertTrue(all(config['seed'] == SimulationConfiguration.defaults()['seed']
+                            for config in self.snake.submissions))
+        self.assertEqual(self.event_count('golden_config_created'), 2)
+
+    def test_ties_count_toward_seed_rotation_across_restarts(self):
+        self.snake = FakeSnake((10,) + (9,) * 14 + (10, 10, 4, 5))
+        self.loop().run(cycles=15)
+        self.assertEqual(self.store.load().failures, 15)
+        self.loop().run(cycles=1)
+        before = self.store.load()
+        self.assertEqual(before.failures, 16)
+        self.assertEqual(before.golden_run_id, before.run_id)
+        self.loop().run(cycles=1)
+        baseline, candidate = self.snake.submissions[-2:]
+        expected = deepcopy(self.snake.results[before.golden_run_id]['config'])
+        expected['seed'] += 1
+        self.assertEqual(baseline, expected)
+        self.assertEqual(candidate['seed'], expected['seed'])
+        self.assertEqual(self.store.load().failures, 0)
 
     def at_rotation(self):
         self.loop().run(cycles=1)

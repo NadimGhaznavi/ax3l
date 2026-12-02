@@ -9,6 +9,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [5.1.0] - 2026-12-02 @ 04:53
+
 ### Summary
 
 Preserve a copy of the existing GitHub Pages website before writing new system

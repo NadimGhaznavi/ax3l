@@ -2,6 +2,7 @@
 
 from copy import deepcopy
 
+from ax3l.constants.DViewConversation import DViewConversation
 from ax3l.entities.ExperimentView import ExperimentView
 from ax3l.interface.SimulationConfiguration import SimulationConfiguration
 
@@ -16,9 +17,10 @@ def view_values(view: ExperimentView, config: dict) -> dict:
 
 
 def historical_values(view: ExperimentView, runs: list[dict]) -> dict[str, list[dict]]:
-    """Group each run's view parameters by score, highest first, preserving ties."""
+    """Group recent runs' view parameters by score; input is in submission order."""
     history = {}
-    for run in sorted(runs, key=lambda run: run["high_score"], reverse=True):
+    recent = runs[-DViewConversation.HISTORY_RUN_LIMIT:]
+    for run in sorted(recent, key=lambda run: run["high_score"], reverse=True):
         history.setdefault(str(run["high_score"]), []).append(view_values(view, run["config"]))
     return history
 

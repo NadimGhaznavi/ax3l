@@ -9,6 +9,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Summary
+
+Preserve a copy of the existing GitHub Pages website before writing new system
+documentation.
+
+### Added
+
+- Copy the website homepage, documentation, images, supporting files, and Jekyll
+  configuration into `ver3.3.1/`, preserving their contents and the original files.
+
 ## [5.0.23] - 2026-12-02 @ 04:27
 
 ### Summary

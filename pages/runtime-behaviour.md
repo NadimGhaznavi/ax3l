@@ -48,6 +48,13 @@ has a fresh conversation. Qwen submits a nonblank hypothesis of at most 280
 characters and parameter values through the required native `submit_view`
 function. It may change several settings within the active view.
 
+Selection prompts include Historical Simulation Data from the 20 most recent
+scored runs for the current seed, controlled by
+`DViewConversation.HISTORY_RUN_LIMIT`. Values are limited to the active view's
+parameters and grouped by descending high score, retaining ties. Older runs
+remain stored but are excluded from the prompt so history cannot grow without
+bound. The golden baseline settings and chart remain available separately.
+
 Ax3l checks response format and view scope. SnakeLab owns simulation-configuration
 validation against its JSON schema. Ax3l does not add cross-field reward rules.
 If a hypothesis or observation exceeds its character limit, Ax3l returns a tool
@@ -106,6 +113,11 @@ whether the response completed or was interrupted. A hard process termination
 retains the last committed snapshot, possibly missing the latest five seconds.
 Only a fully received response can proceed to submission validation and tool
 execution. See the [event reference](events.md) for capture fields and links.
+
+Responses ending with `finish_reason: "length"` are rejected before tool
+execution, even if their partial arguments happen to be valid JSON. The saved
+capture and failure message identify the token limit, preserving the received
+output for diagnosis. They are not retried automatically.
 
 Inference connection and response-read timeouts, including HTTP 408 and 504,
 leave the server running in the pending selection or evaluation phase. Ax3l logs

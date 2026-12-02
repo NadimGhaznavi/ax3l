@@ -9,6 +9,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [5.0.23] - 2026-12-02 @ 04:27
+
+### Summary
+
+Bound selection history to prevent growing prompts from exhausting the model's
+context, and identify responses truncated by token limits.
+
+### Fixed
+
+- Include only the 20 most recent scored runs for the current seed in selection
+  history, retaining score grouping, ties, and the separate golden baseline.
+- Reject streamed responses ending with `finish_reason: "length"` before tool
+  execution. Preserve their captured output and report the token limit instead
+  of failing to decode truncated tool arguments as JSON.
+
 ## [5.0.22] - 2026-11-29 @ 17:03
 
 ### Summary

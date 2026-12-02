@@ -7,7 +7,7 @@ from unittest.mock import patch
 
 from ax3l.constants.DEventCategory import DEventCategory as Events
 from ax3l.entities.ExperimentView import VIEWS
-from ax3l.interface.LLM import LLM, LLMTimeoutError
+from ax3l.interface.LLM import LLM, LLMResponseLimitError, LLMTimeoutError
 from ax3l.interface.LLMResponseCapture import LLMResponseCapture
 from ax3l.interface.ViewConversation import ViewConversation
 import test_llm
@@ -15,6 +15,37 @@ from view_cycle_fixtures import MemoryLog
 
 
 class ResponseCaptureTests(unittest.TestCase):
+    def test_token_limit_preserves_output_and_never_executes_truncated_tools(self):
+        helper = test_llm.LLMTests()
+        for arguments in ('{', '{"observations":"Good."}'):
+            with self.subTest(arguments=arguments):
+                events = MemoryLog()
+                chunks = [
+                    dict(choices=[dict(index=0, delta=dict(role='assistant', tool_calls=[dict(
+                        index=0, id='call', type='function', function=dict(
+                            name='submit_observations', arguments=arguments))]))]),
+                    dict(choices=[dict(index=0, delta={}, finish_reason='length')]),
+                    dict(choices=[], usage=dict(prompt_tokens=16374, completion_tokens=10, total_tokens=16384)),
+                ]
+                response = helper.stream_response(helper.frames(*chunks))
+                with patch('ax3l.interface.LLM.urlopen', return_value=response) as request:
+                    with self.assertRaisesRegex(LLMResponseLimitError, 'token limit'):
+                        ViewConversation(LLM('http://local'), events).evaluate(VIEWS['training'], [], 'experiment')
+                request.assert_called_once()
+                names = [event['name'] for event in events.events]
+                self.assertNotIn(Events.Tool.STARTED, names)
+                self.assertNotIn(Events.Conversation.RESPONSE, names)
+                capture = json.loads(next(event['content'] for event in events.events
+                                          if event['name'] == Events.LLM.RESPONSE_CAPTURED))
+                self.assertEqual(capture['choices'][0]['message']['tool_calls'][0]['function']['arguments'], arguments)
+                self.assertEqual(capture['choices'][0]['finish_reason'], 'length')
+                self.assertEqual(capture['usage']['total_tokens'], 16384)
+                self.assertEqual(capture['capture']['status'], 'interrupted')
+                self.assertIn('token limit', capture['capture']['error'])
+                self.assertEqual(events.events[-1]['name'], Events.Conversation.ENDED)
+                self.assertIn('token limit', events.events[-1]['content'])
+                response.__exit__.assert_called_once()
+
     def test_one_event_is_updated_periodically_and_flushed_on_interruption(self):
         events = MemoryLog()
         response = dict(choices=[dict(message=dict(reasoning_content='First'))])

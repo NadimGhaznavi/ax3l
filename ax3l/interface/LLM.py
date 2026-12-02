@@ -51,6 +51,11 @@ def _read_stream(response, on_progress: Callable[[dict], None]) -> bytes:
             value = b"\n".join(data)
             data = []
             if value == b"[DONE]":
+                choices = reply.response["choices"]
+                if choices and choices[0].get("finish_reason") == "length":
+                    raise LLMResponseLimitError(
+                        "LLM response reached its token limit (finish_reason=length). "
+                        "Shorten the prompt or increase the model's context or output limit.")
                 return json.dumps(reply.response, ensure_ascii=False, allow_nan=False).encode()
             chunk = json.loads(value, parse_constant=_nonfinite)
             if isinstance(chunk, dict) and "error" in chunk:
@@ -62,6 +67,10 @@ def _read_stream(response, on_progress: Callable[[dict], None]) -> bytes:
 
 class LLMTimeoutError(TimeoutError):
     """An inference request timed out before a usable response arrived."""
+
+
+class LLMResponseLimitError(RuntimeError):
+    """Inference exhausted its token budget before completing the response."""
 
 
 class LLM:

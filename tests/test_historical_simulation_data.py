@@ -7,6 +7,7 @@ import unittest
 from unittest.mock import patch
 
 from ax3l.activity.ViewConfiguration import apply_values, historical_values, view_values
+from ax3l.constants.DViewConversation import DViewConversation
 from ax3l.entities.ExperimentView import VIEWS
 from ax3l.interface.SimulationConfiguration import SimulationConfiguration
 from ax3l.presentation.ViewPrompts import ViewPrompts
@@ -61,6 +62,24 @@ class HistoricalSimulationPromptTests(unittest.TestCase):
 
 
 class HistoricalSimulationSelectionTests(ExperimentFixture):
+    def test_growing_history_keeps_recent_runs_instead_of_older_high_scores(self):
+        run_count = 118
+        self.snake = FakeSnake(tuple(999 - index for index in range(run_count)) + (0,))
+        config = SimulationConfiguration.defaults()
+        for index in range(run_count):
+            run_id = self.snake.submit_simulation(apply_values(config, {'epsilon.initial': index / 200}))
+        self.log.log('golden_config_created', 'Configuration', 'INFO', 'Baseline.', process_id=run_id)
+        self.loop().run(cycles=1)
+        text = prompt_text(self.model.requests[0])
+        data = json.loads(history_section(text).strip().removeprefix('```json\n').removesuffix('\n```'))
+        self.assertEqual(sum(len(values) for values in data.values()), DViewConversation.HISTORY_RUN_LIMIT)
+        first = run_count - DViewConversation.HISTORY_RUN_LIMIT
+        self.assertEqual(list(data), [str(999 - index) for index in range(first, run_count)])
+        self.assertEqual([values[0]['epsilon.initial'] for values in data.values()],
+                         [index / 200 for index in range(first, run_count)])
+        self.assertIn(f'Baseline high score: {999 - run_count + 1}', text)
+        self.assertNotIn('## Historical Simulation Data', prompt_text(self.model.requests[1]))
+
     def test_selection_reads_all_scored_simulations_for_the_current_seed(self):
         self.snake = FakeSnake((999, 33, 9, 33, 0, 5, 10, 8))
         config = SimulationConfiguration.defaults()

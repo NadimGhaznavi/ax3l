@@ -10,8 +10,8 @@
       "title": "Number of epochs",
       "description": "Number of complete Snake episodes to execute.",
       "type": "integer",
-      "default": 500,
-      "minimum": 1,
+      "const": 1500,
+      "default": 1500,
       "x-snakelab-unit": "episodes"
     },
     "seed": {
@@ -58,48 +58,49 @@
           "additionalProperties": false,
           "properties": {
             "food": {
-              "type": "number",
-              "minimum": 0,
+              "type": "integer",
+              "const": 10,
               "default": 10,
               "description": "Reward for eating food."
             },
             "wall": {
-              "type": "number",
-              "maximum": 0,
+              "type": "integer",
+              "const": -10,
               "default": -10,
               "description": "Penalty for colliding with a wall."
             },
             "snake": {
-              "type": "number",
-              "maximum": 0,
+              "type": "integer",
+              "const": -10,
               "default": -10,
               "description": "Penalty for colliding with the snake."
             },
             "max_moves": {
-              "type": "number",
-              "maximum": 0,
+              "type": "integer",
+              "const": -10,
               "default": -10,
               "description": "Penalty when the maximum move limit is reached."
             },
             "empty": {
-              "type": "number",
-              "minimum": -2,
-              "maximum": 2,
+              "type": "integer",
+              "const": 0,
               "default": 0,
               "description": "Reward for a normal move that does not eat food."
             },
             "closer_to_food": {
-              "type": "number",
-              "default": 1,
+              "type": "integer",
+              "default": 2,
               "minimum": 0,
               "maximum": 6,
+              "multipleOf": 1,
               "description": "Reward for moving closer to the food."
             },
             "further_from_food": {
-              "type": "number",
-              "default": -1,
+              "type": "integer",
+              "default": -2,
               "minimum": -6,
               "maximum": 0,
+              "multipleOf": 1,
               "description": "Penalty for moving farther from the food."
             }
           },
@@ -123,50 +124,34 @@
       ]
     },
     "model": {
-      "title": "Sequence model",
+      "title": "Recurrent model",
       "type": "object",
       "additionalProperties": false,
       "properties": {
-        "type": {
-          "type": "string",
-          "enum": ["rnn", "transformer"],
-          "default": "rnn",
-          "description": "Sequence-model architecture used for action values."
-        },
-        "heads": {
-          "type": "integer",
-          "enum": [1, 2, 4, 8],
-          "default": 4,
-          "description": "Attention heads per Transformer layer; unused by the RNN."
-        },
         "hidden_size": {
           "type": "integer",
-          "default": 64,
-          "minimum": 32,
-          "maximum": 128,
-          "multipleOf": 8,
+          "default": 224,
+          "minimum": 64,
+          "maximum": 384,
+          "multipleOf": 16,
           "x-snakelab-unit": "neurons",
-          "description": "Hidden width of the RNN or Transformer."
+          "description": "Number of neurons in each recurrent hidden layer."
         },
         "layers": {
           "type": "integer",
-          "minimum": 1,
-          "maximum": 4,
+          "const": 4,
           "default": 4,
-          "description": "Number of recurrent or Transformer encoder layers."
+          "description": "Number of recurrent model layers."
         },
         "dropout": {
           "type": "number",
-          "minimum": 0,
-          "exclusiveMaximum": 1,
+          "const": 0.1,
           "default": 0.1,
           "x-snakelab-unit": "probability",
-          "description": "Dropout probability in the selected sequence model."
+          "description": "Dropout probability between recurrent layers."
         }
       },
       "required": [
-        "type",
-        "heads",
         "hidden_size",
         "layers",
         "dropout"
@@ -217,8 +202,7 @@
         },
         "tau": {
           "type": "number",
-          "exclusiveMinimum": 0,
-          "maximum": 1,
+          "const": 0.001,
           "default": 0.001,
           "description": "Soft-update rate for the target network."
         },
@@ -238,29 +222,6 @@
         "tau",
         "max_gradient_norm"
       ]
-    },
-    "epsilon_nice": {
-      "title": "Safe exploration bursts",
-      "description": "Safe alternative moves after ordinary epsilon has expired.",
-      "type": "object",
-      "additionalProperties": false,
-      "properties": {
-        "probability": {
-          "type": "number",
-          "default": 0.005,
-          "minimum": 0,
-          "maximum": 1,
-          "description": "Probability per eligible move of starting a detour on the next move; zero disables it."
-        },
-        "steps": {
-          "type": "integer",
-          "default": 20,
-          "minimum": 1,
-          "maximum": 1000,
-          "description": "Number of moves in a detour; detours reset at episode boundaries."
-        }
-      },
-      "required": ["probability", "steps"]
     },
     "epsilon": {
       "title": "Epsilon-greedy exploration",
@@ -305,7 +266,6 @@
     "game",
     "model",
     "training",
-    "epsilon",
-    "epsilon_nice"
+    "epsilon"
   ]
 }

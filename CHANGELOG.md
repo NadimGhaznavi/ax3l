@@ -9,6 +9,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [5.1.1] - 2026-12-03 @ 04:49
+
 ### Summary
 
 Publish a self-contained archive of the GitHub Pages website from release 3.1.1.

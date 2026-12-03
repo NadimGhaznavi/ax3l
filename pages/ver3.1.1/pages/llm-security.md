@@ -18,4 +18,4 @@ clear errors.
 
 ---
 
-[Back](/)
+[Back]({{ '/' | relative_url }})

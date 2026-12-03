@@ -20,5 +20,5 @@ sudo apt install \
 
 ---
 
-[Back](/pages/env-setup)
+[Back]({{ '/pages/env-setup/' | relative_url }})
 

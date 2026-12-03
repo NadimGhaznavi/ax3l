@@ -9,8 +9,8 @@ SnakeLab exposes three ZeroMQ interfaces for downstream systems. Install
 
 | Interface | Default endpoint | Client socket | Reference |
 | --- | --- | --- | --- |
-| Control | `tcp://wintermute:41970` | `REQ` | [Control protocol](/pages/control-protocol.html) |
-| Events | `tcp://wintermute:41972` | `SUB` | [Event protocol](/pages/event-protocol.html) |
+| Control | `tcp://wintermute:41970` | `REQ` | [Control protocol](https://snakelabserver.osoyalce.com/pages/control-protocol/) |
+| Events | `tcp://wintermute:41972` | `SUB` | [Event protocol](https://snakelabserver.osoyalce.com/pages/event-protocol/) |
 | Telemetry | `tcp://wintermute:41971` | `SUB` | [Live telemetry](#live-telemetry) |
 
 1. Establish an event subscription before submitting work.

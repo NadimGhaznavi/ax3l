@@ -4,7 +4,7 @@ author_profile: true
 layout: single
 ---
 
-[Architecture](/pages/architecture.html) · [Runtime behaviour](/pages/runtime-behaviour.html)
+[Architecture]({{ '/pages/architecture/' | relative_url }}) · [Runtime behaviour]({{ '/pages/runtime-behaviour/' | relative_url }})
 
 Ax3l should be easy to navigate, understand, and maintain. Each component
 should have a clear responsibility, an obvious home, and a defined interface.
@@ -174,22 +174,6 @@ Resolving a configuration must not mutate the caller's data or share mutable
 defaults between resolutions. Keep validation errors specific enough to
 identify the field that failed.
 
-## Preserve prompt language and conversation behavior
-
-Before making backend changes, check whether the work could affect the
-LLM/ax3l-server conversation, which is a particularly sensitive part of Ax3l.
-Preserve existing prompt wording and conversation behavior unless the requested
-change explicitly specifies otherwise, including model-visible context and
-images, tool descriptions and schemas, corrective feedback, and message
-sequencing.
-
-If the work touches the conversation and the intended change has not been
-specified, **stop the task and alert the user before proceeding**, describing
-the affected behavior and the missing specification.
-Do not infer new wording, rewrite prompts as incidental backend cleanup, or
-resume the task until the user has specified the intended change; review the
-final diff for unintended prompt or conversation changes.
-
 ## Refactor in reviewable steps
 
 Make one coherent structural change at a time. Preserve behavior when moving
@@ -201,7 +185,7 @@ checkout must also be included in the installed application.
 
 Run the tests relevant to the change. Use a real, disposable MariaDB test
 database for database development and integration checks. See the
-[test instructions](../README.md#tests) for credentials and opt-in settings.
+[test instructions]({{ '/pages/repository-readme/#tests' | relative_url }}) for credentials and opt-in settings.
 For changes to layer boundaries, verify contracts such as transaction atomicity,
 rollback, resource cleanup, error translation, and use of shared interfaces.
 Check entry points and asset loading when converting a module into a package.
@@ -211,8 +195,6 @@ clearly, including when live database integration has not been tested.
 
 ## Update the CHANGELOG.md
 
-Update `CHANGELOG.md` when making changes. Start each release section, including
-`## [Unreleased]`, with a `### Summary` describing the overall change. Group
-entries beneath the summary using the applicable Keep a Changelog headings:
-`### Added`, `### Removed`, `### Changed`, `### Fixed`, `### Deprecated`, and
-`### Security`. Omit empty categories.
+Update `CHANGELOG.md` when making changes. If there are many low-level changes,
+include a `### Summary` section immediately below `## [Unreleased]` with a short
+summary of the changes.

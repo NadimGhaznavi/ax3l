@@ -11,7 +11,7 @@
 # https://mmistakes.github.io/minimal-mistakes/docs/quick-start-guide/#installing-the-theme
 
 # theme                  : "minimal-mistakes-jekyll"
-remote_theme: "NadimGhaznavi/minimal-mistakes"
+remote_theme: "NadimGhaznavi/minimal-mistakes@a701e3b0052bb0f53ec011d32f764e6ea3d4a870"
 #remote_theme: "mmistakes/minimal-mistakes"
 
 # "air", "aqua", "contrast", "dark", "dirt", "neon", "mint", "plum", "sunrise"
@@ -31,7 +31,7 @@ subtitle: # site tagline that appears below site title in masthead
 name: "A local LLM project"
 description: "Ax3l is an AI agent backed by a locally hosted LLM."
 url: "https://ax3l.osoyalce.com" # the base hostname & protocol for your site e.g. "https://mmistakes.github.io"
-baseurl: "" # the subpath of your site, e.g. "/blog"
+baseurl: "/ver3.1.1" # the subpath of your site, e.g. "/blog"
 repository: NadimGhaznavi/ax3l # GitHub username/repo-name e.g. "mmistakes/minimal-mistakes"
 teaser: # path of fallback teaser image, e.g. "/assets/images/500x300.png"
 logo: "/pages/images/ax3l.png"
@@ -40,7 +40,7 @@ breadcrumbs: # true, false (default)
 words_per_minute: 200
 enable_copy_code_button: # true, false (default)
 copyright: # "copyright" name, defaults to site.title
-copyright_url: # "copyright" URL, defaults to site.url
+copyright_url: "/ver3.1.1/"
 comments:
   provider: # false (default), "disqus", "discourse", "facebook", "staticman", "staticman_v2", "utterances", "giscus", "custom"
   disqus:

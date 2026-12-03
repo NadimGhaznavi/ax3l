@@ -9,6 +9,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [5.1.1] - 2026-12-03 @ 04:49
+
+### Summary
+
+Publish a self-contained archive of the GitHub Pages website from release 3.1.1.
+
+### Added
+
+- Restore the website pages, images, and supporting files from the `v3.1.1`
+  tag and publish them at `/ver3.1.1/`, with a link from the current homepage.
+- Build the archive separately using its own Jekyll configuration and a pinned
+  release-era theme. Keep internal navigation, images, styles, and scripts under
+  `/ver3.1.1/` so the archive does not depend on the current website's files.
+
 ## [5.1.0] - 2026-12-02 @ 04:53
 
 ### Summary

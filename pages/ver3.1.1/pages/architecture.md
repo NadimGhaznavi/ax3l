@@ -4,89 +4,47 @@ author_profile: true
 layout: single
 ---
 
+![Ax3l Architecture]({{ '/pages/images/ax3l-architecture.png' | relative_url }})
+
 The project runs on [Debian Linux](https://debian.org) and uses [systemd](https://systemd.io/) to run the components as services.
 
 ## Ax3l Server
 
-The **Ax3l Server** is the heart of the system. It is implemented as a *systemd service*. See the [runtime behaviour page](/pages/runtime-behaviour) for more information. Key events are logged and reported on by the **Reporting Server**.
+The **Ax3l Server** is the heart of the system. It is implemented as a *systemd service*. See the [runtime behaviour page]({{ '/pages/runtime-behaviour/' | relative_url }}) for more information. Key events are logged and reported on by the **Reporting Server**.
 
-## Shared LlamaSrv inference
+## llama-server
 
-The standalone [LlamaSrv](https://llamasrv.osoyalce.com/) application manages
-the shared **llama-server** and its loaded **Qwen 3.5 4B** model. Ax3l sends
-OpenAI-compatible chat requests to the configured `llamasrv_url`, which
-defaults to `http://127.0.0.1:51001`. Model provisioning, inference settings,
-and service lifecycle belong to LlamaSrv. Its production server supports four
-concurrent slots against the same loaded model.
+The **llama-server** is part of [llama.cpp](https://llama-cpp.com/). The Ax3l project uses a *systemd service* to run the llama-server. The llama-server hosts the **Qwen 3.5 4B** model.
 
 ### Qwen 3.5 4B LLM
 
 The LLM used by the project is [Qwen 3.5 - 4B](https://huggingface.co/Qwen/Qwen3.5-4B). This is an open source model created by the [Alibaba Group](https://www.alibabagroup.com/en-US/about-alibaba) out of China.
 
-## Conversation workflows
+## MCP servers and tools
 
-Fresh startup submits the default baseline before the first LLM request.
-Ax3l shuffles Reward Signals, Architecture, Training, and Exploration each round,
-and runs one selection, simulation, comparison, and evaluation per view before
-moving to the next view. Each candidate starts from the current golden settings.
-A candidate with an equal or higher high score becomes golden.
+The MCP tool framework is a feature of llama.cpp and is well supported by the Qwen 3.5 4B model.
 
-Only the view that produced the current golden receives its winning hypothesis,
-choices, Observations, and original golden/latest comparison on its next turn.
-Other views receive no-history prompts and a chart of the current golden alone.
-Each evaluation uses the active view's hypothesis and the actual reference and
-candidate results, even after promotion. Hypotheses and Observations are limited
-to 280 characters. Both conversation stages use native function calls through
-the shared LLM HTTP interface.
-
-Sequence length remains editable by Architecture and Training; gamma remains
-editable by Training and Reward Signals. Since each proposal is simulated
-separately, shared settings are available on every eligible turn. Duplicate
-candidates return to the same view with a notice and the rejected proposal.
-SnakeLab validates submitted configurations against its JSON schema.
-
-Seed rotation belongs to the system. Sixteen consecutive candidate scores equal
-to or lower than the golden trigger a seed increment and a run of the current
-golden settings on that seed. That run establishes a new baseline, clears
-comparison ownership, and resets the counter. Only a strictly higher candidate
-score also resets it; tie promotions increment the counter.
-Baseline runs and duplicate revisions do not count as unsuccessful candidates.
-
-`ExperimentState`, `ViewProposal`, and `ViewHistory` hold checkpoint data. The
-view configuration activity prepares settings context. `ViewPrompts` owns prompt
-presentation, and `RunComparisonImage` renders recorded per-view measurements
-for either one baseline or a golden/latest comparison. `ViewConversation` owns
-the inference response boundary and labels conversation stages explicitly, since
-both stages now include images. `ExperimentDb` persists checkpoints through the
-shared `DbMgr`; `ExperimentLoop` sequences their work. Submission intent, shuffled
-order, active view, golden evidence, and the failure counter survive restarts.
-See [Runtime Behaviour](/pages/runtime-behaviour).
+- The MCP tools provide a way for the LLM to communicate its parameter choices to the Ax3l server.
+- The tools use the [ZeroMQ](http://zeromq.org) messaging framework to deliver the results to the Ax3l server.
 
 ## MariaDB
 
 - The MariaDB database stores application data, history, results, and events.
+- It also stores Ax3l's own execution state, including conversation and workflow progress needed for continuity across interruptions, restarts, and reboots.
 
 ## Reporting server
 
 - Reads from MariaDB.
 - Summarizes the current system state, e.g., the number of simulations run.
 - Presents a histogram showing score distribution across simulation runs.
-- Refreshes the histogram's scores automatically after at least 60 seconds and
-  one complete GIF playback. Unchanged scores keep the current animation;
-  failed refreshes retain the last successful chart and retry automatically.
-- Simulation details show recorded training, exploration, and termination counts. Run labels use the first UUID group; navigation retains full UUIDs.
-- Presents a plot of the high score over time, including local golden baselines
-  established by seed rotations, which may decrease the score.
+- Presents a plot of the high score over time, including the dips due to seed rotation events.
 - Presents an event log with filtering.
 - Handles HTTP connections in separate threads with a 30-second client timeout, so idle browser connections cannot block other pages or health checks. Shared background cache scheduling is serialized.
 - Retrieves captured high-score games from Snake Lab over ZMQ and shows animated GIFs in simulation reports and the current experiment panel. Runs without captured frames retain their saved SVG board; control-service transport outages also use that fallback.
 - Schedules missing GIFs in a background worker on first view and reuses files named by run ID, under a directory containing the renderer version and frame duration. The report shows its saved SVG until the GIF is available on a subsequent refresh. No animation metadata is stored in the database.
 - Maintains Ax3l-owned `report_runs`, `report_events`, `report_turns`, and `report_state` tables. The first background refresh explicitly creates and populates them; later refreshes summarize only previously unseen completed runs and project new experiment events. SnakeLab and original event tables are read only. Games, moves, and all-time high score exclude running, queued, cancelled, and failed runs. Submitted simulations still counts every status.
-- Saves summaries, totals, complete-configuration progress, and duplicate suppression in one transaction, serialized by the reporting state row. Source IDs identify records rather than acting as committed-data watermarks: older runs that finish later and late-committing events are revisited. Earlier comparisons cause experiment progress to be reconstructed from the small reporting projection; each compared configuration counts once. Completed runs and their episodes are assumed final and immutable.
+- Saves summaries, totals, ordered-round progress, and duplicate suppression in one transaction, serialized by the reporting state row. Source IDs identify records rather than acting as committed-data watermarks: older runs that finish later and late-committing events are revisited. Earlier events cause experiment progress to be reconstructed from the small reporting projection. Completed runs and their episodes are assumed final and immutable.
 - Caches reporting totals in memory. Views schedule a background refresh when the cache is older than 60 seconds, using a separate worker from GIF generation and control-service status. Reports show the last successful totals during refreshes and database outages, or an em dash before the first result. Missing captures and transport failures are retried at most once per minute when viewed. Completed background results appear on the next view or browser refresh.
-- Reconciles the cached all-time high score with the live golden score on each
-  event-log view so a newly promoted golden cannot exceed the displayed all-time
-  high while the background totals are catching up.
 - Caches control-service status independently, refreshing stale results on views after 60 seconds, so a control-service timeout cannot hold up reporting counters. Direct HTTP database reads do not initialize tables. The event query limits the latest 500 events before joining their details; operations taking at least one second are logged for diagnosis.
 
 With the installation's `DB_*` environment loaded, reporting can also
@@ -129,20 +87,20 @@ The reporting entry point accepts
 `ReadWritePaths` even with `ProtectSystem=strict`. Removing a cached GIF causes
 it to be regenerated on the next view. Old Snake Lab runs are not backfilled.
 
-Ax3l's reporting and ZeroMQ bindings are declared in `DAx3l.CMDB_NETWORK` and overridden in
+Network bindings are declared in `DAx3l.CMDB_NETWORK` and overridden in
 `/opt/prod/ax3l/conf/ax3l.json`. The configuration interface validates the
 file once per process through `Network`. Installation and the network restart
-helper render Ax3l's service units from those same values. The outbound
-`llamasrv_url` is configured separately in the same file for use by the shared LLM interface.
-See [network configuration](/pages/scripts.html#network-configuration).
+helper render all service units from those same values, including the model
+URL passed to Ax3l and the watchdog. See [network configuration]({{ '/pages/scripts/#network-configuration' | relative_url }}).
 
 ## Watchdog service
 
-- Checks Ax3l and reporting every 10 seconds; restarts inactive or failed units through systemd.
-- Shared LlamaSrv inference is managed independently; the watchdog does not control its services.
+- Checks Ax3l, reporting, and the model selected during service installation every 10 seconds; restarts inactive or failed units through systemd.
+- Restarts the selected model after three consecutive failed `/health` checks, with a 60-second grace period at watchdog startup and after model restarts.
 - Logs only problems and recovery attempts to the systemd journal; successful polls are silent. Runs as root to manage system services.
-- Monitors service activity rather than application progress. Stop the watchdog before intentionally stopping individual services (`services.sh stop` does this automatically).
+- Does not detect a stalled optimization loop in an otherwise active Ax3l process. Stop the watchdog before intentionally stopping individual services (`services.sh stop` does this automatically).
+- Reinstall services with `-model` when changing the model monitored by the watchdog.
 
 ---
 
-[Back](/)
+[Back]({{ '/' | relative_url }})

@@ -161,6 +161,8 @@ include:
   - .htaccess
   - pages
 exclude:
+  # Built separately with its release configuration and theme.
+  - pages/ver3.1.1
   - "*.sublime-project"
   - "*.sublime-workspace"
   - vendor

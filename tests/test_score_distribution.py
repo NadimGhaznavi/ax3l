@@ -209,7 +209,7 @@ class ScoreDistributionTests(unittest.TestCase):
             self.assertNotIn('Plotly', page)
             self.assertIn('Scores refresh automatically', page)
             self.assertIn('data-refresh-seconds="60"', page)
-            self.assertIn('Back to event log', page)
+            self.assertIn('href="/">Back to reports</a>', page)
             encoded = re.search(r'data:image/gif;base64,([^" ]+)', page)[1]
             gif = Image.open(BytesIO(b64decode(encoded)))
             self.assertEqual(gif.n_frames, 2)

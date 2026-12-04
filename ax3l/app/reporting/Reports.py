@@ -39,10 +39,9 @@ class Reports:
                 return None
         return f"/simulation-gifs/{self._gifs.directory.name}/{UUID(run_id)}.gif"
 
-    def recent(self) -> dict:
+    def overview(self) -> dict:
         with self._database() as db:
             log = EventLogDb(db)
-            events = log.recent()
             golden = log.current_golden_config()
             experiment = ExperimentStatusDb(db).read()
             show_reasoning = SimulationSettingsDb(db).show_reasoning()
@@ -63,10 +62,14 @@ class Reports:
             (value for value in (totals["all_time_high_score"], score) if value is not None),
             default=None,
         )
-        return dict(events=events, experiment=experiment, high_score=score, current_run=current,
+        return dict(experiment=experiment, high_score=score, current_run=current,
                     show_reasoning=show_reasoning,
                     current_board_gif_url=self.animation_url(golden["process_id"], current["id"])
                     if current else None, **totals)
+
+    def events(self) -> list[dict]:
+        with self._events() as log:
+            return log.recent()
 
     def set_show_reasoning(self, show_reasoning: bool) -> None:
         with self._database() as db:

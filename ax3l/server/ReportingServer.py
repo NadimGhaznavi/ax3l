@@ -43,7 +43,7 @@ def make_server(host: str, port: int, gif_directory: Path = DReportMgr.GIF_DIREC
 
 
 def main(argv: list[str] | None = None) -> None:
-    parser = argparse.ArgumentParser(description="Show the application event log.")
+    parser = argparse.ArgumentParser(description="Serve Ax3l reports.")
     parser.add_argument("--port", type=int)
     parser.add_argument("--host")
     parser.add_argument("--gif-dir", type=Path, default=DReportMgr.GIF_DIRECTORY)
@@ -54,7 +54,7 @@ def main(argv: list[str] | None = None) -> None:
     host = args.host if args.host is not None else host
     port = args.port if args.port is not None else port
     with make_server(host, port, args.gif_dir, args.gif_duration_ms) as server:
-        print(f"Event log: http://{host}:{server.server_port}/", flush=True)
+        print(f"Reports: http://{host}:{server.server_port}/", flush=True)
         try:
             server.serve_forever()
         except KeyboardInterrupt:

@@ -72,9 +72,9 @@ def complete_candidate(data, score=12, phase='evaluating'):
                 latest_config=state.config)
 
 
-def render_status(data, events=()):
-    return ReportRenderer().recent(dict(
-        experiment=data, events=events, current_run=None, current_board_gif_url=None, show_reasoning=True,
+def render_status(data):
+    return ReportRenderer().overview(dict(
+        experiment=data, current_run=None, current_board_gif_url=None, show_reasoning=True,
         snake_lab_status='Idle', high_score=None, all_time_high_score=None,
         experiment_cycles=0, simulations_submitted=0, games_played=0, moves_made=0,
     )).decode()
@@ -146,7 +146,7 @@ class ExperimentStatusTests(unittest.TestCase):
                 self.assertIsNone(section['hypothesis'])
                 self.assertIsNone(section['observations'])
                 self.assertTrue(all(not row['saved'] for row in section['rows']))
-                self.assertIn(f'Reward Signals {stage.capitalize()}', render_status(data, [timer]))
+                self.assertIn(f'Reward Signals {stage.capitalize()}', render_status(data))
                 self.assertIn('-00:01', ReportRenderer().tool_result(timer).decode())
                 arguments = (dict(hypothesis='Test food reward.', values={'game.rewards.food': 12})
                              if stage == 'selection' else dict(observations='Results support the hypothesis.'))
@@ -169,12 +169,11 @@ class ExperimentStatusTests(unittest.TestCase):
         self.assertEqual(section['response_label'], 'Captured output')
         self.assertEqual(section['status'], 'In progress')
         self.assertIsNone(section['input_tokens'])
-        html = render_status(data, [capture])
-        self.assertIn('Captured output (in progress)', html)
+        html = render_status(data)
         self.assertIn('href="/events/14">Captured output</a>', html)
         self.assertIn('href="/events/14/reason">Reasoning</a>', html)
-        self.assertEqual(html.count('Captured output (in progress)'), 2)  # Link and title, one event row.
         renderer = ReportRenderer()
+        self.assertEqual(renderer.events([capture]).decode().count('Captured output (in progress)'), 2)
         page = renderer.event(capture).decode()
         self.assertIn('This output is incomplete.', page)
         self.assertIn('Still thinking &lt;script&gt;unsafe&lt;/script&gt;', page)
@@ -489,7 +488,7 @@ class ExperimentStatusTests(unittest.TestCase):
             log.return_value.recent.return_value = []
             log.return_value.current_golden_config.return_value = None
             status.return_value.read.return_value = data
-            result = Reports(snake, background, Mock()).recent()['experiment']
+            result = Reports(snake, background, Mock()).overview()['experiment']
         self.assertEqual(result['candidate_run'], runs['candidate-run'])
         self.assertEqual(result['reference_run'], runs['baseline-run'])
         self.assertIn('Elapsed time (01:05)', ''.join(PanelParser(render_status(result)).summaries[1]))

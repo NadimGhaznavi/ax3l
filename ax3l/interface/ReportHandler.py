@@ -109,7 +109,9 @@ class ReportHandler(BaseHTTPRequestHandler):
                 raise ReportRequestError(404, "Animation not found")
             return file.read_bytes(), "image/gif"
         if path == "/":
-            body = self.renderer.recent(self.reports.recent())
+            body = self.renderer.overview(self.reports.overview())
+        elif path == "/events":
+            body = self.renderer.events(self.reports.events())
         elif match := re.fullmatch(r"/tool-results/([0-9]{1,20})", path):
             event = self._found(self.reports.event(int(match[1])), "Tool result not found")
             if event["category"] != Events.Tool.CATEGORY or event["name"] not in (Events.Tool.COMPLETED, Events.Tool.FAILED):

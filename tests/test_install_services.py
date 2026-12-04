@@ -213,6 +213,8 @@ assert 'Plotly.newPlot' in highscores([dict(simulations=1, score=0, seed=1,
 assert SimulationConfiguration.defaults()['model']['hidden_size'] == 64
 templates = Environment(loader=FileSystemLoader(Path('ax3l/presentation/reporting/templates')))
 assert templates.get_template('events.html')
+assert templates.get_template('reports.html')
+assert templates.get_template('refresh_controls.html')
 for view in VIEWS.values():
     context = dict(
         previous_hypothesis='The proposed adjustment will improve the high score.',

@@ -9,6 +9,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Summary
+
+Give the Ax3l Event Log its own Report Server page.
+
+### Changed
+
+- Move the Event Log from the main page to `/events`, linked as "Ax3l Event Log"
+  at the bottom of the Reports list. Preserve its filters and automatic refresh,
+  keep status refresh on the main page, and update report return links.
+
 ## [5.1.1] - 2026-12-03 @ 04:49
 
 ### Summary

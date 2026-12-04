@@ -191,13 +191,13 @@ class SimulationRunReportTests(unittest.TestCase):
         for score in (0, 38, None):
             event['simulation_high_score'] = score
             text = f'Simulation completed ({score})' if score is not None else 'Simulation completed.'
-            event_page = get('/')
+            event_page = get('/events')
             self.assertIn(f'href="{path}">{text}</a>', event_page)
             self.assertIn(f'title="{text}"', event_page)
         page = get(path)
         for expected in ('Simulation Run', 'Run ID', run_id[:8], 'Project Version',
                          '&lt;version&gt;', 'High Score', '<td>0</td>', 'Completed At',
-                         '2026-09-15 12:30:45', 'Back to event log'):
+                         '2026-09-15 12:30:45', 'Back to reports'):
             self.assertIn(expected, page)
         self.assertNotIn('<version>', page)
         for text in ('transformer (4 attention heads)', 'EpsilonNice Overrides', '<td>42</td>', 'Move-limit Endings', '<td>49</td>', 'Total Training Reward'):
@@ -216,7 +216,7 @@ class SimulationRunReportTests(unittest.TestCase):
                                            ('SnakeLab', 'simulation_failed', run_id),
                                            ('SnakeLab', 'simulation_completed', None)):
             event.update(category=category, name=name, process_id=process_id)
-            self.assertNotIn(f'href="{path}"', get('/'))
+            self.assertNotIn(f'href="{path}"', get('/events'))
         snake.get_run_summary.return_value = None
         for missing in (path, '/simulations/not-a-uuid'):
             with self.assertRaises(HTTPError) as error:

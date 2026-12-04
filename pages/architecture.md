@@ -1,7 +1,7 @@
-
 ---
 title: Architecture
 author_profile: true
+classes: wide
 layout: single
 ---
 

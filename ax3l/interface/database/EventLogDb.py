@@ -158,7 +158,10 @@ class EventLogDb:
                 FROM `{DSnakeLab.DATABASE}`.simulation_runs
             ), history AS (
                 SELECT h.event_id, h.simulations, h.score, h.seed, e.process_id AS run_id,
-                       m.content AS reason, 0 AS matched
+                       m.content AS reason,
+                       CASE WHEN h.score = LAG(h.score) OVER (ORDER BY h.event_id)
+                                  AND h.seed = LAG(h.seed) OVER (ORDER BY h.event_id)
+                            THEN 1 ELSE 0 END AS matched
                 FROM experiment_highscores h JOIN events e USING (event_id)
                 JOIN event_messages m USING (event_id)
                 UNION ALL

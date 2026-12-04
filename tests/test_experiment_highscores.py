@@ -110,8 +110,8 @@ class HighscoreTests(unittest.TestCase):
                 page = response.read().decode()
                 self.assertEqual(response.headers['Cache-Control'], 'no-store')
             self.assertIn('Experiment Highscores', page)
-            self.assertIn('Purple points mark seed changes. Orange points mark accepted configurations.', page)
-            self.assertIn('green points and leave the golden unchanged.', page)
+            self.assertIn('Purple points mark seed changes. Orange points mark the initial baseline', page)
+            self.assertIn('green points, including those promoted to golden.', page)
             self.assertIn('Matched high score', page)
             self.assertIn('Plotly.newPlot', page)
             self.assertNotIn('<script src=', page)
@@ -190,9 +190,32 @@ class HighscoreDatabaseTests(unittest.TestCase):
         self.assertEqual(history[1]['run_id'], 'run-2')
         self.assertEqual(history[1]['reason'], 'Comparison 2')
 
-        # Promoting a tie replaces its legacy match point with one golden point.
+        # Promoting a tie must keep one green match point for the run.
         event(17, 15, golden=True)
         db.execute('INSERT INTO experiment_highscores VALUES (17, 15, 0, 3)')
         promoted = [row for row in EventLogDb(db).experiment_highscores() if row['run_id'] == 'run-15']
         self.assertEqual(len(promoted), 1)
-        self.assertEqual(promoted[0]['matched'], 0)
+        self.assertEqual(promoted[0]['matched'], 1)
+
+        # Consecutive promoted ties stay green; an equal score on a new seed is purple.
+        run(16, 0, 3)
+        event(18, 16)
+        event(19, 16, golden=True)
+        db.execute('INSERT INTO experiment_highscores VALUES (19, 16, 0, 3)')
+        run(17, 0, 4)
+        event(20, 17, golden=True)
+        db.execute('INSERT INTO experiment_highscores VALUES (20, 17, 0, 4)')
+        history = EventLogDb(db).experiment_highscores()
+        self.assertEqual([(row['simulations'], row['matched']) for row in history[-3:]],
+                         [(15, 1), (16, 1), (17, 0)])
+        with patch('plotly.graph_objects.Figure.to_html', autospec=True,
+                   side_effect=lambda figure, **kwargs: figure.to_json()):
+            figure = json.loads(highscores(history, 17)['chart'])
+        line, accepted, seeds, matched = figure['data']
+        self.assertEqual(line['x'], [1, 4, 7, 14, 17])
+        self.assertEqual(line['y'], [50, 60, 40, 0, 0])
+        self.assertEqual(accepted['x'], [1, 4])
+        self.assertEqual(seeds['x'], [7, 14, 17])
+        self.assertEqual(matched['x'], [2, 5, 8, 15, 16])
+        self.assertEqual(matched['marker']['color'], '#64c9a0')
+        self.assertEqual(matched['customdata'][-1][2], 'Initial baseline')

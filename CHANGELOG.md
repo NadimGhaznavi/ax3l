@@ -9,6 +9,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Summary
+
+Correct tie colors in the Report Server's Experiment Highscores plot.
+
+### Fixed
+
+- Show same-seed golden score ties as green points even when the candidate is
+  promoted to golden. Keep seed changes purple, avoid duplicate tie points, and
+  update the plot description to reflect tie promotions.
+
 ## [5.1.2] - 2026-12-04 @ 04:09
 
 ### Summary

@@ -53,7 +53,7 @@ The experimental cycle operates autonomously, allowing the LLM to systematically
 
 ## Evolution of the Experiment
 
-This is the second iteration of the Ax3l experimental framework. The [first iteration](/pages/ver3.1.1) demonstrated that an LLM could tune the Snake Lab AI's configuration. However, after establishing a baseline performance within the first 500 simulations, the LLM was unable to improve the Snake Lab AI's performance in any meaningful way.
+This is the second iteration of the Ax3l experimental framework. The [first iteration](/ver3.1.1/) demonstrated that an LLM could tune the Snake Lab AI's configuration. However, after establishing a baseline performance within the first 500 simulations, the LLM was unable to improve the Snake Lab AI's performance in any meaningful way.
 
 The second iteration introduces several fundamental changes to the experimental framework.
 

@@ -1,3 +1,4 @@
+from datetime import datetime
 from typing import Any
 
 from ax3l.interface.database.DbMgr import DbMgr
@@ -50,15 +51,35 @@ class EventLogDb:
         """Commit the latest content of an existing in-flight capture event."""
         self._db.execute("UPDATE event_messages SET content = %s WHERE event_id = %s", (content, event_id))
 
-    def recent(self) -> list[dict[str, Any]]:
-        """Return the latest 500 events, newest first."""
+    def recent(self, *, before: tuple[datetime, int] | None = None,
+               category: str | None = None, events: tuple[tuple[str, str], ...] = (),
+               parameter: str | None = None, limit: int = 500) -> list[dict[str, Any]]:
+        """Return newest events, applying history filters before the row limit."""
+        conditions = []
+        values = []
+        if before is not None:
+            occurred_at, event_id = before
+            conditions.append("(occurred_at < %s OR (occurred_at = %s AND event_id < %s))")
+            values.extend((occurred_at, occurred_at, event_id))
+        if category is not None:
+            conditions.append("BINARY category = BINARY %s")
+            values.append(category)
+        if events:
+            conditions.append("(" + " OR ".join(
+                "(BINARY category = BINARY %s AND BINARY name = BINARY %s)" for _ in events) + ")")
+            values.extend(value for event in events for value in event)
+        if parameter is not None:
+            conditions.append("BINARY COALESCE(parameter, '') = BINARY %s")
+            values.append(parameter)
+        where = "WHERE " + " AND ".join(conditions) if conditions else ""
         rows = self._db.query(f"""
             WITH recent_events AS (
                 SELECT event_id, occurred_at, name, category, log_level,
                        process_id, source_name, parameter, ax3l_version
                 FROM events
+                {where}
                 ORDER BY occurred_at DESC, event_id DESC
-                LIMIT 500
+                LIMIT {limit}
             )
             SELECT e.event_id, e.occurred_at, e.name, e.category,
                    e.log_level, e.process_id, e.source_name, e.parameter, e.ax3l_version, m.content,
@@ -69,8 +90,8 @@ class EventLogDb:
                 ON r.run_id = e.process_id COLLATE utf8mb4_unicode_ci
                 AND e.category = 'SnakeLab' AND e.name = 'simulation_completed'
             ORDER BY e.occurred_at DESC, e.event_id DESC
-            LIMIT 500
-        """)
+            LIMIT {limit}
+        """, tuple(values))
         return rows
 
     def get(self, event_id: int) -> dict[str, Any] | None:

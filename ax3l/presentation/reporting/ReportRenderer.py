@@ -32,6 +32,7 @@ class ReportRenderer:
             application_codename=DAx3l.CMDB_CODENAME, event_label=Events.label,
             event_choices={category.CATEGORY: sorted(set(category.LABELS.values()))
                            for category in Events.ALL},
+            event_catalog={category.CATEGORY: category.LABELS for category in Events.ALL},
             prompt_label=Events.Conversation.LABELS[Events.Conversation.PROMPT],
             simulation_events=Events.SnakeLab,
             request_timeout_seconds=DReportMgr.REQUEST_TIMEOUT_SECONDS,
@@ -54,7 +55,7 @@ class ReportRenderer:
                             experiment_id=data["experiment"]["state"].experiment_id
                             if data["experiment"]["state"] else "", **values)
 
-    def events(self, entries: list[dict]) -> bytes:
+    def events(self, entries: list[dict], *, has_more: bool | None = None) -> bytes:
         events = []
         for original in entries:
             event = dict(original)
@@ -68,7 +69,8 @@ class ReportRenderer:
                 event["reply_text"] = f"Captured output ({capture['status'].replace('_', ' ')})"
                 event["has_reason"] = bool(reasoning_content(event["content"]))
             events.append(event)
-        return self._render("events.html", events=events)
+        return self._render("events.html", events=events,
+                            has_more=len(events) == 500 if has_more is None else has_more)
 
     def event(self, event: dict, *, reason: bool = False, preview: bool = False) -> bytes | None:
         if reason:

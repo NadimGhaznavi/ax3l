@@ -42,6 +42,11 @@
     .server-metadata { display: flex; flex-direction: column; align-items: flex-end; gap: .2rem; }
     .event-log-panel { padding: 1rem; }
     .event-log-panel > header { border: 0; padding: 0; }
+    .event-history-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem; margin-top: 1rem; }
+    .event-history-controls button { font: inherit; color: var(--text); background: #151f2b; border: 1px solid var(--border); padding: .4rem .75rem; cursor: pointer; }
+    .event-history-controls button:focus-visible { outline: 2px solid var(--link); outline-offset: 3px; }
+    .event-history-controls button:disabled { opacity: .6; cursor: default; }
+    #event-history-status { color: var(--muted); }
     #last-refreshed { white-space: nowrap; }
     .experiment-status { flex-direction: column; align-items: flex-start; gap: .5rem; }
     .experiment-layout { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 1rem; width: 100%; }

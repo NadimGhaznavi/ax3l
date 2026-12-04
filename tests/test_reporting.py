@@ -225,7 +225,7 @@ class ExperimentStatusTests(unittest.TestCase):
                     experiment_totals=dict(elapsed='—', input_tokens=None, output_tokens=None),
                     experiment_sections=[], experiment_summary=dict(title='No active experiment',
                         phase='Waiting for initialization', seed=None, failures=None, simulation=None),
-                    event_label=Events.label, event_choices={},
+                    event_label=Events.label, event_choices={}, event_catalog={},
                     prompt_label='Prompt', simulation_events=Events.SnakeLab, request_timeout_seconds=10)
                 self.assertIn('id="parameter-filter"', page)
                 self.assertNotIn('source-filter', page)

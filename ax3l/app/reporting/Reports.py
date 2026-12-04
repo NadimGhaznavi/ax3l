@@ -1,6 +1,7 @@
 """Read report data through the application interfaces."""
 
 from contextlib import contextmanager
+from datetime import datetime
 from threading import Lock
 from uuid import UUID
 
@@ -70,6 +71,13 @@ class Reports:
     def events(self) -> list[dict]:
         with self._events() as log:
             return log.recent()
+
+    def older_events(self, before: tuple[datetime, int], *, category: str | None = None,
+                     events: tuple[tuple[str, str], ...] = (), parameter: str | None = None) -> dict:
+        with self._events() as log:
+            rows = log.recent(before=before, category=category, events=events,
+                              parameter=parameter, limit=501)
+        return dict(entries=rows[:500], has_more=len(rows) > 500)
 
     def set_show_reasoning(self, show_reasoning: bool) -> None:
         with self._database() as db:

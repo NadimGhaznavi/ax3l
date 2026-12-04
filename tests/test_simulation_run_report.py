@@ -105,7 +105,7 @@ class SimulationRunReportTests(unittest.TestCase):
             INSERT INTO event_messages VALUES (1, 'Simulation completed.');
         """)
         db = Mock()
-        db.query.side_effect = lambda sql: [dict(row) for row in connection.execute(sql)]
+        db.query.side_effect = lambda sql, params: [dict(row) for row in connection.execute(sql, params)]
         events = {event['event_id']: event for event in EventLogDb(db).recent()}
         self.assertEqual(events[1]['simulation_high_score'], 38)
         self.assertEqual(events[2]['simulation_high_score'], 0)

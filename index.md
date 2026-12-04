@@ -31,7 +31,7 @@ Rather than learning to play the game itself, the Ax3l LLM investigates which co
 
 ## The Experimental Process
 
-Ax3l presents the LLM with [four complementary views](/pages/simulation-views) of the experimental environment and simulation results. These views combine text and visual data and are presented in a randomized order.
+Ax3l presents the LLM with four complementary views (model, training, exploration, and rewards) of the experimental environment and simulation results. These views combine text and visual data and are presented in a randomized order.
 
 The LLM evaluates the results of the previous simulation against its hypotheses. It then formulates new hypotheses and proposes changes to the configuration for the next simulation.
 

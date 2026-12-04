@@ -1,6 +1,7 @@
 ---
 title: OS Setup
 author_profile: true
+classes: wide
 layout: single
 ---
 

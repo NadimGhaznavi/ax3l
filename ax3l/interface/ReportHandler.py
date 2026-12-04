@@ -1,6 +1,7 @@
 """Translate HTTP requests into reporting queries and HTML responses."""
 
 from http.server import BaseHTTPRequestHandler
+from datetime import datetime
 import json
 import logging
 import re
@@ -109,7 +110,18 @@ class ReportHandler(BaseHTTPRequestHandler):
                 raise ReportRequestError(404, "Animation not found")
             return file.read_bytes(), "image/gif"
         if path == "/":
-            body = self.renderer.recent(self.reports.recent())
+            if "experiment" in query:
+                ids = query["experiment"]
+                if len(ids) != 1 or not re.fullmatch(self._run_id, ids[0]):
+                    raise ReportRequestError(400, "Invalid experiment ID")
+                data = self._found(self.reports.overview(ids[0].lower()), "Experiment not found")
+            else:
+                data = self.reports.overview()
+            body = self.renderer.overview(data)
+        elif path == "/events":
+            body = self.renderer.events(self.reports.events())
+        elif path == "/events/older":
+            body = self.renderer.events(**self.reports.older_events(**self._event_history_query(query)))
         elif match := re.fullmatch(r"/tool-results/([0-9]{1,20})", path):
             event = self._found(self.reports.event(int(match[1])), "Tool result not found")
             if event["category"] != Events.Tool.CATEGORY or event["name"] not in (Events.Tool.COMPLETED, Events.Tool.FAILED):
@@ -150,3 +162,31 @@ class ReportHandler(BaseHTTPRequestHandler):
         else:
             raise ReportRequestError(404, "Not Found")
         return body, "text/html; charset=utf-8"
+
+    @staticmethod
+    def _event_history_query(query: dict[str, list[str]]) -> dict:
+        """Validate external history cursors and stored filter values once."""
+        try:
+            if set(query) - {"before_time", "before_id", "category", "event", "parameter"}:
+                raise ValueError
+            if any(len(values) != 1 for key, values in query.items() if key != "event"):
+                raise ValueError
+            occurred_at = datetime.fromisoformat(query["before_time"][0])
+            event_id = int(query["before_id"][0])
+            if occurred_at.tzinfo is not None or occurred_at.year < 1000 or not 0 < event_id < 2 ** 64:
+                raise ValueError
+            category = query.get("category", [None])[0]
+            parameter = query.get("parameter", [None])[0]
+            if ((category is not None and len(category) > 50)
+                    or (parameter is not None and len(parameter) > 100)):
+                raise ValueError
+            pairs = [json.loads(value) for value in query.get("event", [])]
+            if len(pairs) > 100 or any(
+                    not isinstance(pair, list) or len(pair) != 2
+                    or not all(isinstance(value, str) for value in pair)
+                    or len(pair[0]) > 50 or len(pair[1]) > 100 for pair in pairs):
+                raise ValueError
+        except (KeyError, ValueError) as error:
+            raise ReportRequestError(400, "Invalid event history cursor or filters") from error
+        return dict(before=(occurred_at, event_id), category=category,
+                    events=tuple(tuple(pair) for pair in pairs), parameter=parameter)

@@ -32,6 +32,7 @@ class ReportRenderer:
             application_codename=DAx3l.CMDB_CODENAME, event_label=Events.label,
             event_choices={category.CATEGORY: sorted(set(category.LABELS.values()))
                            for category in Events.ALL},
+            event_catalog={category.CATEGORY: category.LABELS for category in Events.ALL},
             prompt_label=Events.Conversation.LABELS[Events.Conversation.PROMPT],
             simulation_events=Events.SnakeLab,
             request_timeout_seconds=DReportMgr.REQUEST_TIMEOUT_SECONDS,
@@ -40,9 +41,24 @@ class ReportRenderer:
     def _render(self, template: str, **values) -> bytes:
         return self._templates.get_template(template).render(**values).encode("utf-8")
 
-    def recent(self, data: dict) -> bytes:
+    def overview(self, data: dict) -> bytes:
+        current = data["current_run"]
+        values = {key: value for key, value in data.items() if key not in ("current_run", "experiment")}
+        sections = experiment_sections(data["experiment"])
+        experiment = experiment_summary(data["experiment"], sections)
+        stages = sections + ([experiment["simulation"]] if experiment["simulation"] else [])
+        return self._render("reports.html", hostname=socket.gethostname(),
+                            current_board_svg=board_svg(current.get("high_score_snapshot"))
+                            if current else None,
+                            experiment_sections=sections, experiment_totals=experiment_totals(stages),
+                            experiment_summary=experiment,
+                            experiment_navigation=data["experiment"]["navigation"],
+                            experiment_id=data["experiment"]["state"].experiment_id
+                            if data["experiment"]["state"] else "", **values)
+
+    def events(self, entries: list[dict], *, has_more: bool | None = None) -> bytes:
         events = []
-        for original in data["events"]:
+        for original in entries:
             event = dict(original)
             if event["category"] == Events.Conversation.CATEGORY:
                 if event["name"] == Events.Conversation.RESPONSE:
@@ -54,18 +70,8 @@ class ReportRenderer:
                 event["reply_text"] = f"Captured output ({capture['status'].replace('_', ' ')})"
                 event["has_reason"] = bool(reasoning_content(event["content"]))
             events.append(event)
-        current = data["current_run"]
-        values = {key: value for key, value in data.items() if key not in ("current_run", "events", "experiment")}
-        sections = experiment_sections(data["experiment"])
-        experiment = experiment_summary(data["experiment"], sections)
-        stages = sections + ([experiment["simulation"]] if experiment["simulation"] else [])
-        return self._render("events.html", hostname=socket.gethostname(),
-                            current_board_svg=board_svg(current.get("high_score_snapshot"))
-                            if current else None, events=events,
-                            experiment_sections=sections, experiment_totals=experiment_totals(stages),
-                            experiment_summary=experiment,
-                            experiment_id=data["experiment"]["state"].experiment_id
-                            if data["experiment"]["state"] else "", **values)
+        return self._render("events.html", events=events,
+                            has_more=len(events) == 500 if has_more is None else has_more)
 
     def event(self, event: dict, *, reason: bool = False, preview: bool = False) -> bytes | None:
         if reason:

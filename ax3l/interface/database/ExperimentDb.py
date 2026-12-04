@@ -15,11 +15,15 @@ class ExperimentDb:
     def __init__(self, db: DbMgr):
         self._db = db
 
-    def load(self) -> ExperimentState | None:
+    def load(self, experiment_id: str | None = None) -> ExperimentState | None:
+        condition = " AND e.process_id = %s" if experiment_id is not None else ""
+        params = (Events.Configuration.CATEGORY, Events.Configuration.STATE_SAVED)
+        if experiment_id is not None:
+            params += (experiment_id,)
         rows = self._db.query("""
             SELECT m.content FROM events e JOIN event_messages m USING (event_id)
-            WHERE e.category = %s AND e.name = %s ORDER BY e.event_id DESC LIMIT 1
-        """, (Events.Configuration.CATEGORY, Events.Configuration.STATE_SAVED))
+            WHERE e.category = %s AND e.name = %s
+        """ + condition + " ORDER BY e.event_id DESC LIMIT 1", params)
         if not rows:
             return None
         data = json.loads(rows[0]["content"])

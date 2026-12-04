@@ -9,8 +9,14 @@ catalog. Add or change definitions there.
 The Event Log's Category filter narrows Event choices using this catalog, including
 valid events with no entries in the latest 500 rows. Historical events present in
 those rows remain selectable. Changing category resets an incompatible Event
-selection to `*`. Selecting the Prompt event shows a Source column; other Event
+selection to `*`. Selecting the Prompt event shows a Parameter column; other Event
 selections hide it.
+
+The initial view filters the latest 500 events in the browser. **Load older
+matches** searches earlier history in the database using the selected Category,
+Event, and Parameter filters, appending up to 500 matches per click. The count
+and oldest displayed UTC date describe the visible rows. Automatic refresh
+preserves loaded history; changing a filter returns to the latest 500 events.
 
 Prompt text is stored in `event_messages`, linked to a `prompt_sent` row in
 `events`. The nullable `events.source_name` column records the originating Python

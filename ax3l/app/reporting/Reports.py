@@ -1,6 +1,7 @@
 """Read report data through the application interfaces."""
 
 from contextlib import contextmanager
+from datetime import datetime
 from threading import Lock
 from uuid import UUID
 
@@ -39,12 +40,13 @@ class Reports:
                 return None
         return f"/simulation-gifs/{self._gifs.directory.name}/{UUID(run_id)}.gif"
 
-    def recent(self) -> dict:
+    def overview(self, experiment_id: str | None = None) -> dict | None:
         with self._database() as db:
             log = EventLogDb(db)
-            events = log.recent()
             golden = log.current_golden_config()
-            experiment = ExperimentStatusDb(db).read()
+            experiment = ExperimentStatusDb(db).read(experiment_id)
+            if experiment is None:
+                return None
             show_reasoning = SimulationSettingsDb(db).show_reasoning()
         state = experiment["state"]
         runs = {run_id: self._snake.get_run_result(run_id)
@@ -63,10 +65,21 @@ class Reports:
             (value for value in (totals["all_time_high_score"], score) if value is not None),
             default=None,
         )
-        return dict(events=events, experiment=experiment, high_score=score, current_run=current,
+        return dict(experiment=experiment, high_score=score, current_run=current,
                     show_reasoning=show_reasoning,
                     current_board_gif_url=self.animation_url(golden["process_id"], current["id"])
                     if current else None, **totals)
+
+    def events(self) -> list[dict]:
+        with self._events() as log:
+            return log.recent()
+
+    def older_events(self, before: tuple[datetime, int], *, category: str | None = None,
+                     events: tuple[tuple[str, str], ...] = (), parameter: str | None = None) -> dict:
+        with self._events() as log:
+            rows = log.recent(before=before, category=category, events=events,
+                              parameter=parameter, limit=501)
+        return dict(entries=rows[:500], has_more=len(rows) > 500)
 
     def set_show_reasoning(self, show_reasoning: bool) -> None:
         with self._database() as db:

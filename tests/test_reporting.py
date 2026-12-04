@@ -75,15 +75,16 @@ class CapturedOutputHttpTests(unittest.TestCase):
         from ax3l.server.ReportingServer import make_server
 
         self.enterContext(patch('ax3l.server.ReportingServer.ReportBackground'))
-        reports = self.enterContext(patch('ax3l.server.ReportingServer.Reports')).return_value
+        self.reports = self.enterContext(patch('ax3l.server.ReportingServer.Reports')).return_value
         self.payload = dict(choices=[], capture=dict(
             status='in_progress', received_chunks=0, last_chunk_at=None))
         self.event = dict(event_id=181, occurred_at=datetime.now(), category='LLM',
                           name='llm_response_captured', log_level='INFO', parameter='exploration',
                           content=json.dumps(self.payload))
-        reports.event.side_effect = lambda event_id: self.event if event_id == 181 else None
-        reports.recent.side_effect = lambda: dict(
-            events=[self.event], experiment=dict(state=None), current_run=None,
+        self.reports.event.side_effect = lambda event_id: self.event if event_id == 181 else None
+        self.reports.events.side_effect = lambda: [self.event]
+        self.reports.overview.side_effect = lambda: dict(
+            experiment=dict(state=None, navigation=dict(previous_id=None, next_id=None, is_live=True)), current_run=None,
             show_reasoning=True,
             snake_lab_status='Idle', high_score=None, all_time_high_score=None,
             experiment_cycles=0, simulations_submitted=0, games_played=0, moves_made=0)
@@ -101,7 +102,7 @@ class CapturedOutputHttpTests(unittest.TestCase):
             return response.read().decode()
 
     def test_capture_opens_before_the_first_chunk_and_has_no_empty_reasoning_link(self):
-        page = self.get('/')
+        page = self.get('/events')
         self.assertIn('href="/events/181">Captured output (in progress)</a>', page)
         self.assertNotIn('href="/events/181/reason"', page)
         page = self.get('/events/181')
@@ -117,7 +118,7 @@ class CapturedOutputHttpTests(unittest.TestCase):
                 self.payload['capture'].update(status=status, received_chunks=2,
                                                last_chunk_at='2026-11-28T06:32:54+00:00')
                 self.event['content'] = json.dumps(self.payload)
-                page = self.get('/')
+                page = self.get('/events')
                 self.assertIn('href="/events/181/reason">Reasoning</a>', page)
                 page = self.get('/events/181')
                 self.assertIn('Inspect &lt;script&gt;unsafe&lt;/script&gt; output.', page)
@@ -129,6 +130,57 @@ class CapturedOutputHttpTests(unittest.TestCase):
                     self.assertNotIn('Partial reply.', page)
                     self.assertNotIn('<script>', page)
                     self.assertIn('href="/events/181">Back to captured output</a>', page)
+
+    def test_main_page_links_to_an_independent_event_log(self):
+        page = self.get('/')
+        self.assertIn('<title>Ax3l Reports</title>', page)
+        self.assertIn('href="/events">Ax3l Event Log</a>\n    </nav>', page)
+        for marker in ('id="snake-lab-status"', 'id="experiment-status"',
+                       'id="simulation-settings-title"', 'id="view-status-title"',
+                       'id="refresh-interval"'):
+            self.assertIn(marker, page)
+        for marker in ('id="event-log-title"', 'id="category-filter"', 'Captured output (in progress)'):
+            self.assertNotIn(marker, page)
+        self.reports.events.assert_not_called()
+        self.reports.overview.reset_mock()
+
+        page = self.get('/events')
+        self.assertIn('<h1 id="event-log-title">Ax3l Event Log</h1>', page)
+        self.assertIn('href="/">Back to reports</a>', page)
+        for marker in ('id="category-filter"', 'id="event-filter"',
+                       'id="parameter-filter"', 'id="refresh-interval"'):
+            self.assertIn(marker, page)
+        for marker in ('id="snake-lab-status"', 'id="show-reasoning"', 'id="view-conversations"'):
+            self.assertNotIn(marker, page)
+        self.reports.overview.assert_not_called()
+
+        self.reports.events.return_value = []
+        self.reports.events.side_effect = None
+        self.assertIn('No events logged yet.', self.get('/events'))
+
+    def test_history_query_selects_saved_experiment_and_renders_navigation(self):
+        previous, selected, following = (str(uuid4()) for _ in range(3))
+        data = self.reports.overview()
+        data['experiment']['navigation'] = dict(previous_id=previous, next_id=following, is_live=False)
+        self.reports.overview.side_effect = lambda experiment_id=None: data if experiment_id == selected else None
+        page = self.get('/?experiment=' + selected.upper())
+        self.reports.overview.assert_called_with(selected)
+        self.assertIn(f'href="/?experiment={previous}#view-status-title"', page)
+        self.assertIn(f'href="/?experiment={following}#view-status-title"', page)
+        self.assertIn('href="/#view-status-title" title="Return to the current experiment">Live</a>', page)
+        self.assertIn('<span role="status">History</span>', page)
+        with self.assertRaises(HTTPError) as caught:
+            self.get('/?experiment=' + str(uuid4()))
+        self.assertEqual(caught.exception.code, 404)
+
+    def test_invalid_history_ids_are_rejected_before_querying(self):
+        self.reports.overview.reset_mock()
+        for query in ('experiment=', 'experiment=invalid',
+                      'experiment=' + str(uuid4()) + '&experiment=' + str(uuid4())):
+            with self.subTest(query=query), self.assertRaises(HTTPError) as caught:
+                self.get('/?' + query)
+            self.assertEqual(caught.exception.code, 400)
+        self.reports.overview.assert_not_called()
 
     def test_other_event_categories_and_missing_events_remain_unavailable(self):
         for category, name in (('Conversation', 'llm_response_captured'),
@@ -197,7 +249,7 @@ class ExperimentStatusTests(unittest.TestCase):
                     experiment_totals=dict(elapsed='—', input_tokens=None, output_tokens=None),
                     experiment_sections=[], experiment_summary=dict(title='No active experiment',
                         phase='Waiting for initialization', seed=None, failures=None, simulation=None),
-                    event_label=Events.label, event_choices={},
+                    event_label=Events.label, event_choices={}, event_catalog={},
                     prompt_label='Prompt', simulation_events=Events.SnakeLab, request_timeout_seconds=10)
                 self.assertIn('id="parameter-filter"', page)
                 self.assertNotIn('source-filter', page)
@@ -291,12 +343,15 @@ class ExperimentStatusTests(unittest.TestCase):
                 self.assertIn('href="/simulation-metrics">Simulation Metrics</a>', page)
                 self.assertLess(page.index('>Golden Configurations</a>'),
                                 page.index('>Simulation Metrics</a>'))
+                self.assertLess(page.index('>Simulation Metrics</a>'),
+                                page.index('>Ax3l Event Log</a>'))
                 self.assertLess(page.index('>Experiment Highscores</a>'),
                                 page.index('>Golden Configurations</a>'))
                 self.assertLess(page.index('>Score Distribution Histogram</a>'),
                                 page.index('>Experiment Highscores</a>'))
                 for element in ('simulations-submitted', 'experiment-cycles', 'games-played', 'moves-made'):
                     self.assertIn(f"page.querySelector('#{element}').textContent", page)
+            log.recent.assert_not_called()
         finally:
             server.shutdown()
             thread.join()
@@ -361,24 +416,29 @@ class ReportingTests(unittest.TestCase):
             url = f"http://127.0.0.1:{server.server_port}"
             with urlopen(url) as response:
                 page = response.read().decode()
+                self.assertIn("Snake Lab Server: Idle", page)
+                self.assertIn("Current Highscore: 55", page)
+                self.assertLess(page.index('id="snake-lab-status"'), page.index('id="experiment-status"'))
+                self.assertNotIn('id="event-log-title"', page)
+                self.assertIn('href="/events">Ax3l Event Log</a>', page)
+            with urlopen(url + "/events") as response:
+                page = response.read().decode()
                 self.assertEqual(response.headers["Cache-Control"], "no-store")
                 self.assertIn('<option value="0" selected>No Refresh</option>', page)
                 self.assertNotIn("Refresh</button>", page)
                 self.assertIn("&lt;script&gt;", page)
                 self.assertNotIn("<script>alert('test')</script>", page)
                 self.assertIn("Next line", page)
-                self.assertIn("Snake Lab Server: Idle", page)
-                self.assertIn("Current Highscore: 55", page)
-                self.assertLess(page.index('id="snake-lab-status"'), page.index('id="experiment-status"'))
-                self.assertLess(page.index('id="experiment-status"'), page.index('id="event-log-title"'))
-                self.assertLess(page.index('class="server-bar"'), page.index('id="event-log-title"'))
+                self.assertNotIn('id="snake-lab-status"', page)
             second = f"{process_id} refreshed event"
             simulation.return_value = True
             high_score.return_value = 60
             EventLogDb(db).log("report_test", "System", "INFO", second, process_id=process_id)
-            with urlopen(url) as response:
+            with urlopen(url + "/events") as response:
                 page = response.read().decode()
                 self.assertLess(page.index(second), page.index("&lt;script&gt;"))
+            with urlopen(url) as response:
+                page = response.read().decode()
                 self.assertIn("Snake Lab Server: Running Simulation", page)
                 self.assertIn("Current Highscore: 60", page)
             simulation.side_effect = zmq.Again()
@@ -388,8 +448,9 @@ class ReportingTests(unittest.TestCase):
                     self.assertEqual(response.status, 200)
                     self.assertIn("Snake Lab Server: Service Unavailable", page)
                     self.assertIn("Current Highscore: 60", page)
-                    self.assertIn(second, page)
                     self.assertIn('<option value="0" selected>No Refresh</option>', page)
+                with urlopen(url + "/events") as response:
+                    self.assertIn(second, response.read().decode())
             simulation.side_effect = None
             simulation.return_value = False
             with urlopen(url) as response:
@@ -412,7 +473,7 @@ class ReportingTests(unittest.TestCase):
                 "extra": {"flag": False, "empty": [], "missing": None},
             }
             event_id = EventLogDb(db).log("reply_received", "Conversation", "INFO", json.dumps(payload), process_id=process_id)
-            with urlopen(url) as response:
+            with urlopen(url + "/events") as response:
                 page = response.read().decode()
                 self.assertIn(f'href="/events/{event_id}">Quiet &lt;script&gt;night&lt;/script&gt;', page)
                 self.assertNotIn("chatcmpl-test", page)
@@ -430,7 +491,7 @@ class ReportingTests(unittest.TestCase):
                 ]}
                 prompt_id = EventLogDb(db).log("prompt_sent", "Conversation", "INFO", json.dumps(prompt),
                                    process_id=process_id, source_name="ComparisonPlot")
-                with urlopen(url) as response:
+                with urlopen(url + "/events") as response:
                     page = response.read().decode()
                     self.assertIn(f'href="/events/{prompt_id}"', page)
                     self.assertNotIn(png_url, page)
@@ -439,7 +500,7 @@ class ReportingTests(unittest.TestCase):
                 self.assertIn(f'<img src="{png_url}"', page)
                 self.assertIn(f'Prompt (ComparisonPlot): #{prompt_id}', page)
                 self.assertNotIn('<script>test</script>', page)
-                self.assertIn('Back to event log', page)
+                self.assertIn('href="/events">Back to event log</a>', page)
             text_id = EventLogDb(db).log("prompt_sent", "Conversation", "INFO",
                              json.dumps({"role": "user", "content": "Choose a learning rate."}), process_id=process_id)
             with urlopen(f"{url}/events/{text_id}") as response:

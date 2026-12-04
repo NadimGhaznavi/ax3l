@@ -1,0 +1,222 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ax3l Reports</title>
+  {% include "report_styles.html" %}
+</head>
+<body class="reports-page">
+  <main>
+  <section class="server-bar" aria-labelledby="snake-lab-status">
+    <h2 id="snake-lab-status" role="status">Snake Lab Server: {{ snake_lab_status }}</h2>
+    <div class="server-metadata">
+      {% include "refresh_controls.html" %}
+      <time id="last-refreshed" aria-label="Last successful refresh in UTC"></time>
+      <span>Version: {{ application_version }} ({{ application_codename }})</span>
+    </div>
+  </section>
+  <section class="server-bar experiment-status" aria-labelledby="experiment-status">
+    <h2 id="experiment-status">Current Experiment</h2>
+    <div class="experiment-layout">
+    <section class="experiment-summary" aria-labelledby="status-title">
+    <h3 id="status-title">Status</h3>
+    <div class="experiment-metrics">
+    <span id="experiment-hostname">Hostname: {{ hostname }}</span>
+    <span id="experiment-all-time-high-score" role="status">All-Time Highscore: {{ "{:,}".format(all_time_high_score) if all_time_high_score is not none else '—' }}</span>
+    <span id="experiment-high-score" role="status">Current Highscore: {{ "{:,}".format(high_score) if high_score is not none else '—' }}</span>
+    <span id="experiment-cycles" role="status">Completed Experiments: {{ "{:,}".format(experiment_cycles) if experiment_cycles is not none else '—' }}</span>
+    <span id="simulations-submitted" role="status">Simulations Submitted: {{ "{:,}".format(simulations_submitted) if simulations_submitted is not none else '—' }}</span>
+    <span id="games-played" role="status">Games Played: {{ "{:,}".format(games_played) if games_played is not none else '—' }}</span>
+    <span id="moves-made" role="status">Moves Made: {{ "{:,}".format(moves_made) if moves_made is not none else '—' }}</span>
+    </div>
+    </section>
+    <section class="experiment-reports" aria-labelledby="reports-title">
+    <h3 id="reports-title">Reports</h3>
+    <nav class="report-links" aria-labelledby="reports-title">
+    <a href="/score-distribution">Score Distribution Histogram</a>
+    <a href="/experiment-highscores">Experiment Highscores</a>
+    <a href="/golden-configurations">Golden Configurations</a>
+    <a href="/simulation-metrics">Simulation Metrics</a>
+    <a href="/events">Ax3l Event Log</a>
+    </nav>
+    </section>
+    <figure class="experiment-board" aria-labelledby="current-board-caption">
+      <div id="current-board">
+        {% if current_board_gif_url %}
+        <img class="simulation-board" src="{{ current_board_gif_url }}" alt="Animated high-score Snake Lab game">
+        {% elif current_board_svg %}
+        {{ current_board_svg | safe }}
+        {% else %}
+        <p>No saved board is available for the current configuration.</p>
+        {% endif %}
+      </div>
+      <figcaption id="current-board-caption">{{ 'Highscore Game' if current_board_gif_url else 'Highscore Snapshot' }}</figcaption>
+    </figure>
+    </div>
+  </section>
+  <section class="simulation-settings" aria-labelledby="simulation-settings-title">
+    <h2 id="simulation-settings-title">Simulation Settings</h2>
+    <div class="settings-controls">
+      <label class="reasoning-toggle" for="show-reasoning">
+        <input id="show-reasoning" type="checkbox" role="switch"{% if show_reasoning %} checked{% endif %}>
+        <span>Show reasoning</span>
+      </label>
+      <span id="simulation-settings-status" role="status"></span>
+    </div>
+    <p class="note">You need to also adjust the settings in the llama-server if you change this setting.</p>
+  </section>
+  <section class="experiment-views" aria-labelledby="view-status-title">
+    <header>
+      <h2 id="view-status-title">Experiment Status</h2>
+      <nav id="experiment-navigation" aria-label="Experiment history">
+        {% if experiment_navigation.previous_id %}
+        <a href="/?experiment={{ experiment_navigation.previous_id }}#view-status-title" aria-label="Previous experiment" title="Previous experiment">←</a>
+        {% else %}<span aria-disabled="true" role="link" aria-label="Previous experiment">←</span>{% endif %}
+        <span role="status">{{ 'Live' if experiment_navigation.is_live else 'History' }}</span>
+        {% if experiment_navigation.next_id %}
+        <a href="/?experiment={{ experiment_navigation.next_id }}#view-status-title" aria-label="Next experiment" title="Next experiment">→</a>
+        {% else %}<span aria-disabled="true" role="link" aria-label="Next experiment">→</span>{% endif %}
+        {% if not experiment_navigation.is_live %}<a href="/#view-status-title" title="Return to the current experiment">Live</a>{% endif %}
+      </nav>
+    </header>
+    <div id="view-conversations">{% include "experiment_status.html" %}</div>
+  </section>
+  </main>
+  <script>
+    const lastRefreshed = document.querySelector('#last-refreshed');
+    function updateLastRefreshed() {
+      const timestamp = new Date().toISOString();
+      lastRefreshed.dateTime = timestamp;
+      lastRefreshed.textContent = `Last Refresh: ${timestamp.slice(0, 10)} ${timestamp.slice(11, 19)} UTC`;
+    }
+    updateLastRefreshed();
+
+    const showReasoning = document.querySelector('#show-reasoning');
+    const settingsStatus = document.querySelector('#simulation-settings-status');
+    let settingsRevision = 0;
+    showReasoning.addEventListener('change', async () => {
+      const selected = showReasoning.checked;
+      settingsRevision += 1;
+      showReasoning.disabled = true;
+      settingsStatus.textContent = 'Saving…';
+      const request = new AbortController();
+      const timeout = window.setTimeout(() => request.abort(), {{ request_timeout_seconds | tojson }} * 1000);
+      try {
+        const response = await fetch('/simulation-settings', {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ show_reasoning: selected }), signal: request.signal
+        });
+        if (!response.ok) throw new Error(`HTTP ${response.status}`);
+        settingsStatus.textContent = 'Saved.';
+      } catch (error) {
+        showReasoning.checked = !selected;
+        settingsStatus.textContent = 'Unable to save. Try again.';
+      } finally {
+        window.clearTimeout(timeout);
+        settingsRevision += 1;
+        showReasoning.disabled = false;
+      }
+    });
+
+    const interval = document.querySelector('#refresh-interval');
+    const status = document.querySelector('#refresh-status');
+    const viewStatus = document.querySelector('#view-conversations');
+    const experimentNavigation = document.querySelector('#experiment-navigation');
+    let refreshMs = 0;
+    let timer;
+    let controller;
+    let generation = 0;
+    interval.value = '0';
+
+    async function refreshReports(currentGeneration, url = window.location.href, pushHistory = false) {
+      const currentSettingsRevision = settingsRevision;
+      const request = new AbortController();
+      controller = request;
+      const timeout = window.setTimeout(() => request.abort(), {{ request_timeout_seconds | tojson }} * 1000);
+      try {
+        const response = await fetch(url, {
+          cache: 'no-store', signal: request.signal
+        });
+        if (!response.ok) throw new Error(`HTTP ${response.status}`);
+        const page = new DOMParser().parseFromString(await response.text(), 'text/html');
+        if (currentGeneration !== generation) return;
+        if (pushHistory) window.history.pushState(null, '', url);
+        const scrollX = window.scrollX;
+        const scrollY = window.scrollY;
+        const tableScroll = new Map(Array.from(viewStatus.querySelectorAll('.view-section'), section =>
+          [`${section.dataset.experimentId}:${section.id}`, section.querySelector('.view-table-wrap')?.scrollLeft]
+        ));
+        document.querySelector('#report-styles').textContent = page.querySelector('#report-styles').textContent;
+        viewStatus.replaceChildren(...page.querySelector('#view-conversations').childNodes);
+        experimentNavigation.replaceChildren(...page.querySelector('#experiment-navigation').childNodes);
+        for (const section of viewStatus.querySelectorAll('.view-section')) {
+          const scrollLeft = tableScroll.get(`${section.dataset.experimentId}:${section.id}`);
+          const table = section.querySelector('.view-table-wrap');
+          if (table && scrollLeft !== undefined) table.scrollLeft = scrollLeft;
+        }
+        document.querySelector('#snake-lab-status').textContent = page.querySelector('#snake-lab-status').textContent;
+        document.querySelector('#experiment-high-score').textContent = page.querySelector('#experiment-high-score').textContent;
+        document.querySelector('#experiment-all-time-high-score').textContent = page.querySelector('#experiment-all-time-high-score').textContent;
+        document.querySelector('#simulations-submitted').textContent = page.querySelector('#simulations-submitted').textContent;
+        document.querySelector('#experiment-cycles').textContent = page.querySelector('#experiment-cycles').textContent;
+        document.querySelector('#games-played').textContent = page.querySelector('#games-played').textContent;
+        document.querySelector('#moves-made').textContent = page.querySelector('#moves-made').textContent;
+        if (!showReasoning.disabled && currentSettingsRevision === settingsRevision) {
+          showReasoning.checked = page.querySelector('#show-reasoning').checked;
+        }
+        const currentBoard = document.querySelector('#current-board');
+        const nextBoard = page.querySelector('#current-board');
+        if (currentBoard.querySelector('img')?.getAttribute('src') !== nextBoard.querySelector('img')?.getAttribute('src') || !currentBoard.querySelector('img')) {
+          currentBoard.replaceChildren(...page.querySelector('#current-board').childNodes);
+        }
+        document.querySelector('#current-board-caption').textContent = page.querySelector('#current-board-caption').textContent;
+        window.scrollTo(scrollX, scrollY);
+        updateLastRefreshed();
+        status.textContent = '';
+      } catch (error) {
+        if (currentGeneration === generation) {
+          status.textContent = refreshMs > 0
+            ? `Unable to load report. Retrying in ${interval.selectedOptions[0].textContent}.`
+            : 'Unable to load experiment. Try again.';
+        }
+      } finally {
+        window.clearTimeout(timeout);
+        if (currentGeneration === generation) {
+          controller = null;
+          if (refreshMs > 0) timer = window.setTimeout(() => refreshReports(currentGeneration), refreshMs);
+        }
+      }
+    }
+
+    function navigateExperiment(url, pushHistory) {
+      generation += 1;
+      window.clearTimeout(timer);
+      if (controller) controller.abort();
+      status.textContent = 'Loading experiment…';
+      refreshReports(generation, url, pushHistory);
+    }
+
+    experimentNavigation.addEventListener('click', event => {
+      const link = event.target.closest('a');
+      if (!link || event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+      event.preventDefault();
+      navigateExperiment(link.href, true);
+    });
+    window.addEventListener('popstate', () => navigateExperiment(window.location.href, false));
+
+    interval.addEventListener('change', () => {
+      generation += 1;
+      window.clearTimeout(timer);
+      if (controller) controller.abort();
+      controller = null;
+      refreshMs = Number(interval.value) * 1000;
+      status.textContent = '';
+      if (refreshMs > 0) {
+        const currentGeneration = generation;
+        timer = window.setTimeout(() => refreshReports(currentGeneration), refreshMs);
+      }
+    });
+  </script>
+</body>
+</html>

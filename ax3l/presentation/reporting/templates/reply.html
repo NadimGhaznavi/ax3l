@@ -8,7 +8,7 @@
   {% if preview %}{% include "tool_result_styles.html" %}{% endif %}
 </head>
 <body>
-  <header><h1>{{ page_title | default('Reply #' ~ event.event_id) }}</h1><a href="{{ back_url | default('/') }}">{{ back_label | default('Back to event log') }}</a></header>
+  <header><h1>{{ page_title | default('Reply #' ~ event.event_id) }}</h1><a href="{{ back_url | default('/events') }}">{{ back_label | default('Back to event log') }}</a></header>
   <main>
     {% if capture %}
     <p>Capture status: <strong>{{ capture.status | replace('_', ' ') }}</strong>.{% if capture.status != 'completed' %} This output is incomplete.{% endif %}

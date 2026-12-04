@@ -9,6 +9,29 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Summary
+
+Give the Ax3l Event Log its own Report Server page and keep Experiment Status
+panels fully visible. Make older filtered event history and saved experiments
+available on demand.
+
+### Added
+
+- Add Previous / Next arrows and a Live link to Experiment Status. Browse saved
+  experiments with their selection, simulation, evaluation, prompt, reasoning,
+  and response details; automatic refresh keeps the selected experiment visible.
+- Add "Load older matches" to the Event Log to retrieve older matching events
+  in batches of 500. Show the matching entry count and oldest displayed date,
+  preserve loaded history during automatic refresh, and reset it when filters change.
+
+### Changed
+
+- Move the Event Log from the main page to `/events`, linked as "Ax3l Event Log"
+  at the bottom of the Reports list. Preserve its filters and automatic refresh,
+  keep status refresh on the main page, and update report return links.
+- Always show the prompt and simulation panels in Experiment Status. Remove
+  panel collapsing and the Expand all / Collapse all controls.
+
 ## [5.1.1] - 2026-12-03 @ 04:49
 
 ### Summary

@@ -76,6 +76,10 @@
     .experiment-views { padding: 1rem; }
     .experiment-views > header { border: 0; margin: 0 0 1rem; padding: 0; }
     .experiment-views h2 { padding: 0; border: 0; background: transparent; font-size: 1.3rem; }
+    #experiment-navigation { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; }
+    #experiment-navigation a, #experiment-navigation [aria-disabled] { padding: .25rem .75rem; border: 1px solid var(--border); text-decoration: none; }
+    #experiment-navigation [aria-disabled] { opacity: .4; }
+    #experiment-navigation [role="status"] { color: var(--muted); }
     #view-conversations { overflow-x: auto; }
     .view-section, .view-totals { min-width: 72rem; margin: .6rem 0 0; border: 1px solid var(--border); }
     .view-heading { display: grid; grid-template-columns: 27ch 22ch 22ch 24ch minmax(0, 1fr); align-items: baseline; gap: .75rem; flex: 1; min-width: 0; }

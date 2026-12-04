@@ -40,11 +40,13 @@ class Reports:
                 return None
         return f"/simulation-gifs/{self._gifs.directory.name}/{UUID(run_id)}.gif"
 
-    def overview(self) -> dict:
+    def overview(self, experiment_id: str | None = None) -> dict | None:
         with self._database() as db:
             log = EventLogDb(db)
             golden = log.current_golden_config()
-            experiment = ExperimentStatusDb(db).read()
+            experiment = ExperimentStatusDb(db).read(experiment_id)
+            if experiment is None:
+                return None
             show_reasoning = SimulationSettingsDb(db).show_reasoning()
         state = experiment["state"]
         runs = {run_id: self._snake.get_run_result(run_id)

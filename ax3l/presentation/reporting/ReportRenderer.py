@@ -52,6 +52,7 @@ class ReportRenderer:
                             if current else None,
                             experiment_sections=sections, experiment_totals=experiment_totals(stages),
                             experiment_summary=experiment,
+                            experiment_navigation=data["experiment"]["navigation"],
                             experiment_id=data["experiment"]["state"].experiment_id
                             if data["experiment"]["state"] else "", **values)
 

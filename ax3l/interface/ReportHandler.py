@@ -110,7 +110,14 @@ class ReportHandler(BaseHTTPRequestHandler):
                 raise ReportRequestError(404, "Animation not found")
             return file.read_bytes(), "image/gif"
         if path == "/":
-            body = self.renderer.overview(self.reports.overview())
+            if "experiment" in query:
+                ids = query["experiment"]
+                if len(ids) != 1 or not re.fullmatch(self._run_id, ids[0]):
+                    raise ReportRequestError(400, "Invalid experiment ID")
+                data = self._found(self.reports.overview(ids[0].lower()), "Experiment not found")
+            else:
+                data = self.reports.overview()
+            body = self.renderer.overview(data)
         elif path == "/events":
             body = self.renderer.events(self.reports.events())
         elif path == "/events/older":

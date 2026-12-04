@@ -84,7 +84,7 @@ class CapturedOutputHttpTests(unittest.TestCase):
         self.reports.event.side_effect = lambda event_id: self.event if event_id == 181 else None
         self.reports.events.side_effect = lambda: [self.event]
         self.reports.overview.side_effect = lambda: dict(
-            experiment=dict(state=None), current_run=None,
+            experiment=dict(state=None, navigation=dict(previous_id=None, next_id=None, is_live=True)), current_run=None,
             show_reasoning=True,
             snake_lab_status='Idle', high_score=None, all_time_high_score=None,
             experiment_cycles=0, simulations_submitted=0, games_played=0, moves_made=0)
@@ -157,6 +157,30 @@ class CapturedOutputHttpTests(unittest.TestCase):
         self.reports.events.return_value = []
         self.reports.events.side_effect = None
         self.assertIn('No events logged yet.', self.get('/events'))
+
+    def test_history_query_selects_saved_experiment_and_renders_navigation(self):
+        previous, selected, following = (str(uuid4()) for _ in range(3))
+        data = self.reports.overview()
+        data['experiment']['navigation'] = dict(previous_id=previous, next_id=following, is_live=False)
+        self.reports.overview.side_effect = lambda experiment_id=None: data if experiment_id == selected else None
+        page = self.get('/?experiment=' + selected.upper())
+        self.reports.overview.assert_called_with(selected)
+        self.assertIn(f'href="/?experiment={previous}#view-status-title"', page)
+        self.assertIn(f'href="/?experiment={following}#view-status-title"', page)
+        self.assertIn('href="/#view-status-title" title="Return to the current experiment">Live</a>', page)
+        self.assertIn('<span role="status">History</span>', page)
+        with self.assertRaises(HTTPError) as caught:
+            self.get('/?experiment=' + str(uuid4()))
+        self.assertEqual(caught.exception.code, 404)
+
+    def test_invalid_history_ids_are_rejected_before_querying(self):
+        self.reports.overview.reset_mock()
+        for query in ('experiment=', 'experiment=invalid',
+                      'experiment=' + str(uuid4()) + '&experiment=' + str(uuid4())):
+            with self.subTest(query=query), self.assertRaises(HTTPError) as caught:
+                self.get('/?' + query)
+            self.assertEqual(caught.exception.code, 400)
+        self.reports.overview.assert_not_called()
 
     def test_other_event_categories_and_missing_events_remain_unavailable(self):
         for category, name in (('Conversation', 'llm_response_captured'),

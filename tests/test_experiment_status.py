@@ -57,6 +57,7 @@ def status_data(name='reward-signals', phase='choosing'):
                             view_index=order.index(name), golden_run_id='baseline-run',
                             reference_run_id='baseline-run', latest_run_id='baseline-run')
     return dict(state=state, events=[], selection_config=baseline, reference_config=baseline,
+                navigation=dict(previous_id=None, next_id=None, is_live=True),
                 latest_config=None, reference_run=dict(status='completed', high_score=10, config=baseline,
                                                       elapsed_seconds=9999),
                 candidate_run=None)
@@ -384,7 +385,8 @@ class ExperimentStatusTests(unittest.TestCase):
 
     def test_uninitialized_and_baseline_runs_have_no_prompt_panels(self):
         empty = dict(state=None, events=[], selection_config=None, reference_config=None,
-                     latest_config=None, reference_run=None, candidate_run=None)
+                     latest_config=None, reference_run=None, candidate_run=None,
+                     navigation=dict(previous_id=None, next_id=None, is_live=True))
         html = render_status(empty)
         self.assertEqual(len(PanelParser(html).panels), 0)
         self.assertEqual(len(PanelParser(html).simulations), 0)
@@ -547,6 +549,46 @@ class ExperimentStatusDatabaseTests(unittest.TestCase):
         self.assertEqual(sections['selection-reward-signals']['status'], 'Saved')
         self.assertEqual(len(sections), 2)
         self.assertNotIn('evaluation-architecture', sections)
+
+    def test_history_keeps_completed_evaluation_available_after_the_next_view_starts(self):
+        first, second = self.ids
+        third = str(uuid4())
+        self.ids.append(third)
+        store = ExperimentDb(self.db)
+        config = SimulationConfiguration.defaults()
+        store.save(ExperimentState(first, 'running', config, baseline=True))
+        store.save(ExperimentState(first, 'completed', config, baseline=True))
+        state = ExperimentState(second, 'choosing', deepcopy(config), order=list(VIEWS))
+        store.save(state)
+        self.record(second, 'reward-signals', 'selection')
+        state.config['game']['rewards']['food'] = 12
+        state.phase = 'evaluating'
+        store.save(state)
+        self.record(second, 'reward-signals', 'evaluation')
+        state.phase = 'completed'
+        store.save(state)
+        current = ExperimentState(third, 'choosing', config, order=list(VIEWS), view_index=1)
+        store.save(current)
+        store.save(current)
+
+        report = ExperimentStatusDb(self.db)
+        live = report.read()
+        self.assertEqual(live['state'], current)
+        self.assertEqual(live['navigation'], dict(previous_id=second, next_id=None, is_live=True))
+        history = report.read(second)
+        self.assertEqual(history['state'], state)
+        self.assertEqual(history['navigation'], dict(previous_id=first, next_id=third, is_live=False))
+        self.assertEqual(history['selection_config']['game']['rewards']['food'], 10)
+        sections = experiment_sections(dict(history, latest_config=state.config))
+        evaluation = sections[1]
+        self.assertEqual(evaluation['status'], 'Saved')
+        self.assertEqual(evaluation['observations'], 'Measured results support the hypothesis.')
+        self.assertIsNotNone(evaluation['prompt_id'])
+        self.assertIsNotNone(evaluation['response_id'])
+        self.assertTrue(evaluation['has_reason'])
+        baseline = report.read(first)
+        self.assertEqual(baseline['navigation']['next_id'], second)
+        self.assertIsNone(report.read(str(uuid4())))
 
     def test_baseline_reads_do_not_require_an_active_view_or_conversations(self):
         for process, field in zip(self.ids, ('baseline', 'seed_baseline')):

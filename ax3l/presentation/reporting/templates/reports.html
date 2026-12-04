@@ -69,6 +69,16 @@
   <section class="experiment-views" aria-labelledby="view-status-title">
     <header>
       <h2 id="view-status-title">Experiment Status</h2>
+      <nav id="experiment-navigation" aria-label="Experiment history">
+        {% if experiment_navigation.previous_id %}
+        <a href="/?experiment={{ experiment_navigation.previous_id }}#view-status-title" aria-label="Previous experiment" title="Previous experiment">←</a>
+        {% else %}<span aria-disabled="true" role="link" aria-label="Previous experiment">←</span>{% endif %}
+        <span role="status">{{ 'Live' if experiment_navigation.is_live else 'History' }}</span>
+        {% if experiment_navigation.next_id %}
+        <a href="/?experiment={{ experiment_navigation.next_id }}#view-status-title" aria-label="Next experiment" title="Next experiment">→</a>
+        {% else %}<span aria-disabled="true" role="link" aria-label="Next experiment">→</span>{% endif %}
+        {% if not experiment_navigation.is_live %}<a href="/#view-status-title" title="Return to the current experiment">Live</a>{% endif %}
+      </nav>
     </header>
     <div id="view-conversations">{% include "experiment_status.html" %}</div>
   </section>
@@ -112,24 +122,26 @@
     const interval = document.querySelector('#refresh-interval');
     const status = document.querySelector('#refresh-status');
     const viewStatus = document.querySelector('#view-conversations');
+    const experimentNavigation = document.querySelector('#experiment-navigation');
     let refreshMs = 0;
     let timer;
     let controller;
     let generation = 0;
     interval.value = '0';
 
-    async function refreshReports(currentGeneration) {
+    async function refreshReports(currentGeneration, url = window.location.href, pushHistory = false) {
       const currentSettingsRevision = settingsRevision;
       const request = new AbortController();
       controller = request;
       const timeout = window.setTimeout(() => request.abort(), {{ request_timeout_seconds | tojson }} * 1000);
       try {
-        const response = await fetch(window.location.href, {
+        const response = await fetch(url, {
           cache: 'no-store', signal: request.signal
         });
         if (!response.ok) throw new Error(`HTTP ${response.status}`);
         const page = new DOMParser().parseFromString(await response.text(), 'text/html');
         if (currentGeneration !== generation) return;
+        if (pushHistory) window.history.pushState(null, '', url);
         const scrollX = window.scrollX;
         const scrollY = window.scrollY;
         const tableScroll = new Map(Array.from(viewStatus.querySelectorAll('.view-section'), section =>
@@ -137,6 +149,7 @@
         ));
         document.querySelector('#report-styles').textContent = page.querySelector('#report-styles').textContent;
         viewStatus.replaceChildren(...page.querySelector('#view-conversations').childNodes);
+        experimentNavigation.replaceChildren(...page.querySelector('#experiment-navigation').childNodes);
         for (const section of viewStatus.querySelectorAll('.view-section')) {
           const scrollLeft = tableScroll.get(`${section.dataset.experimentId}:${section.id}`);
           const table = section.querySelector('.view-table-wrap');
@@ -163,16 +176,34 @@
         status.textContent = '';
       } catch (error) {
         if (currentGeneration === generation) {
-          status.textContent = `Refresh failed. Retrying in ${interval.selectedOptions[0].textContent}.`;
+          status.textContent = refreshMs > 0
+            ? `Unable to load report. Retrying in ${interval.selectedOptions[0].textContent}.`
+            : 'Unable to load experiment. Try again.';
         }
       } finally {
         window.clearTimeout(timeout);
         if (currentGeneration === generation) {
           controller = null;
-          timer = window.setTimeout(() => refreshReports(currentGeneration), refreshMs);
+          if (refreshMs > 0) timer = window.setTimeout(() => refreshReports(currentGeneration), refreshMs);
         }
       }
     }
+
+    function navigateExperiment(url, pushHistory) {
+      generation += 1;
+      window.clearTimeout(timer);
+      if (controller) controller.abort();
+      status.textContent = 'Loading experiment…';
+      refreshReports(generation, url, pushHistory);
+    }
+
+    experimentNavigation.addEventListener('click', event => {
+      const link = event.target.closest('a');
+      if (!link || event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+      event.preventDefault();
+      navigateExperiment(link.href, true);
+    });
+    window.addEventListener('popstate', () => navigateExperiment(window.location.href, false));
 
     interval.addEventListener('change', () => {
       generation += 1;

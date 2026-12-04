@@ -11,8 +11,8 @@ def highscores(history: list[dict], total: int) -> dict:
     if not history:
         return {"chart": None, "total": total}
     accepted = [row for row in history if not row["matched"]]
-    x = [row["simulations"] for row in accepted]
-    y = [row["score"] for row in accepted]
+    x = [row["simulations"] for row in history]
+    y = [row["score"] for row in history]
     seed_changes = [
         index > 0 and row["seed"] is not None and accepted[index - 1]["seed"] is not None
         and row["seed"] != accepted[index - 1]["seed"]

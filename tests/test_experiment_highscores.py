@@ -40,7 +40,7 @@ class HighscoreTests(unittest.TestCase):
         self.assertIn('Plotly.newPlot', highscores([dict(simulations=1, score=0, seed=1,
                                                       run_id='a', reason='Initial', matched=False)], 1)['chart'])
 
-    def test_ties_have_hover_details_without_changing_the_golden_line(self):
+    def test_ties_follow_the_golden_line_with_hover_details(self):
         history = [dict(simulations=x, score=y, seed=seed, run_id=f'{x}-run',
                         reason='Tie <details>' if matched else 'Accepted', matched=matched)
                    for x, y, seed, matched in (
@@ -50,8 +50,8 @@ class HighscoreTests(unittest.TestCase):
                    side_effect=lambda figure, **kwargs: figure.to_json()):
             figure = json.loads(highscores(history, 12)['chart'])
         line, accepted, seeds, matched = figure['data']
-        self.assertEqual(line['x'], [1, 5, 8, 12])
-        self.assertEqual(line['y'], [50, 60, 40, 40])
+        self.assertEqual(line['x'], [1, 3, 5, 6, 8, 10, 12])
+        self.assertEqual(line['y'], [50, 50, 60, 60, 40, 40, 40])
         self.assertEqual(accepted['x'], [1, 5])
         self.assertEqual(seeds['x'], [8])
         self.assertEqual(matched['x'], [3, 6, 10])
@@ -212,8 +212,8 @@ class HighscoreDatabaseTests(unittest.TestCase):
                    side_effect=lambda figure, **kwargs: figure.to_json()):
             figure = json.loads(highscores(history, 17)['chart'])
         line, accepted, seeds, matched = figure['data']
-        self.assertEqual(line['x'], [1, 4, 7, 14, 17])
-        self.assertEqual(line['y'], [50, 60, 40, 0, 0])
+        self.assertEqual(line['x'], [1, 2, 4, 5, 7, 8, 14, 15, 16, 17])
+        self.assertEqual(line['y'], [50, 50, 60, 60, 40, 40, 0, 0, 0, 0])
         self.assertEqual(accepted['x'], [1, 4])
         self.assertEqual(seeds['x'], [7, 14, 17])
         self.assertEqual(matched['x'], [2, 5, 8, 15, 16])

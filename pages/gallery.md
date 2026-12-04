@@ -4,45 +4,59 @@ author_profile: true
 layout: single
 ---
 
-Screenshots of the reporting dashboard and simulation results. Select an image to view it at full size.
+Screenshots of the reporting dashboard and simulation results. The plots are not very rich as the simulation was started less than 24 hours before this page was created. They will be updated as the simulation progresses.
 
 ## Reporting dashboard
 
+The reporting dashboard is long, so the screenshots below show the different sections separately.
+
 The current experiment, high-score board, report links, and event log.
 
-[![Reporting dashboard showing experiment status and the event log]({{ '/pages/images/report-server.png' | relative_url }})]({{ '/pages/images/report-server.png' | relative_url }})
+### Title
 
-## Simulation configuration
+[![Reporting dashboard title section]({{ '/pages/images/report-server-title.png' | relative_url }})]({{ '/pages/images/report-server-title.png' | relative_url }})
 
-The game, model, and training settings used for a simulation run.
+### Current Experiment
 
-[![Simulation configuration with parameter names and values]({{ '/pages/images/config.png' | relative_url }})]({{ '/pages/images/config.png' | relative_url }})
+[![Reporting dashboard current experiment section]({{ '/pages/images/report-server-current-experiment.png' | relative_url }})]({{ '/pages/images/report-server-current-experiment.png' | relative_url }})
 
-## Completed simulation
+### Experiment Settings
 
-A completed run's high-score board, run identifier, project version, score, and completion time.
+[![Reporting dashboard experiment settings section]({{ '/pages/images/report-server-experiment-settings.png' | relative_url }})]({{ '/pages/images/report-server-experiment-settings.png' | relative_url }})
 
-[![Completed simulation showing its high-score board and a score of 47]({{ '/pages/images/sim-completed.png' | relative_url }})]({{ '/pages/images/sim-completed.png' | relative_url }})
+## Score Distribution Plot
 
-## Score distribution
+The score distribution plot is animated and shows the ditribution growing in increments of 50 simulations. This allows trending to be more easily observed. The plot is also interactive, allowing the user to zoom in and out, and hover over points to see the score distribution at that point in time.
 
-Run high scores across the experiment, comparing all scored runs with the oldest half.
+[![Score distribution plot]({{ '/pages/images/score-distribution-plot.png' | relative_url }})]({{ '/pages/images/score-distribution-plot.png' | relative_url }})
 
-[![Histogram comparing scores from all runs with scores from the oldest half]({{ '/pages/images/histogram.png' | relative_url }})]({{ '/pages/images/histogram.png' | relative_url }})
+## Experiment High Scores
 
-## Experiment high scores
+[![Experiment high scores]({{ '/pages/images/experiment-high-scores.png' | relative_url }})]({{ '/pages/images/experiment-high-scores.png' | relative_url }})
 
-The accepted configuration's high score over the course of the experiment,
-including seed rotations that establish a new local golden baseline and green
-points for simulations that tied the golden high score on their current seed.
+## Golden Configurations
 
-[![Chart of the accepted configuration's high score against the number of simulations]({{ '/pages/images/highscores.png' | relative_url }})]({{ '/pages/images/highscores.png' | relative_url }})
+If *show reasoning* is enabled, then the reason column would be populated with links for each configuration that show the LLMs reasoning. It is currently disabled for perfomance reasons.
 
-## Golden configurations
+Showing the reasoning is useful for troubleshooting and for additional insight into the LLMs decision making process.
 
-Accepted configurations with their scores, parameter changes, and links to the reasons for acceptance.
+[![Golden configurations]({{ '/pages/images/golden-configurations.png' | relative_url }})]({{ '/pages/images/golden-configurations.png' | relative_url }})
 
-[![Golden configurations table showing accepted parameter changes and high scores]({{ '/pages/images/golden-configs.png' | relative_url }})]({{ '/pages/images/golden-configs.png' | relative_url }})
+## Simulation Metrics
+
+This is another longer page. The screenshots below show the different sections separately.
+
+### Title and Introduction
+
+[![Simulation metrics title and introduction section]({{ '/pages/images/simulation-metrics-title-introduction.png' | relative_url }})]({{ '/pages/images/simulation-metrics-title-introduction.png' | relative_url }})
+
+### Simulation Runtime and Steps per Simulation
+
+[![Simulation metrics simulation runtime and steps per simulation section]({{ '/pages/images/simulation-metrics-plot1.png' | relative_url }})]({{ '/pages/images/simulation-metrics-plot1.png' | relative_url }})
+
+### Steps Per Second
+
+[![Simulation metrics steps per second section]({{ '/pages/images/simulation-metrics-plot2.png' | relative_url }})]({{ '/pages/images/simulation-metrics-plot2.png' | relative_url }})
 
 ---
 

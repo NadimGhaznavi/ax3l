@@ -11,6 +11,8 @@ The Ax3l Project runs on [Debian Linux](https://debian.org) and uses [systemd](h
 
 The architecture separates experimental orchestration, LLM inference, reinforcement learning, data persistence and reporting.
 
+![Ax3l Architecture](/pages/images/architecture.svg)
+
 ---
 
 ## System Components

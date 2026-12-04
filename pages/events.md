@@ -1,3 +1,10 @@
+---
+title: Events
+author_profile: true
+classes: wide
+layout: single
+---
+
 # Events
 
 The source of truth is `ax3l/constants/DEventCategory.py`. Each category extends

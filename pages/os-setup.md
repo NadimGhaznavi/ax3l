@@ -8,7 +8,7 @@ layout: single
 
 ## Prerequisites
 
-The base OS was Debian 13.6, just the OS, server utilities, and the SSH server.
+The base OS was Debian 13.6, just the OS, server utilities, and the SSH server. In addition to the base OS, the following packages were installed:
 
 ```sh
 sudo apt install \

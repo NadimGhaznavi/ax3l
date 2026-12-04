@@ -12,8 +12,7 @@ layout: single
 
 Provision LlamaSrv independently with the Qwen3.5-4B model and its vision
 projector. Ax3l connects to its shared inference endpoint, normally port
-`51001`; configure `llamasrv_url` in `/opt/prod/ax3l/conf/ax3l.json` when the
-service runs on another host. Ax3l itself needs no model files or GPU setup.
+`51001`; configure `llamasrv_url` in `/opt/prod/ax3l/conf/ax3l.json` when the service runs on another host. Ax3l itself needs no model files or GPU setup.
 
 ---
 

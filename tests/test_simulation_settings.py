@@ -61,8 +61,9 @@ class SimulationSettingsHttpTests(unittest.TestCase):
     def setUp(self):
         self.enterContext(patch('ax3l.server.ReportingServer.ReportBackground'))
         self.reports = self.enterContext(patch('ax3l.server.ReportingServer.Reports')).return_value
-        self.reports.recent.return_value = dict(
-            events=[], experiment=dict(state=None), current_run=None, show_reasoning=True,
+        self.reports.overview.return_value = dict(
+            experiment=dict(state=None, navigation=dict(previous_id=None, next_id=None, is_live=True)),
+            current_run=None, show_reasoning=True,
             snake_lab_status='Idle', high_score=None, all_time_high_score=None,
             experiment_cycles=0, simulations_submitted=0, games_played=0, moves_made=0,
         )
@@ -81,7 +82,7 @@ class SimulationSettingsHttpTests(unittest.TestCase):
     def test_section_order_and_toggle_reflect_the_saved_setting(self):
         for enabled in (True, False):
             with self.subTest(enabled=enabled):
-                self.reports.recent.return_value['show_reasoning'] = enabled
+                self.reports.overview.return_value['show_reasoning'] = enabled
                 with urlopen(self.url, timeout=5) as response:
                     page = response.read().decode()
                 self.assertLess(page.index('>Current Experiment</h2>'),

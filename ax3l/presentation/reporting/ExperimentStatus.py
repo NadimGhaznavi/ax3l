@@ -171,6 +171,6 @@ def experiment_sections(data: dict) -> list[dict]:
             input_tokens=usage.get("prompt_tokens"), output_tokens=usage.get("completion_tokens"),
             hypothesis=hypothesis, observations=submission.get("observations"),
             error=ended["content"] if status in ("Failed", "Interrupted") else None,
-            rows=rows, open=status in ("In progress", "Failed"),
+            rows=rows,
         ))
     return sections

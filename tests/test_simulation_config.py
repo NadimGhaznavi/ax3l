@@ -118,5 +118,5 @@ class ConfigPageTests(unittest.TestCase):
             log.return_value.experiment_cycles.return_value = 0
             db.return_value.query.return_value = []
             log.return_value.recent.return_value = [event]
-            _, page = self.request("/")
+            _, page = self.request("/events")
         self.assertIn(f'Submitted <a href="/simulations/{RUN_ID}/config">config</a>.', page)

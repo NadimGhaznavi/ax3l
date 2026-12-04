@@ -6,8 +6,8 @@
 </span>
 {%- endmacro %}
 {% macro simulation_status(simulation) -%}
-<details class="view-section view-simulation" id="simulation-status" data-experiment-id="{{ experiment_id }}" open>
-  <summary><span class="view-heading"><span class="view-title" id="simulation-status-title">{{ 'Baseline simulation' if simulation.baseline else 'Simulation' }}</span>{{ metrics(simulation) }}<span class="view-state{% if simulation.status in ('Failed', 'Cancelled') %} failed{% endif %}">{{ simulation.status }}</span></span></summary>
+<section class="view-section view-simulation" id="simulation-status" data-experiment-id="{{ experiment_id }}" aria-labelledby="simulation-status-title">
+  <h3 class="view-heading"><span class="view-title" id="simulation-status-title">{{ 'Baseline simulation' if simulation.baseline else 'Simulation' }}</span>{{ metrics(simulation) }}<span class="view-state{% if simulation.status in ('Failed', 'Cancelled') %} failed{% endif %}">{{ simulation.status }}</span></h3>
   <div class="view-body">
     <div class="view-scores">
       {% if not simulation.baseline %}<span>Baseline high score: <strong>{{ '{:,}'.format(simulation.reference_score) if simulation.reference_score is not none else '—' }}</strong></span>{% endif %}
@@ -19,7 +19,7 @@
       {% if simulation.run_id %}<a href="/simulations/{{ simulation.run_id }}">{{ 'Baseline run' if simulation.baseline else 'Candidate run' }}</a>{% endif %}
     </div>
   </div>
-</details>
+</section>
 {%- endmacro %}
 <div class="view-context" id="experiment-progress" role="status">
   <strong>{{ experiment_summary.title }}</strong>
@@ -30,8 +30,8 @@
 {% if experiment_sections %}
 {% for view in experiment_sections %}
 {% set evaluation = view.stage == 'evaluation' %}
-<details class="view-section" id="{{ view.id }}" data-experiment-id="{{ experiment_id }}"{% if view.open %} open{% endif %}>
-  <summary><span class="view-heading"><span class="view-title">{{ view.title }}:</span>{{ metrics(view) }}<span class="view-state{% if view.status == 'Failed' %} failed{% endif %}">{{ view.status }}</span></span></summary>
+<section class="view-section" id="{{ view.id }}" data-experiment-id="{{ experiment_id }}" aria-labelledby="{{ view.id }}-title">
+  <h3 class="view-heading"><span class="view-title" id="{{ view.id }}-title">{{ view.title }}:</span>{{ metrics(view) }}<span class="view-state{% if view.status == 'Failed' %} failed{% endif %}">{{ view.status }}</span></h3>
   <div class="view-body">
     <div class="view-links">
       {% if view.prompt_id %}<a href="/events/{{ view.prompt_id }}">View prompt sent to LLM</a>
@@ -77,7 +77,7 @@
       </table>
     </div>
   </div>
-</details>
+</section>
 {% if view.stage == 'selection' %}{{ simulation_status(experiment_summary.simulation) }}{% endif %}
 {% endfor %}
 <div class="view-totals" id="experiment-totals" role="status" aria-label="Experiment totals">

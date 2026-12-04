@@ -8,7 +8,7 @@
   {% if preview %}{% include "tool_result_styles.html" %}{% endif %}
 </head>
 <body>
-  <header><h1>Prompt{% if event.source_name %} ({{ event.source_name }}){% endif %}: #{{ event.event_id }}</h1><a href="/">Back to event log</a></header>
+  <header><h1>Prompt{% if event.source_name %} ({{ event.source_name }}){% endif %}: #{{ event.event_id }}</h1><a href="/events">Back to event log</a></header>
   <main>
     <section>
       <h2>Prompt sent to the LLM</h2>

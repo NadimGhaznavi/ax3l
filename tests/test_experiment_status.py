@@ -57,6 +57,7 @@ def status_data(name='reward-signals', phase='choosing'):
                             view_index=order.index(name), golden_run_id='baseline-run',
                             reference_run_id='baseline-run', latest_run_id='baseline-run')
     return dict(state=state, events=[], selection_config=baseline, reference_config=baseline,
+                navigation=dict(previous_id=None, next_id=None, is_live=True),
                 latest_config=None, reference_run=dict(status='completed', high_score=10, config=baseline,
                                                       elapsed_seconds=9999),
                 candidate_run=None)
@@ -72,9 +73,9 @@ def complete_candidate(data, score=12, phase='evaluating'):
                 latest_config=state.config)
 
 
-def render_status(data, events=()):
-    return ReportRenderer().recent(dict(
-        experiment=data, events=events, current_run=None, current_board_gif_url=None, show_reasoning=True,
+def render_status(data):
+    return ReportRenderer().overview(dict(
+        experiment=data, current_run=None, current_board_gif_url=None, show_reasoning=True,
         snake_lab_status='Idle', high_score=None, all_time_high_score=None,
         experiment_cycles=0, simulations_submitted=0, games_played=0, moves_made=0,
     )).decode()
@@ -84,21 +85,21 @@ class PanelParser(HTMLParser):
     def __init__(self, html):
         super().__init__()
         self.panels, self.simulations, self.links = [], [], []
-        self.summaries, self.totals, self.tables = [], [], []
+        self.headings, self.totals, self.tables = [], [], []
         self._text = None
         self._view_table = False
         self.feed(html)
 
     def handle_starttag(self, tag, attrs):
         attrs = dict(attrs)
-        if tag == 'details' and 'view-section' in attrs.get('class', '').split():
+        if tag == 'section' and 'view-section' in attrs.get('class', '').split():
             panels = self.simulations if 'view-simulation' in attrs['class'].split() else self.panels
             panels.append(attrs)
         if tag == 'a':
             self.links.append(attrs['href'])
-        if tag == 'summary':
-            self.summaries.append([])
-            self._text = self.summaries[-1]
+        if tag == 'h3' and 'view-heading' in attrs.get('class', '').split():
+            self.headings.append([])
+            self._text = self.headings[-1]
         if tag == 'div' and attrs.get('id') == 'experiment-totals':
             self._text = self.totals
         if tag == 'table' and 'view-table' in attrs.get('class', '').split():
@@ -111,7 +112,7 @@ class PanelParser(HTMLParser):
                 self.tables[-1][-1].append(tag)
 
     def handle_endtag(self, tag):
-        if tag == 'summary' or (tag == 'div' and self._text is self.totals):
+        if tag == 'h3' or (tag == 'div' and self._text is self.totals):
             self._text = None
         if tag == 'table':
             self._view_table = False
@@ -146,7 +147,7 @@ class ExperimentStatusTests(unittest.TestCase):
                 self.assertIsNone(section['hypothesis'])
                 self.assertIsNone(section['observations'])
                 self.assertTrue(all(not row['saved'] for row in section['rows']))
-                self.assertIn(f'Reward Signals {stage.capitalize()}', render_status(data, [timer]))
+                self.assertIn(f'Reward Signals {stage.capitalize()}', render_status(data))
                 self.assertIn('-00:01', ReportRenderer().tool_result(timer).decode())
                 arguments = (dict(hypothesis='Test food reward.', values={'game.rewards.food': 12})
                              if stage == 'selection' else dict(observations='Results support the hypothesis.'))
@@ -169,12 +170,11 @@ class ExperimentStatusTests(unittest.TestCase):
         self.assertEqual(section['response_label'], 'Captured output')
         self.assertEqual(section['status'], 'In progress')
         self.assertIsNone(section['input_tokens'])
-        html = render_status(data, [capture])
-        self.assertIn('Captured output (in progress)', html)
+        html = render_status(data)
         self.assertIn('href="/events/14">Captured output</a>', html)
         self.assertIn('href="/events/14/reason">Reasoning</a>', html)
-        self.assertEqual(html.count('Captured output (in progress)'), 2)  # Link and title, one event row.
         renderer = ReportRenderer()
+        self.assertEqual(renderer.events([capture]).decode().count('Captured output (in progress)'), 2)
         page = renderer.event(capture).decode()
         self.assertIn('This output is incomplete.', page)
         self.assertIn('Still thinking &lt;script&gt;unsafe&lt;/script&gt;', page)
@@ -214,7 +214,10 @@ class ExperimentStatusTests(unittest.TestCase):
         parsed = PanelParser(html)
         self.assertEqual(len(parsed.panels), 2)
         self.assertEqual(len(parsed.simulations), 1)
-        self.assertIn('open', parsed.simulations[0])
+        self.assertNotIn('<details', html)
+        self.assertNotIn('<summary', html)
+        self.assertNotIn('Expand all', html)
+        self.assertNotIn('Collapse all', html)
         self.assertEqual(parsed.simulations[0]['data-experiment-id'], 'selection-cycle')
         for link in ('/events/10', '/events/30', '/events/12', '/events/12/reason',
                      '/simulations/baseline-run', '/simulations/candidate-run'):
@@ -231,7 +234,7 @@ class ExperimentStatusTests(unittest.TestCase):
             evaluation_stage = section['stage'] == 'evaluation'
             self.assertTrue(all(len(row) == (3 if evaluation_stage else 5) for row in table))
             self.assertEqual(len(table), len(section['rows']) + (1 if evaluation_stage else 2))
-        evaluation_html = html.split('id="evaluation-reward-signals"', 1)[1].split('</details>', 1)[0]
+        evaluation_html = html.split('id="evaluation-reward-signals"', 1)[1].split('</section>', 1)[0]
         positions = [evaluation_html.index(text) for text in (
             '<strong>Hypothesis:</strong>', '<strong>Observations:</strong>',
             'Measured results support the hypothesis.', '<a href="/events/32/reason">Reasoning</a>',
@@ -239,15 +242,15 @@ class ExperimentStatusTests(unittest.TestCase):
         self.assertEqual(positions, sorted(positions))
         self.assertNotIn('Measured results support the hypothesis.', evaluation_html.split('<table', 1)[1])
         self.assertIn('Reward Signals Selection: Tokens in (2,241) Tokens out (578) Elapsed time (00:03)',
-                      ' '.join(''.join(parsed.summaries[0]).split()))
+                      ' '.join(''.join(parsed.headings[0]).split()))
         self.assertEqual(' '.join(''.join(parsed.totals).split()),
                          'Totals: Tokens in (4,482) Tokens out (1,156) Elapsed time (00:06)')
         self.assertIn('Food Reward', html)
         self.assertIn('Reward for eating food.', html)
         self.assertIn('viewStatus.replaceChildren', html)
-        self.assertIn('section.open = saved.open', html)
+        self.assertNotIn('section.open', html)
         self.assertIn('data-experiment-id="selection-cycle"', html)
-        self.assertIn('viewState.get(`${section.dataset.experimentId}:${section.id}`)', html)
+        self.assertIn('tableScroll.get(`${section.dataset.experimentId}:${section.id}`)', html)
 
     def test_totals_combine_only_the_active_experiments_two_conversations(self):
         data = status_data()
@@ -285,7 +288,7 @@ class ExperimentStatusTests(unittest.TestCase):
                     data['events'] = (conversation('selection-cycle', name, 'selection') +
                                       conversation('selection-cycle', name, 'evaluation', start=30))
                     parsed = PanelParser(render_status(data))
-                    self.assertEqual(' '.join(''.join(parsed.summaries[1]).split()),
+                    self.assertEqual(' '.join(''.join(parsed.headings[1]).split()),
                                      f'Simulation Tokens in (—) Tokens out (—) Elapsed time ({elapsed}) Completed')
                     self.assertEqual(' '.join(''.join(parsed.totals).split()),
                                      f'Totals: Tokens in (4,482) Tokens out (1,156) Elapsed time ({total})')
@@ -299,7 +302,7 @@ class ExperimentStatusTests(unittest.TestCase):
         for seconds, elapsed, total in ((65, '01:05', '01:08'), (125, '02:05', '02:08')):
             data['candidate_run']['elapsed_seconds'] = seconds
             parsed = PanelParser(render_status(data))
-            self.assertIn(f'Elapsed time ({elapsed})', ''.join(parsed.summaries[1]))
+            self.assertIn(f'Elapsed time ({elapsed})', ''.join(parsed.headings[1]))
             self.assertIn(f'Elapsed time ({total})', ''.join(parsed.totals))
 
     def test_each_view_has_only_its_own_selection_and_evaluation(self):
@@ -315,12 +318,12 @@ class ExperimentStatusTests(unittest.TestCase):
                 parsed = PanelParser(html)
                 self.assertEqual(len(parsed.panels), 2)
                 self.assertEqual(len(parsed.simulations), 1)
-                self.assertEqual(len(parsed.summaries), 3)
+                self.assertEqual(len(parsed.headings), 3)
                 positions = [html.index(f'id="{identifier}"') for identifier in (
                     f'selection-{name}', 'simulation-status', f'evaluation-{name}', 'experiment-totals')]
                 self.assertEqual(positions, sorted(positions))
-                for summary in parsed.summaries:
-                    heading = ''.join(summary)
+                for parts in parsed.headings:
+                    heading = ''.join(parts)
                     positions = [heading.index(label) for label in ('Tokens in', 'Tokens out', 'Elapsed time')]
                     self.assertEqual(positions, sorted(positions))
 
@@ -356,7 +359,6 @@ class ExperimentStatusTests(unittest.TestCase):
         data['events'] = conversation('selection-cycle', 'training', 'selection', accepted=False, ended=False)
         section = experiment_sections(data)[0]
         self.assertEqual(section['status'], 'In progress')
-        self.assertTrue(section['open'])
         data['events'] = conversation('selection-cycle', 'training', 'selection', accepted=False,
                                       error='<script>Rejected values</script>')
         html = render_status(data)
@@ -383,7 +385,8 @@ class ExperimentStatusTests(unittest.TestCase):
 
     def test_uninitialized_and_baseline_runs_have_no_prompt_panels(self):
         empty = dict(state=None, events=[], selection_config=None, reference_config=None,
-                     latest_config=None, reference_run=None, candidate_run=None)
+                     latest_config=None, reference_run=None, candidate_run=None,
+                     navigation=dict(previous_id=None, next_id=None, is_live=True))
         html = render_status(empty)
         self.assertEqual(len(PanelParser(html).panels), 0)
         self.assertEqual(len(PanelParser(html).simulations), 0)
@@ -403,7 +406,7 @@ class ExperimentStatusTests(unittest.TestCase):
                 data['candidate_run']['elapsed_seconds'] = 65
                 html = render_status(data)
                 self.assertIn('Golden baseline established.', html)
-                self.assertIn('Elapsed time (01:05)', ''.join(PanelParser(html).summaries[0]))
+                self.assertIn('Elapsed time (01:05)', ''.join(PanelParser(html).headings[0]))
 
     def test_summary_includes_loss_limit_before_initialization(self):
         summary = experiment_summary(dict(state=None), [])
@@ -489,10 +492,10 @@ class ExperimentStatusTests(unittest.TestCase):
             log.return_value.recent.return_value = []
             log.return_value.current_golden_config.return_value = None
             status.return_value.read.return_value = data
-            result = Reports(snake, background, Mock()).recent()['experiment']
+            result = Reports(snake, background, Mock()).overview()['experiment']
         self.assertEqual(result['candidate_run'], runs['candidate-run'])
         self.assertEqual(result['reference_run'], runs['baseline-run'])
-        self.assertIn('Elapsed time (01:05)', ''.join(PanelParser(render_status(result)).summaries[1]))
+        self.assertIn('Elapsed time (01:05)', ''.join(PanelParser(render_status(result)).headings[1]))
         self.assertEqual(snake.get_run_result.call_count, 2)
         snake.get_config.assert_not_called()
 
@@ -546,6 +549,46 @@ class ExperimentStatusDatabaseTests(unittest.TestCase):
         self.assertEqual(sections['selection-reward-signals']['status'], 'Saved')
         self.assertEqual(len(sections), 2)
         self.assertNotIn('evaluation-architecture', sections)
+
+    def test_history_keeps_completed_evaluation_available_after_the_next_view_starts(self):
+        first, second = self.ids
+        third = str(uuid4())
+        self.ids.append(third)
+        store = ExperimentDb(self.db)
+        config = SimulationConfiguration.defaults()
+        store.save(ExperimentState(first, 'running', config, baseline=True))
+        store.save(ExperimentState(first, 'completed', config, baseline=True))
+        state = ExperimentState(second, 'choosing', deepcopy(config), order=list(VIEWS))
+        store.save(state)
+        self.record(second, 'reward-signals', 'selection')
+        state.config['game']['rewards']['food'] = 12
+        state.phase = 'evaluating'
+        store.save(state)
+        self.record(second, 'reward-signals', 'evaluation')
+        state.phase = 'completed'
+        store.save(state)
+        current = ExperimentState(third, 'choosing', config, order=list(VIEWS), view_index=1)
+        store.save(current)
+        store.save(current)
+
+        report = ExperimentStatusDb(self.db)
+        live = report.read()
+        self.assertEqual(live['state'], current)
+        self.assertEqual(live['navigation'], dict(previous_id=second, next_id=None, is_live=True))
+        history = report.read(second)
+        self.assertEqual(history['state'], state)
+        self.assertEqual(history['navigation'], dict(previous_id=first, next_id=third, is_live=False))
+        self.assertEqual(history['selection_config']['game']['rewards']['food'], 10)
+        sections = experiment_sections(dict(history, latest_config=state.config))
+        evaluation = sections[1]
+        self.assertEqual(evaluation['status'], 'Saved')
+        self.assertEqual(evaluation['observations'], 'Measured results support the hypothesis.')
+        self.assertIsNotNone(evaluation['prompt_id'])
+        self.assertIsNotNone(evaluation['response_id'])
+        self.assertTrue(evaluation['has_reason'])
+        baseline = report.read(first)
+        self.assertEqual(baseline['navigation']['next_id'], second)
+        self.assertIsNone(report.read(str(uuid4())))
 
     def test_baseline_reads_do_not_require_an_active_view_or_conversations(self):
         for process, field in zip(self.ids, ('baseline', 'seed_baseline')):

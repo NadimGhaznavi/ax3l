@@ -11,13 +11,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Summary
 
-Give the Ax3l Event Log its own Report Server page.
+Give the Ax3l Event Log its own Report Server page and keep Experiment Status
+panels fully visible.
 
 ### Changed
 
 - Move the Event Log from the main page to `/events`, linked as "Ax3l Event Log"
   at the bottom of the Reports list. Preserve its filters and automatic refresh,
   keep status refresh on the main page, and update report return links.
+- Always show the prompt and simulation panels in Experiment Status. Remove
+  panel collapsing and the Expand all / Collapse all controls.
 
 ## [5.1.1] - 2026-12-03 @ 04:49
 

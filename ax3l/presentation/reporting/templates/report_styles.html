@@ -71,21 +71,13 @@
     .experiment-views { padding: 1rem; }
     .experiment-views > header { border: 0; margin: 0 0 1rem; padding: 0; }
     .experiment-views h2 { padding: 0; border: 0; background: transparent; font-size: 1.3rem; }
-    .view-controls { display: flex; gap: .5rem; }
-    .view-controls button { padding: .35rem .65rem; font: inherit; color: var(--text); background: #151f2b; border: 1px solid var(--border); cursor: pointer; }
-    .view-controls button:hover { background: #23364b; }
-    .view-controls button:focus-visible, .view-section > summary:focus-visible { outline: 2px solid var(--link); outline-offset: 3px; }
     #view-conversations { overflow-x: auto; }
-    .view-section, .view-totals { min-width: 72rem; margin-top: .6rem; border: 1px solid var(--border); }
-    .view-section > summary { display: flex; align-items: baseline; gap: .5rem; padding: .65rem 1rem; background: #151f2b; cursor: pointer; list-style: none; }
-    .view-section > summary::-webkit-details-marker { display: none; }
-    .view-section > summary::before { content: '▸'; flex: 0 0 1ch; }
-    .view-section[open] > summary::before { content: '▾'; }
+    .view-section, .view-totals { min-width: 72rem; margin: .6rem 0 0; border: 1px solid var(--border); }
     .view-heading { display: grid; grid-template-columns: 27ch 22ch 22ch 24ch minmax(0, 1fr); align-items: baseline; gap: .75rem; flex: 1; min-width: 0; }
+    .view-section > .view-heading { margin: 0; padding: .65rem 1rem; background: #151f2b; font-size: inherit; font-weight: normal; }
     .view-metrics { display: contents; color: var(--muted); }
     .view-metrics > span { white-space: nowrap; }
     .view-totals { padding: .65rem 1rem; background: #151f2b; }
-    .view-totals > .view-heading { margin-left: calc(1ch + .5rem); }
     .view-context, .view-scores { display: flex; flex-wrap: wrap; align-items: baseline; gap: .35rem 1.5rem; }
     .view-context { margin-bottom: .6rem; }
     .view-context > strong { font-size: 1.1rem; }

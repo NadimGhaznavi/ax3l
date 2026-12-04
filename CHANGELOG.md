@@ -9,6 +9,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Summary
+
+Connect tied scores to the Experiment Highscores line.
+
+### Fixed
+
+- Include same-seed ties in the highscore line so it passes through the green
+  markers, while preserving seed changes and the flat tail after the latest run.
+
 ## [5.1.3] - 2026-12-04 @ 04:24
 
 ### Summary

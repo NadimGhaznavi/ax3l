@@ -33,6 +33,7 @@ printf '\n[4/8] Preparing runtime directories and permissions...\n'
 chgrp -R "$service_account" "$install_dir/.venv"
 chmod -R g+rX "$install_dir/.venv"
 install -d -m 755 "$install_dir/games"
+install -d -m 755 /srv/ax3llive
 printf '\n[5/8] Rendering and validating service definitions...\n'
 render_service_units
 printf '\n[6/8] Stopping Ax3l services and installing application files...\n'

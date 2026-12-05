@@ -2,26 +2,60 @@
 title: Ax3l Live
 permalink: /live/
 layout: single
-author_profile: false
+author_profile: true
 classes: wide
 ---
 
-<section id="live-snapshot" aria-labelledby="golden-game-title">
-  <h2 id="golden-game-title">Golden high-score game</h2>
-  <p>The latest published snapshot of the current golden configuration. Snapshots are updated manually.</p>
-  <p id="live-status" role="status">Loading the latest published game…</p>
-  <button id="live-refresh" type="button">Refresh snapshot</button>
-  <div id="live-result" hidden>
-    <dl>
-      <dt>Simulation</dt><dd id="live-simulation"></dd>
-      <dt>High score</dt><dd id="live-score"></dd>
-      <dt>Snapshot published</dt><dd><time id="live-published"></time></dd>
+<link rel="stylesheet" href="{{ '/live/dashboard.css' | relative_url }}">
+<p>This live dashboard follows the Ax3l AI project's progress and performance. Data is published after each completed simulation.</p>
+<div class="live-controls">
+  <p id="live-status" role="status">Loading the latest published dashboard…</p>
+  <p>Last updated: <time id="live-published">—</time></p>
+  <button id="live-refresh" type="button">Refresh</button>
+</div>
+
+<section aria-labelledby="live-stats-title">
+  <h2 id="live-stats-title">Stats</h2>
+  <div class="live-summary">
+    <dl class="live-stats">
+      <div><dt>All-Time Highscore</dt><dd id="live-all-time-score">—</dd></div>
+      <div><dt>Current Highscore</dt><dd id="live-current-score">—</dd></div>
+      <div><dt>Completed Experiments</dt><dd id="live-experiments">—</dd></div>
+      <div><dt>Simulations Submitted</dt><dd id="live-simulations">—</dd></div>
+      <div><dt>Games Played</dt><dd id="live-games">—</dd></div>
+      <div><dt>Moves Made</dt><dd id="live-moves">—</dd></div>
     </dl>
-    <figure>
-      <img id="live-game" alt="" style="max-width: 100%; height: auto;">
-      <figcaption>High-score game from the published golden simulation.</figcaption>
+    <figure class="live-best-game">
+      <a id="live-game-link" hidden><img id="live-game" alt=""></a>
+      <figcaption id="live-game-caption">The all-time high-score game will appear here.</figcaption>
     </figure>
   </div>
-  <noscript>Enable JavaScript to load the published game and its run information.</noscript>
+  <p class="live-note">Current Highscore is the accepted configuration's score for the current seed. Games and moves count completed simulations.</p>
 </section>
+
+<section aria-labelledby="live-highscores-title">
+  <h2 id="live-highscores-title">Experiment High Scores</h2>
+  <p>The accepted configuration's high score over successive simulations. Purple points mark seed changes, which can lower the current score. Green points mark ties.</p>
+  <div id="live-highscores" class="live-chart" aria-label="Experiment high scores chart"></div>
+  <p id="live-highscores-empty" hidden>No accepted scores have been recorded yet.</p>
+</section>
+
+<section aria-labelledby="live-distribution-title">
+  <h2 id="live-distribution-title">Score Distribution Histogram</h2>
+  <p>Cumulative simulation high scores at successive checkpoints, followed by all simulations. Each simulation contributes its highest game score; unscored simulations are excluded. The axes stay fixed throughout the animation.</p>
+  <div id="live-distribution" class="live-chart" aria-label="Cumulative score distribution chart"></div>
+</section>
+
+<section aria-labelledby="live-records-title">
+  <h2 id="live-records-title">Golden Configurations</h2>
+  <p>Configurations that established a strictly higher all-time score, newest first. Ties and seed baselines below the record are excluded. Dates and times are UTC.</p>
+  <div class="live-table-wrap">
+    <table>
+      <thead><tr><th scope="col">Date</th><th scope="col">Time</th><th scope="col">Configuration</th><th scope="col">Simulation</th><th scope="col">High Score</th></tr></thead>
+      <tbody id="live-records"><tr><td colspan="5">No published records yet.</td></tr></tbody>
+    </table>
+  </div>
+</section>
+<noscript>Enable JavaScript to load the published statistics, charts, and games.</noscript>
+<p><a href="{{ '/' | relative_url }}">Back</a></p>
 <script src="{{ '/live/snapshot.js' | relative_url }}" defer></script>

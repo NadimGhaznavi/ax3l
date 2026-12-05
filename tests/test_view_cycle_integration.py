@@ -107,6 +107,7 @@ class ViewCycleIntegrationTests(unittest.TestCase):
                                 self.model.llm.url.removesuffix('/v1/chat/completions'),
                                 '--zmq-endpoint', 'tcp://127.0.0.1:*']), \
                 patch('ax3l.server.Ax3lServer.SnakeLab', side_effect=lambda: SnakeLab(self.control.endpoint)), \
+                patch('ax3l.server.Ax3lServer.LivePublication'), \
                 patch('builtins.print'):
             return main()
 

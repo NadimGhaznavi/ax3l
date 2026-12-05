@@ -4,6 +4,7 @@ ax3llive.osoyalce.com {
 
 	header Access-Control-Allow-Origin "https://ax3l.osoyalce.com"
 	header /golden.json Cache-Control "no-cache"
+	header /dashboard.json Cache-Control "no-cache"
 
 	file_server
 }

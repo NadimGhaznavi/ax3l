@@ -43,7 +43,8 @@ class ExperimentLoop:
         self._conversation = ViewConversation(llm, self._events)
         self._prompts = ViewPrompts()
 
-    def run(self, *, cycles: int | None = None, check: Callable[[], None] = lambda: None) -> None:
+    def run(self, *, cycles: int | None = None, check: Callable[[], None] = lambda: None,
+            publish: Callable[[], None] = lambda: None) -> None:
         state = self._store.load()
         if state is not None:
             self._recover_invalid_proposal(state)
@@ -114,6 +115,7 @@ class ExperimentLoop:
                     sleep(DSnakeLab.STATUS_POLL_SECONDS)
             elif state.phase == "comparing":
                 self._finish(state)
+                publish()
             else:
                 raise ValueError(f"Unknown experiment phase: {state.phase}")
 

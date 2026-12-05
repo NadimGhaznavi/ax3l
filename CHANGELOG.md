@@ -9,6 +9,30 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [5.2.1] - 2026-12-05 @ 08:15
+
+### Summary
+
+Expand Ax3l Live into a public dashboard, published independently after each
+completed simulation without waiting in the main experiment loop.
+
+### Added
+
+- Publish summary statistics, interactive high-score and cumulative distribution
+  plots, and strict all-time record configurations with saved game replays.
+- Launch a standalone publisher after comparison and state persistence. Reject
+  overlapping automatic or manual publications immediately using a shared lock;
+  publication failures remain silent and preserve the last successful snapshot.
+- Reuse immutable record assets and publish the dashboard JSON pointer last.
+- Render the GitHub Pages dashboard with responsive stats and game columns,
+  charts, UTC publication time, record links, and automatic snapshot refresh.
+
+### Changed
+
+- Extend the manual export helper to publish the full dashboard at normal CPU
+  priority. Prepare the public export directory and allow the experiment
+  service's publisher to write there under systemd filesystem protection.
+
 ## [5.2.0] - 2026-12-05 @ 05:37
 
 ### Summary

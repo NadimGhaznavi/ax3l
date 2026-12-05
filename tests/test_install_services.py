@@ -37,6 +37,7 @@ class InstallServicesTests(unittest.TestCase):
             script = self.root / 'scripts' / name
             script.write_text(script.read_text().replace('$EUID', '$TEST_EUID')
                               .replace('/opt/prod/ax3l', str(self.root / 'app'))
+                              .replace('/srv/ax3llive', str(self.root / 'public'))
                               .replace('config_dir=/etc/ax3l', f'config_dir={self.root}/etc/ax3l')
                               .replace('/etc/systemd/system', str(self.units)))
         constants = self.root / 'ax3l/constants/DAx3l.py'
@@ -206,8 +207,12 @@ from ax3l.entities.ExperimentView import VIEWS
 from ax3l.presentation.ViewPrompts import ViewPrompts
 from ax3l.server.Ax3lServer import main
 from ax3l.server.ReportingServer import make_server
+from ax3l.server.PublishLive import main as publish_live
+from ax3l.presentation.reporting.LiveRenderer import LiveRenderer
 from ax3l.presentation.reporting.ReportRenderer import ReportRenderer
 ReportRenderer()
+LiveRenderer()
+assert publish_live
 assert 'Plotly.newPlot' in highscores([dict(simulations=1, score=0, seed=1,
     run_id='initial-run', reason='Baseline', matched=False)], 1)['chart']
 assert SimulationConfiguration.defaults()['model']['hidden_size'] == 64
@@ -238,6 +243,8 @@ for view in VIEWS.values():
                 self.assertEqual(smoke.returncode, 0, smoke.stderr)
                 application = (self.units / 'ax3l-server.service').read_text()
                 self.assertIn('--zmq-endpoint tcp://127.0.0.1:61970', application)
+                self.assertIn('ReadWritePaths=/srv/ax3llive', application)
+                self.assertTrue((self.root / 'public').is_dir())
                 self.assertNotIn('--output', application)
                 calls = self.log.read_text()
                 self.assertLess(calls.index('verify'), calls.index('systemctl stop'))

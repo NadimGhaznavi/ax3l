@@ -5,6 +5,7 @@ from ax3l.interface.database.DbMgr import DbMgr
 from ax3l.app.experiment.ExperimentLoop import ExperimentLoop
 from ax3l.interface.Configuration import Configuration
 from ax3l.interface.LLM import LLM
+from ax3l.interface.LivePublication import LivePublication
 from ax3l.interface.Network import Network
 from ax3l.interface.SnakeLab import SnakeLab
 from ax3l.server.ToolHandler import handle_tool
@@ -29,7 +30,8 @@ def main() -> int:
         try:
             with ZMQServer(endpoint, handle_tool) as server:
                 print(f"Ax3l listening on {server.endpoint}; starting four-view experiments.", flush=True)
-                ExperimentLoop(db, LLM(llm_url), SnakeLab()).run(cycles=args.cycles, check=server.check)
+                ExperimentLoop(db, LLM(llm_url), SnakeLab()).run(
+                    cycles=args.cycles, check=server.check, publish=LivePublication().request)
         finally:
             db.close()
     except KeyboardInterrupt:

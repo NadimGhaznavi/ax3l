@@ -75,6 +75,7 @@ The fundamental research question remains unchanged: can an LLM autonomously imp
 
 ## Project Documentation
 
+- [Ax3l Live](/live)
 - [Environment Setup](/pages/env-setup)
 - [Architecture](/pages/architecture)
 - [Runtime Behaviour](/pages/runtime-behaviour)

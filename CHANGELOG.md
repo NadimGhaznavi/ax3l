@@ -9,6 +9,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- Minor formatting changes to the live page.
+
 ## [5.2.1] - 2026-12-05 @ 08:15
 
 ### Summary

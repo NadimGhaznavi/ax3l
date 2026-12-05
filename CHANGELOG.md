@@ -9,6 +9,38 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [5.2.0] - 2026-12-05 @ 05:37
+
+### Summary
+
+Establish the supporting production infrastructure for publishing live Ax3l
+exports on the GitHub Pages website, starting with the golden high-score game
+and its run metadata.
+
+### Added
+
+- Use the existing BMDynIP-managed dynamic DNS record `ax3llive.osoyalce.com`
+  to keep the live-export hostname pointed at the site's changing public IP.
+- Create `/srv/ax3llive` on wintermute and deploy its dedicated Caddy site
+  configuration, retained in `caddy/ax3llive.caddy`. Enable automatic HTTPS
+  certificates and renewal, HTTP-to-HTTPS redirects, CORS for
+  `https://ax3l.osoyalce.com`, and revalidation of the future golden-game JSON
+  payload.
+- Activate the static endpoint with a validated Caddy reload, preserving the
+  running Ax3l experiment.
+- Publish clearly labelled synthetic JSON and looping GIF transport fixtures,
+  retained in `caddy/fixtures/`. Verify HTTPS delivery, content types, payload
+  integrity, and browser CORS access from the GitHub Pages origin. Confirm
+  external browser access to both files and GIF animation playback without
+  accessing simulation data or reloading services.
+- Add a manually invoked golden-game exporter. Read the current golden run
+  through the shared data interfaces, reuse its cached GIF or render captured
+  frames, and publish an immutable image before atomically updating
+  `golden.json`. Preserve the previous publication if an export fails.
+- Add the GitHub Pages live page at `/live`, displaying the published game's
+  simulation number, high score, and snapshot time from `ax3llive.osoyalce.com`.
+  Refresh snapshots on demand and retain the displayed game if a refresh fails.
+
 ## [5.1.7] - 2026-12-04 @ 05:41
 
 ### Summary

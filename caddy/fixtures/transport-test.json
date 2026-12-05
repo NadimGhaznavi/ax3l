@@ -1,0 +1,13 @@
+{
+  "test_only": true,
+  "title": "Ax3l live transport test",
+  "description": "Synthetic test content only. Contains no simulation data.",
+  "gif_url": "https://ax3llive.osoyalce.com/transport-test.gif",
+  "animation": {
+    "width": 256,
+    "height": 112,
+    "frames": 4,
+    "frame_duration_ms": 400,
+    "loop": true
+  }
+}

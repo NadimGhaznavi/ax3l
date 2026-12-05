@@ -1,0 +1,9 @@
+# Install as /etc/caddy/ax3llive.caddy and import it from /etc/caddy/Caddyfile.
+ax3llive.osoyalce.com {
+	root * /srv/ax3llive
+
+	header Access-Control-Allow-Origin "https://ax3l.osoyalce.com"
+	header /golden.json Cache-Control "no-cache"
+
+	file_server
+}

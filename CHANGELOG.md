@@ -9,6 +9,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- Fixed the HR dividers on the live page.
+
 ## [5.2.2] - 2026-12-05 @ 08:51
 
 ### Changed

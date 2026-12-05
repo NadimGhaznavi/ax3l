@@ -14,6 +14,7 @@ class Ax3lServerTests(unittest.TestCase):
                 patch('ax3l.server.Ax3lServer.ZMQServer') as transport, \
                 patch('ax3l.server.Ax3lServer.ExperimentLoop') as factory, \
                 patch('ax3l.server.Ax3lServer.LLM') as llm, \
+                patch('ax3l.server.Ax3lServer.LivePublication') as publication, \
                 patch('ax3l.server.Ax3lServer.SnakeLab') as snake, patch('builtins.print'):
             loop = factory.return_value
             loop.run.side_effect = error
@@ -26,7 +27,8 @@ class Ax3lServerTests(unittest.TestCase):
             factory.assert_called_once_with(database.return_value, llm.return_value, snake.return_value)
             llm.assert_called_once_with('http://local:51001')
             loop.run.assert_called_once_with(cycles=1,
-                check=transport.return_value.__enter__.return_value.check)
+                check=transport.return_value.__enter__.return_value.check,
+                publish=publication.return_value.request)
             return result
 
     def test_complete_cycle_closes_transport_and_database(self):

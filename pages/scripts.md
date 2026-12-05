@@ -18,7 +18,7 @@ Run the following commands from the project checkout.
 | `services.sh` | Starts or stops Ax3l services in dependency order. | `sudo scripts/services.sh start` or `sudo scripts/services.sh stop` |
 | `reset-conversation.sh` | Resets the current LLM conversation, regenerating its prompt and image while preserving experiment progress. | `sudo scripts/reset-conversation.sh` |
 | `increment-seed.sh` | Requests a random seed increment after the current view completes and establishes a new golden baseline. | `sudo scripts/increment-seed.sh` |
-| `export-golden-game.sh` | Manually publishes the current golden game's GIF and run metadata for [Ax3l Live](/live). Reuses a cached GIF or renders captured frames; preserves the previous snapshot on failure. | `sudo scripts/export-golden-game.sh` |
+| `export-golden-game.sh` | Manually publishes the [Ax3l Live](/live) dashboard, plots, record configurations and game replays. Rejects overlapping publishers and silently preserves the previous snapshot on failure. | `sudo scripts/export-golden-game.sh` |
 | `backup-db.sh` | Creates a timestamped backup of the Ax3l database. | `sudo scripts/backup-db.sh` |
 | `wipe-db.sh` | Stops Ax3l services and deletes Ax3l events and Snake Lab simulations while preserving database schemas. **Deletes experimental data.** | `sudo scripts/wipe-db.sh` |
 | `uninstall.sh` | Removes the Ax3l installation, service units, database, credentials and service account. **Deletes Ax3l data.** | `sudo scripts/uninstall.sh` |
@@ -26,17 +26,35 @@ Run the following commands from the project checkout.
 
 ## Live snapshot export
 
-After the exporter modules are installed, run `sudo scripts/export-golden-game.sh`
-once to publish the current completed golden simulation. The helper uses the
-installed application and its existing database credentials, runs at reduced
-CPU priority, and does not restart services or change experimental state.
-It reads a cached GIF when available; otherwise it retrieves captured frames
-and renders an export without changing the reporting cache.
+The main experiment launches a standalone publisher after each completed
+simulation's comparison and state have been saved. It continues immediately;
+the publisher reads source data, refreshes derived reporting summaries, renders
+assets and writes the public snapshot in a separate process at normal priority.
+It does not change experiment state or the LLM conversation.
 
-Caddy serves the snapshot at `https://ax3llive.osoyalce.com/golden.json` for
-the [Ax3l Live page](/live). Its version 1 payload contains `run_id`,
-`simulation_number`, `high_score`, `exported_at` (UTC), and `gif_url`.
-Resolve `gif_url` relative to the JSON URL; it points to an immutable GIF under
-`games/`. The image is published before the JSON pointer is atomically replaced.
-Earlier exported images remain available, and failed exports leave the previous
-snapshot intact. No scheduled exports are configured.
+Run `sudo scripts/export-golden-game.sh` for a manual publication using the
+installed application and its existing database credentials. Both entry points
+share a nonblocking filesystem lock under `/srv/ax3llive`; a second publication
+request exits without queueing. Failures are silent and return a nonzero exit
+status. The previous published snapshot remains available.
+
+Caddy serves `https://ax3llive.osoyalce.com/dashboard.json` for the
+[Ax3l Live page](/live). Its version 1 payload includes the six statistics,
+`exported_at` in UTC, the best completed record's game, the newest-first record
+history, and relative URLs for Plotly data and its JavaScript bundle. Record
+history includes the initial completed score and subsequent strict all-time
+improvements across all seeds. Ties and lower seed baselines add no records.
+Game and move totals cover completed simulations, matching reporting summaries.
+
+Configurations, replay pages, game GIFs, plots, and the Plotly bundle are
+immutable assets published before the JSON pointer is atomically replaced.
+Existing record assets are reused; new records use cached game GIFs or captured
+frames without changing the reporting GIF cache. Earlier exported assets remain
+available. The browser checks for a newer snapshot every 30 seconds while the
+page is visible and supports manual refresh. The publication timestamp stays
+unchanged after a failed export. No scheduled publisher is needed.
+
+Install or upgrade the application to deploy the new publisher and service
+write permissions. Deploy the repository's Caddy configuration to enable
+revalidation of `dashboard.json`; publish the GitHub Pages changes through the
+normal website release process.

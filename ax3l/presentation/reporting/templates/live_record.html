@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Simulation #{{ record.id }} · Ax3l Live</title>
+  <style>
+    :root { color-scheme: dark; }
+    body { margin: 2rem auto; padding: 0 1rem; max-width: 900px; background: #101720; color: #d5dfeb; font: 1rem/1.6 system-ui, sans-serif; }
+    a { color: #7dbcf5; } img { display: block; max-width: 100%; height: auto; }
+    pre { overflow-x: auto; padding: 1rem; background: #151f2b; }
+  </style>
+</head>
+<body>
+  <a href="https://ax3l.osoyalce.com/live/">Back to Ax3l Live</a>
+  <h1>Simulation #{{ record.id }}</h1>
+  <p>All-time record: {{ record.high_score }} · Completed: {{ record.completed_at }} UTC</p>
+  {% if gif_url %}
+  <p><a href="{{ config_url }}">View configuration</a></p>
+  <img src="{{ gif_url }}" alt="High-score game from simulation {{ record.id }}, score {{ record.high_score }}">
+  {% else %}
+  <h2>Configuration</h2>
+  <pre>{{ config }}</pre>
+  {% endif %}
+</body>
+</html>

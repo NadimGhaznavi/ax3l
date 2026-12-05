@@ -143,8 +143,10 @@ class ConfigurationTests(unittest.TestCase):
         with patch.dict('os.environ', {}, clear=True), patch('sys.argv', ['ax3l']), \
                 patch('ax3l.server.Ax3lServer.DbMgr'), \
                 patch('ax3l.server.Ax3lServer.ExperimentLoop') as workflow, \
+                patch('ax3l.server.Ax3lServer.LivePublication') as publication, \
                 patch('ax3l.server.Ax3lServer.ZMQServer') as server, patch('builtins.print'):
             self.assertEqual(main(), 0)
             self.assertEqual(server.call_args.args[0], 'tcp://0.0.0.0:61971')
             workflow.return_value.run.assert_called_once_with(
-                cycles=None, check=server.return_value.__enter__.return_value.check)
+                cycles=None, check=server.return_value.__enter__.return_value.check,
+                publish=publication.return_value.request)

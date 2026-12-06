@@ -27,11 +27,11 @@ jobs:
         with:
           source: ./
           destination: ./_site
-      - name: Build archived 3.1.1 website
+      - name: Build archived 3.x website
         uses: actions/jekyll-build-pages@v1
         with:
-          source: ./pages/ver3.1.1
-          destination: ./_site/ver3.1.1
+          source: ./pages/ver3.x
+          destination: ./_site/ver3.x
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3
 

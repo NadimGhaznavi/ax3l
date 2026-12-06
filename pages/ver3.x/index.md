@@ -1,5 +1,5 @@
 ---
-title: The Ax3l Project - v3.1.1
+title: The Ax3l Project - v3.x
 author_profile: true
 layout: single
 ---

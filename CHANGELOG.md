@@ -9,9 +9,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Summary
+
+Fix GitHub Pages archive publishing and use 3.x for the legacy documentation.
+
 ### Fixed
 
 - Fixed URL to ver3.1.1 of Ax3l by changing the GitHub pages site settings, making the Pages > Source to *GitHub Actions*.
+
+### Changed
+
+- Changed the title of the 3.1.1 to 3.x for the legacy docs.
+- Rename the legacy documentation directory to `pages/ver3.x` and publish it at
+  `/ver3.x/`, updating the homepage link, Jekyll settings, Pages workflow, and
+  archive preview instructions.
+
 
 ## [5.2.3] - 2026-12-05 @ 08:55
 

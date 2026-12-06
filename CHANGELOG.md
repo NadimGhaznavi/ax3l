@@ -9,6 +9,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [5.2.4] - 2026-12-06 @ 06:44
+
 ### Summary
 
 Fix GitHub Pages archive publishing and use 3.x for the legacy documentation.

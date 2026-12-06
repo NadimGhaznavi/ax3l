@@ -1,11 +1,11 @@
-# Version 3.1.1 website archive
+# Version 3.x website archive
 
 This directory contains the GitHub Pages source from Ax3l release `v3.1.1`
 (commit `8d2dcb6307028e8c55fd0b7369ac0f96576ecfeb`, October 20, 2026).
-The website is published at `/ver3.1.1/`.
+The website is published at `/ver3.x/`.
 
 The Pages workflow builds the current website first, excluding this source
-directory, then builds this directory separately into `_site/ver3.1.1/`.
+directory, then builds this directory separately into `_site/ver3.x/`.
 The archive owns its configuration, custom include, pages, images, and supporting
 files. Its theme is pinned to the revision available at release time;
 Jekyll copies the theme assets into the archive's own `assets/` directory.
@@ -23,9 +23,9 @@ To preview with the GitHub Pages Ruby dependencies installed, run from the
 repository root:
 
 ```sh
-github-pages build --source pages/ver3.1.1 --destination tmp/archived-site/ver3.1.1
+github-pages build --source pages/ver3.x --destination tmp/archived-site/ver3.x
 python3 -m http.server 8000 --directory tmp/archived-site
 ```
 
-Open `http://localhost:8000/ver3.1.1/`. The archive should also work when served
+Open `http://localhost:8000/ver3.x/`. The archive should also work when served
 alone this way, without any files from the current website.

@@ -9,6 +9,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- Fixed URL to ver3.1.1 of Ax3l by changing the GitHub pages site settings, making the Pages > Source to *GitHub Actions*.
+
 ## [5.2.3] - 2026-12-05 @ 08:55
 
 ### Fixed

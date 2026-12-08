@@ -9,6 +9,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Summary
+
+Performed an in-depth analysis of the current experiment as it appears to have plateau'd.
+
 ## [5.2.4] - 2026-12-06 @ 06:44
 
 ### Summary

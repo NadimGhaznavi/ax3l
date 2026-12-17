@@ -9,6 +9,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [5.2.5] - 2026-12-17 @ 04:34
+
 ### Summary
 
 Analyzed the apparent plateau in the current experiment and shortened score

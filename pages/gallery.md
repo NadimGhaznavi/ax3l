@@ -27,7 +27,7 @@ The current experiment, high-score board, report links, and event log.
 
 ## Score Distribution Plot
 
-The score distribution plot is animated and shows the ditribution growing in increments of 50 simulations. This allows trending to be more easily observed. The plot is also interactive, allowing the user to zoom in and out, and hover over points to see the score distribution at that point in time.
+The animation shows the latest cumulative score distributions in up to 10 frames. Checkpoints start 50 simulations apart and the gap doubles every 10 checkpoints. The final frame includes all simulations, even between checkpoints. On the live dashboard, you can zoom and hover over bars to inspect the counts.
 
 [![Score distribution plot]({{ '/pages/images/score-distribution-plot.png' | relative_url }})]({{ '/pages/images/score-distribution-plot.png' | relative_url }})
 

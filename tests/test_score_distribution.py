@@ -11,36 +11,48 @@ from ax3l.activity.ScoreDistribution import distribution, distribution_frames, r
 class ScoreDistributionTests(unittest.TestCase):
     def test_refresh_allows_full_gif_playback_including_gaps_and_partial_blocks(self):
         from base64 import b64decode
-        for scores in ({}, {1: None}, {1: 0}, {2: 4, 1351: 9}):
+        for scores in ({}, {1: None}, {1: 0}, {2: 4, 1351: 9}, {1: 4, 1_000_000: 9}):
             with self.subTest(scores=scores):
                 snapshot = distribution(scores)
                 with Image.open(BytesIO(b64decode(snapshot['animation']))) as gif:
+                    self.assertLessEqual(gif.n_frames, 10)
                     playback_ms = 0
                     for frame in range(gif.n_frames):
                         gif.seek(frame)
                         playback_ms += gif.info['duration']
-                self.assertEqual(snapshot['refresh_seconds'], max(60, playback_ms // 1000))
+                self.assertLessEqual(playback_ms, 23_000)
+                self.assertEqual(snapshot['refresh_seconds'], 60)
 
-    def test_2054_simulations_have_41_cumulative_checkpoints_and_all_runs(self):
+    def test_latest_ten_frames_include_the_final_result_once(self):
+        for total, expected in (
+            (500, list(range(50, 501, 50))),
+            (501, [*range(100, 501, 50), 501]),
+            (1500, list(range(600, 1501, 100))),
+            (1501, [*range(700, 1501, 100), 1501]),
+            (3500, list(range(1700, 3501, 200))),
+            (7500, list(range(3900, 7501, 400))),
+        ):
+            with self.subTest(total=total):
+                frames = distribution_frames(dict.fromkeys(range(1, total + 1), 0))
+                self.assertEqual([len(values) for _, values in frames], expected)
+                self.assertEqual(frames[-1][0], f'All simulations #1–{total}')
+
+    def test_partial_final_frame_keeps_all_scores_and_longer_hold(self):
         scores = {number: number % 20 for number in range(1, 2055)}
         frames = distribution_frames(scores)
-        self.assertEqual(len(frames), 43)
-        self.assertEqual(frames[0], ('Before simulation #1', []))
-        self.assertEqual(frames[1][0], 'Simulations #1–50')
-        self.assertEqual(frames[2][0], 'Simulations #1–100')
-        self.assertEqual(frames[-2][0], 'Simulations #1–2050')
+        self.assertEqual(len(frames), 10)
+        for (label, values), last in zip(frames[:-1], [*range(900, 1501, 100), 1700, 1900], strict=True):
+            self.assertEqual(label, f'Simulations #1–{last}')
+            self.assertEqual(values, [scores[number] for number in range(1, last + 1)])
         self.assertEqual(frames[-1][0], 'All simulations #1–2054')
-        self.assertEqual([len(values) for _, values in frames[1:-1]], list(range(50, 2051, 50)))
-        for index, (_, values) in enumerate(frames[1:-1], 1):
-            self.assertEqual(values, [scores[number] for number in range(1, index * 50 + 1)])
-        self.assertEqual(len(frames[-1][1]), 2054)
+        self.assertEqual(frames[-1][1], list(scores.values()))
         gif = Image.open(BytesIO(render_distribution(scores)))
-        self.assertEqual(gif.n_frames, 43)
+        self.assertEqual(gif.n_frames, 10)
         self.assertEqual(gif.info['loop'], 0)
         self.assertEqual(gif.size, (800, 480))
-        for index in range(43):
+        for index in range(gif.n_frames):
             gif.seek(index)
-            self.assertEqual(gif.info['duration'], 5000 if index == 42 else 2000)
+            self.assertEqual(gif.info['duration'], 5000 if index == 9 else 2000)
             self.assertEqual(gif.disposal_method, 2)
 
     def test_fixed_axes_bar_positions_and_embedded_labels(self):
@@ -55,13 +67,13 @@ class ScoreDistributionTests(unittest.TestCase):
             return original(draw, xy, text, *args, **kwargs)
         with patch.object(ImageDraw.ImageDraw, 'text', record):
             data = render_distribution(scores)
-        self.assertIn('Simulations #1–1000', labels)
+        self.assertIn('All simulations #1–1000', labels)
         self.assertIn('1,000 submitted · 1,000 scored', labels)
         self.assertIn('Number of runs', labels)
         self.assertIn('Run high score', labels)
         self.assertEqual(font_sizes['Number of runs'], 15)
         self.assertEqual(font_sizes['Score Distribution'], 17)
-        self.assertEqual(font_sizes['Simulations #1–1000'], 14)
+        self.assertEqual(font_sizes['All simulations #1–1000'], 14)
         self.assertEqual(font_sizes['Run high score'], 14)
         self.assertEqual(font_sizes['1,000 submitted · 1,000 scored'], 12)
         self.assertEqual(font_sizes['200'], 11)
@@ -79,8 +91,8 @@ class ScoreDistributionTests(unittest.TestCase):
                              images[0].crop((0, 110, 90, 351)).tobytes())
         x = int(PLOT[0] + .5 * (PLOT[2] - PLOT[0]) / 11)
         blue = (76, 155, 232)
-        self.assertNotEqual(images[0].getpixel((x, 300)), blue)
-        self.assertEqual(images[1].getpixel((x, 345)), blue)
+        self.assertNotEqual(images[0].getpixel((x, 272)), blue)
+        self.assertEqual(images[1].getpixel((x, 272)), blue)
         self.assertNotEqual(images[1].getpixel((x, 150)), blue)
         self.assertEqual(images[-1].getpixel((x, 150)), blue)
         self.assertEqual(data, render_distribution(scores))
@@ -88,14 +100,15 @@ class ScoreDistributionTests(unittest.TestCase):
     def test_null_zero_and_missing_ids_preserve_reached_checkpoints(self):
         scores = {1: 9, 2: 0}
         self.assertEqual(distribution_frames(scores)[-1][1], [9, 0])
-        missing = {number: None for number in range(1, 1001) if number != 50}
+        missing = {number: None for number in range(1, 451) if number != 50}
         frames = distribution_frames(missing)
-        self.assertEqual(len(frames), 22)
+        self.assertEqual(len(frames), 10)
+        self.assertEqual(frames[0], ('Before simulation #1', []))
         self.assertEqual(frames[1][0], 'Simulations #1–50')
         self.assertEqual(len(frames[1][1]), 49)
         self.assertEqual(frames[2][0], 'Simulations #1–100')
         self.assertEqual(len(frames[2][1]), 99)
-        self.assertEqual(len(frames[-2][1]), 999)
+        self.assertEqual(len(frames[-1][1]), 449)
         for scores in ({}, {1: None}, {1: 0}, missing):
             gif = Image.open(BytesIO(render_distribution(scores)))
             self.assertEqual(gif.n_frames, len(distribution_frames(scores)))
@@ -103,9 +116,9 @@ class ScoreDistributionTests(unittest.TestCase):
             self.assertEqual(gif.info['duration'], 5000)
 
     def test_second_encoded_frame_shows_first_50_range_despite_missing_id(self):
-        scores = {number: 0 for number in range(2, 1055)}
+        scores = {number: 0 for number in range(2, 445)}
         gif = Image.open(BytesIO(render_distribution(scores)))
-        self.assertEqual(gif.n_frames, 23)
+        self.assertEqual(gif.n_frames, 10)
         palette = gif.copy()
         gif.seek(1)
         self.assertEqual(gif.info['duration'], 2000)
@@ -118,7 +131,7 @@ class ScoreDistributionTests(unittest.TestCase):
         expected = expected.quantize(palette=palette, dither=Image.Dither.NONE).convert('RGB')
         self.assertEqual(gif.convert('RGB').crop((24, 56, 250, 80)).tobytes(),
                          expected.crop((24, 56, 250, 80)).tobytes())
-        self.assertEqual(distribution_frames({1001: 0})[1:3],
+        self.assertEqual(distribution_frames({401: 0})[1:3],
                          [('Simulations #1–50', []), ('Simulations #1–100', [])])
 
     def test_final_y_scale_includes_partial_block_and_is_used_throughout(self):
@@ -135,7 +148,7 @@ class ScoreDistributionTests(unittest.TestCase):
             return original(draw, xy, text, *args, **kwargs)
         with patch.object(ImageDraw.ImageDraw, 'text', record):
             render_distribution(scores)
-        self.assertEqual(ticks, [['0', '30', '60', '90', '120', '150']] * 23)
+        self.assertEqual(ticks, [['0', '30', '60', '90', '120', '150']] * 10)
 
     def test_y_axis_rounds_tallest_bar_count_up_to_a_tick(self):
         original = ImageDraw.ImageDraw.text
@@ -204,8 +217,9 @@ class ScoreDistributionTests(unittest.TestCase):
                 page = response.read().decode()
                 self.assertEqual(response.headers['Cache-Control'], 'no-store')
             self.assertIn('All simulations: 4 (3 scored).', page)
-            self.assertIn('every 50 simulations (#1–50, #1–100, …)', page)
-            self.assertIn('every 50 simulation IDs', page)
+            self.assertIn('up to 10 frames', page)
+            self.assertIn('50 simulations apart and the gap doubles every 10 checkpoints', page)
+            self.assertIn('ending with all 4 simulations (3 scored)', page)
             self.assertNotIn('Plotly', page)
             self.assertIn('Scores refresh automatically', page)
             self.assertIn('data-refresh-seconds="60"', page)

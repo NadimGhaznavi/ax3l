@@ -1,7 +1,7 @@
-"""Render cumulative score distributions at fixed checkpoints on fixed axes."""
+"""Render the latest cumulative score checkpoints on fixed axes."""
 
 from base64 import b64encode
-from collections import Counter
+from collections import Counter, deque
 from io import BytesIO
 from pathlib import Path
 
@@ -16,15 +16,31 @@ SIZE = (800, 480)
 PLOT = (90, 110, 775, 350)
 
 
+def _checkpoint_ids(maximum_id: int) -> deque[int]:
+    """Double the step every ten checkpoints, reserving one frame for all runs."""
+    checkpoints = deque(maxlen=DScoreDistribution.MAX_FRAMES - 1)
+    interval = DScoreDistribution.INITIAL_INTERVAL
+    last = interval
+    count = 0
+    while last < maximum_id:
+        checkpoints.append(last)
+        count += 1
+        if count % DScoreDistribution.MAX_FRAMES == 0:
+            interval *= 2
+        last += interval
+    return checkpoints
+
+
 def distribution_frames(scores: dict[int, int | None]) -> list[tuple[str, list[int | None]]]:
-    """Emit reached ID checkpoints even when earlier simulation records have gaps."""
+    """Keep earlier scores in every retained frame, even across gaps in IDs."""
     rows = sorted(scores.items())
-    frames = [('Before simulation #1', [])]
+    checkpoints = _checkpoint_ids(rows[-1][0] if rows else 0)
+    frames = []
+    if len(checkpoints) + 1 < DScoreDistribution.MAX_FRAMES:
+        frames.append(('Before simulation #1', []))
     cumulative = []
     position = 0
-    maximum_id = rows[-1][0] if rows else 0
-    interval = DScoreDistribution.CHECKPOINT_INTERVAL
-    for last in range(interval, maximum_id + 1, interval):
+    for last in checkpoints:
         while position < len(rows) and rows[position][0] <= last:
             cumulative.append(rows[position][1])
             position += 1
@@ -101,10 +117,10 @@ def render_distribution(scores: dict[int, int | None]) -> bytes:
 
 def distribution(scores: dict[int, int | None]) -> dict:
     """Keep the animation and page counts in the same database snapshot."""
-    checkpoint_count = max(scores, default=0) // DScoreDistribution.CHECKPOINT_INTERVAL
-    playback_seconds = ((checkpoint_count + 1) * DScoreDistribution.FRAME_SECONDS
+    longest_playback = ((DScoreDistribution.MAX_FRAMES - 1) * DScoreDistribution.FRAME_SECONDS
                         + DScoreDistribution.FINAL_FRAME_SECONDS)
     return dict(total=len(scores), scored=sum(score is not None for score in scores.values()),
-                checkpoint_interval=DScoreDistribution.CHECKPOINT_INTERVAL,
-                refresh_seconds=max(DScoreDistribution.REFRESH_SECONDS, playback_seconds),
+                initial_interval=DScoreDistribution.INITIAL_INTERVAL,
+                max_frames=DScoreDistribution.MAX_FRAMES,
+                refresh_seconds=max(DScoreDistribution.REFRESH_SECONDS, longest_playback),
                 animation=b64encode(render_distribution(scores)).decode('ascii'))

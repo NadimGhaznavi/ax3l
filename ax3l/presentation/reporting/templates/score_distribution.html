@@ -14,8 +14,9 @@
   </p>
 
   <p>
-    An empty plot is followed by cumulative results every {{ checkpoint_interval }} simulations (#1–{{ checkpoint_interval }}, #1–{{ checkpoint_interval * 2 }}, …),
-    for two seconds each. All simulations, including the partial block, appear for five seconds before restarting.
+    The animation shows up to {{ max_frames }} frames. Each checkpoint includes all earlier simulations.
+    Checkpoints start {{ initial_interval }} simulations apart and the gap doubles every {{ max_frames }} checkpoints.
+    Each frame lasts two seconds, except the final frame, which shows all simulations for five seconds.
     The final all-simulations distribution sets fixed X and Y axes for every frame.
     Blue bars count the latest high scores; unscored runs are excluded from bars.
     Scores refresh automatically, allowing at least one complete animation before checking for updates.
@@ -25,7 +26,7 @@
   <noscript>Reload to refresh the scores.</noscript>
   <main class="panel" data-refresh-seconds="{{ refresh_seconds }}">
     <img class="score-distribution" width="800" height="480" src="data:image/gif;base64,{{ animation }}"
-         alt="Cumulative score distribution every {{ checkpoint_interval }} simulation IDs, followed by all {{ total }} simulations ({{ scored }} scored). Fixed X and Y axes based on all simulations. Each frame includes its range and counts.">
+         alt="Cumulative score distribution at recent checkpoints, ending with all {{ total }} simulations ({{ scored }} scored). Fixed X and Y axes based on all simulations. Each frame includes its range and counts.">
     {% if not scored %}
     <p>No scores recorded yet.</p>
     {% endif %}

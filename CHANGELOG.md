@@ -9,6 +9,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Summary
+
+Analyzed the apparent plateau in the current experiment and shortened score
+distribution playback for long experiments.
+
+### Changed
+
+- Limit the score distribution GIF and live histogram to 10 cumulative frames,
+  including the latest results. Checkpoints advance by 50 simulations through
+  500, by 100 through 1,500, then double the step every 10 checkpoints.
+
 ## [5.2.4] - 2026-12-06 @ 06:44
 
 ### Summary

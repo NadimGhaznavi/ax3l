@@ -221,6 +221,16 @@ class DashboardExportTests(unittest.TestCase):
         plots = json.loads((self.destination.directory / snapshot['plots_url']).read_text())
         self.assertIsNone(plots['highscores'])
 
+    def test_histogram_keeps_ten_recent_frames_and_counts_earlier_scores(self):
+        figure = histogram({1: 0, 600: 1, 601: 1, 700: None, 1500: 0})
+        frames = figure['frames']
+        self.assertEqual([frame['layout']['title']['text'] for frame in frames],
+                         [f'Simulations #1–{last}' for last in range(600, 1500, 100)]
+                         + ['All simulations #1–1500'])
+        self.assertEqual(frames[0]['data'][0]['y'], [1, 1])
+        self.assertEqual(frames[1]['data'][0]['y'], [1, 2])
+        self.assertEqual(frames[-1]['data'][0]['y'], [2, 2])
+
     def test_histogram_has_cumulative_frames_fixed_axes_and_excludes_unscored_runs(self):
         figure = histogram({1: 0, 20: 2, 50: None, 101: 2})
         self.assertEqual([frame['layout']['title']['text'] for frame in figure['frames']],

@@ -9,6 +9,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [5.4.0] - 2026-12-26 @ 09:30
+
 ### Summary
 
 The Neuromancer archive shows how Ax3l chose training settings and what

@@ -1,6 +1,6 @@
 # Ax3l 6.x · One-week experiment evaluation
 
-[Ax3l scenarios](README.md) · [Snake Lab simulation contract](https://ax3l.osoyalce.com/ver6.x/uc-001/)
+[Ax3l scenarios](README.md) · [Snake Lab simulation contract](https://snakelabserver.osoyalce.com/ver4.x/uc-001/)
 
 **Owner — Ax3l.** Determine what the orchestrator needs to prepare an experiment, interpret results and plan the next attempt. Estimate the token budget for that work. This is a plan. No trial results or budget have been recorded.
 

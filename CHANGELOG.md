@@ -11,20 +11,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Summary
 
-The 6.x guides follow a simulation from submission to recorded results.
-Ax3l keeps its experiment evaluation and budget in its own project docs.
+Ax3l owns the experiment evaluation and token budget. Snake Lab
+publishes its simulation contract on the server site.
 
 ### Added
 
-- Published the Unified Process documents under /ver6.x/ with interactive
-  BMUml navigation and the services requested from BMOps.
-- Added a repeatable import from an explicit Snake Lab revision for the
-  documentation and its offline viewer assets.
+- Documented the [one-week evaluation](docs/up/experiment-evaluation.md)
+  and the information needed to set an experiment budget.
 
 ### Changed
 
-- Separated the Ax3l evaluation plan from the published Snake Lab model
-  and removed the provider-specific introduction from the import script.
+- Linked to the [Snake Lab 4.x guides](https://snakelabserver.osoyalce.com/ver4.x/)
+  and removed the duplicate pages, viewer and import script from Ax3l.
 
 ## [5.4.1] - 2026-12-26 @ 10:02
 

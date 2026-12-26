@@ -29,16 +29,10 @@ A tie or a higher score makes the new settings the starting point for the next e
 - [The Neuromancer experiment]({{ '/ver3.x/' | relative_url }}) · Follow the two runs that scored 58 and explore the Ax3l 3.x guides.
 - [Neuromancer data and methods]({{ '/pages/neuromancer/' | relative_url }}) · Trace decisions from model replies to game records and download both databases.
 
-## Ax3l 6.x in development
-
-Explore the [Snake Lab use cases and interactive UML diagrams]({{ '/ver6.x/' | relative_url }}).
-Follow an experiment from a client’s Python submission through isolated
-execution on K3s and retrieval of the recorded games.
-
 ## Project guides
 
 **Run Ax3l** · [Environment setup]({{ '/pages/env-setup/' | relative_url }}) · [Debian setup]({{ '/pages/os-setup/' | relative_url }}) · [Service scripts]({{ '/pages/scripts/' | relative_url }})
 
 **Explore the system** · [Architecture]({{ '/pages/architecture/' | relative_url }}) · [LLM security]({{ '/pages/llm-security/' | relative_url }}) · [Event log]({{ '/pages/events/' | relative_url }})
 
-**Develop** · [Snake Lab integration]({{ '/pages/snake-lab/developer/' | relative_url }}) · [Coding guidelines]({{ '/pages/coding-guidelines/' | relative_url }}) · [Source on GitHub](https://github.com/NadimGhaznavi/ax3l)
+**Develop** · [Snake Lab 4.x design](https://snakelabserver.osoyalce.com/ver4.x/) · [Snake Lab integration]({{ '/pages/snake-lab/developer/' | relative_url }}) · [Coding guidelines]({{ '/pages/coding-guidelines/' | relative_url }}) · [Source on GitHub](https://github.com/NadimGhaznavi/ax3l)

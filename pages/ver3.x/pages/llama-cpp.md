@@ -1,6 +1,6 @@
 ---
 title: Llama CPP Setup
-author_profile: true
+translation_key: ax3l-v3-llama-cpp
 layout: single
 ---
 

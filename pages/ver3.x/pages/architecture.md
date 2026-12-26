@@ -1,6 +1,6 @@
 ---
 title: Architecture
-author_profile: true
+translation_key: ax3l-v3-architecture
 layout: single
 ---
 

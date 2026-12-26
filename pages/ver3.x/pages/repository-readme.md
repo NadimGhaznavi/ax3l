@@ -1,10 +1,10 @@
 ---
 title: Repository README
-author_profile: true
+translation_key: ax3l-v3-repository-readme
 layout: single
 ---
 
-# ax3l
+## ax3l
 Another AI Project
 
 Network defaults live in `DAx3l.CMDB_NETWORK`; local overrides live in

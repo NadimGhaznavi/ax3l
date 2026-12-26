@@ -1,6 +1,6 @@
 ---
 title: Developer Integration
-author_profile: true
+translation_key: ax3l-v3-snake-lab-developer
 layout: single
 ---
 

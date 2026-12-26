@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 1536 1024" xml:lang="en">
+  <title>Two paths to a high score of 58</title>
+  <desc>Read each row from left to right. Changing exploration took the best game from 49 to 58. On the next seed it scored 42. Reducing batch size took the best game from 47 to 58. On the next seed it scored 43. Each box represents 1,500 games.</desc>
+  <g id="run-history" text-anchor="middle">
+    <g id="stages">
+      <text x="249" y="225">Previous best</text>
+      <text x="768" y="225">Winning change</text>
+      <text x="1287" y="225">Fresh seed</text>
+    </g>
+    <g id="exploration">
+      <rect class="internal" x="58" y="262" width="382" height="212" rx="26"/>
+      <text class="label" x="249" y="319">Seed 1996</text>
+      <text x="249" y="379">High score 49</text>
+      <text class="note" x="249" y="431">Run 3000</text>
+      <path class="link" d="M446 368H569"/>
+      <rect class="internal" x="577" y="262" width="382" height="212" rx="26"/>
+      <text class="accent" x="768" y="319">Adjust exploration</text>
+      <text x="768" y="379">High score 58</text>
+      <text class="note" x="768" y="431">Run 3062 · Seed 1996</text>
+      <path class="link" d="M965 368H1088"/>
+      <rect class="internal" x="1096" y="262" width="382" height="212" rx="26"/>
+      <text class="label" x="1287" y="319">Same settings</text>
+      <text x="1287" y="379">High score 42</text>
+      <text class="note" x="1287" y="431">Run 3127 · Seed 1997</text>
+    </g>
+    <g id="batch-size">
+      <rect class="internal" x="58" y="532" width="382" height="212" rx="26"/>
+      <text class="label" x="249" y="589">Seed 2027</text>
+      <text x="249" y="649">High score 47</text>
+      <text class="note" x="249" y="701">Run 6035</text>
+      <path class="link" d="M446 638H569"/>
+      <rect class="internal" x="577" y="532" width="382" height="212" rx="26"/>
+      <text class="accent" x="768" y="589">Batch size 60 to 44</text>
+      <text x="768" y="649">High score 58</text>
+      <text class="note" x="768" y="701">Run 6099 · Seed 2027</text>
+      <path class="link" d="M965 638H1088"/>
+      <rect class="internal" x="1096" y="532" width="382" height="212" rx="26"/>
+      <text class="label" x="1287" y="589">Same settings</text>
+      <text x="1287" y="649">High score 43</text>
+      <text class="note" x="1287" y="701">Run 6167 · Seed 2028</text>
+    </g>
+    <text class="note" x="768" y="800">Each score is the best of 1,500 games.</text>
+  </g>
+</svg>

@@ -1,12 +1,10 @@
 ---
-title: Scripts
-author_profile: true
+title: Project Scripts
+translation_key: ax3l-v3-scripts
 layout: single
 ---
 
-![Ax3l]({{ '/pages/images/ax3l.png' | relative_url }})
-
-# Project Scripts
+<a id="project-scripts"></a>
 
 Run these commands from the project checkout as root. Ax3l uses one
 configuration: `/opt/prod/ax3l`, `/etc/ax3l/database.env`, the `ax3l`

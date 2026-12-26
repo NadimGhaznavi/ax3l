@@ -26,8 +26,8 @@ A tie or a higher score makes the new settings the starting point for the next e
 
 - [Simulation views]({{ '/pages/runtime-behaviour/' | relative_url }}#simulation-views) · See what the model learns from rewards, architecture, training and exploration.
 - [Gallery]({{ '/pages/gallery/' | relative_url }}) · Read the plots and compare record runs.
-- [The Neuromancer experiment]({{ '/pages/neuromancer/' | relative_url }}) · See what Ax3l 3.x learned from changing one training setting at a time.
-- [Original 3.x site]({{ '/ver3.x/' | relative_url }}) · Browse the documentation from the experiment.
+- [The Neuromancer experiment]({{ '/ver3.x/' | relative_url }}) · Follow the two runs that scored 58 and explore the Ax3l 3.x guides.
+- [Neuromancer data and methods]({{ '/pages/neuromancer/' | relative_url }}) · Trace decisions from model replies to game records and download both databases.
 
 ## Project guides
 

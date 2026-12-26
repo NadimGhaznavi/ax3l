@@ -1,6 +1,6 @@
 ---
 title: Runtime Behaviour
-author_profile: true
+translation_key: ax3l-v3-runtime-behaviour
 layout: single
 ---
 

@@ -9,6 +9,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Summary
+
+Readers can explore the proposed Snake Lab simulation service for Ax3l 6.x
+and follow an experiment from its use case to its deployment and tests.
+
+### Added
+
+- Published the Unified Process documents under /ver6.x/ with interactive
+  BMUml navigation and the services requested from BMOps.
+- Added a repeatable import from an explicit Snake Lab revision for the
+  documentation and its offline viewer assets.
+
 ## [5.4.1] - 2026-12-26 @ 10:02
 
 ### Summary

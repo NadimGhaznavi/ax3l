@@ -9,6 +9,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Summary
+
+The Neuromancer archive shows how Ax3l chose training settings and what
+happened when SnakeLab tried those settings with a different random seed.
+
+### Added
+
+- Link the current and original sites to the Ax3l 3.x report, with final
+  screenshots, seed changes, archive caveats and SQL for tracing decisions
+  to SnakeLab games. Include direct downloads for both databases, the
+  offline report, checksums and restore instructions.
+
 ## [5.3.0] - 2026-12-26 @ 06:43
 
 ### Summary

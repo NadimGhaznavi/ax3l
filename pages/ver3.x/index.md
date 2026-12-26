@@ -14,15 +14,12 @@ The Ax3l system submits simulation configurations and analyzes the result data. 
 
 ---
 
-## Live Experiment Data
+## The Neuromancer experiment
 
-This is a long-running project expected to operate for well over a month. The current experiment began on **September 15, 2026**. Real-time project status can be viewed:
-
-- [Live Site](https://snakeweb.osoyalce.com) with event log
-- [Simulation Scores Distribution Histogram](https://snakeweb.osoyalce.com/reports/score-distribution.html)
-- [Simulation Highscore History](https://snakeweb.osoyalce.com/reports/experiment-highscores.html)
-- [Gallery of the Snake in Action](https://snakeweb.osoyalce.com/reports/top-100.html)
-- [A random sampling of the LLM's Thinking](https://snakeweb.osoyalce.com/reports/ax3l-thinking.html)
+The run began on **September 15, 2026**. This site preserves the original
+project documentation. The [experiment report](https://ax3l.osoyalce.com/pages/neuromancer/)
+explains the results, shows the reporting screens and describes the two
+databases behind them.
 
 ---
 

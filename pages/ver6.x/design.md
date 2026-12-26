@@ -23,7 +23,7 @@ description: "Snake Lab Server and Ax3l 6.x · Unified Process draft for review"
 | Simulation run and episode | Run and episode entities, durable run store interface | Reserve, accept, claim, append an episode, finish, read a consistent view |
 | Retrieve run and simulation data | Retrieval activity and client interface | Check access, return run metadata and page through the requested episodes |
 
-The store owns atomic updates. The activities own decisions. Entities carry values without credentials or transport logic. Ax3l, Codex and experiment rankings have no role in these operations.
+The store owns atomic updates. The activities own decisions. Entities carry values without credentials or transport logic. The client interprets and ranks the results.
 
 ## Admission
 
@@ -71,4 +71,4 @@ A read returns state, selection, contract and the highest committed episode numb
 
 ---
 
-[Ax3l home]({{ '/' | relative_url }}) · [UP overview]({{ '/ver6.x/' | relative_url }}) · [Source at 3bed92a](https://github.com/NadimGhaznavi/snake-lab/blob/3bed92a5d205180683b4acff71689a6bffa64a83/docs/up/design.md)
+[Ax3l home]({{ '/' | relative_url }}) · [UP overview]({{ '/ver6.x/' | relative_url }}) · [Source at cd7fbab](https://github.com/NadimGhaznavi/snake-lab/blob/cd7fbabc6b36a06822a2740bf7b6f621deee10bb/docs/up/design.md)

@@ -49,7 +49,7 @@ A request with no matching accessible run never substitutes another run. A run t
 
 ## Questions raised by analysis
 
-- **Lost acceptance.** If the client loses the reply, it has no run ID. The current [client guide](https://github.com/NadimGhaznavi/snake-lab/blob/3bed92a5d205180683b4acff71689a6bffa64a83/pages/developer.md) describes retries creating new work. Proposed rule for E2 — a client can recover the first decision for the same submission, while a deliberate repeat gets a new run.
+- **Lost acceptance.** If the client loses the reply, it has no run ID. The current [client guide](https://github.com/NadimGhaznavi/snake-lab/blob/cd7fbabc6b36a06822a2740bf7b6f621deee10bb/pages/developer.md) describes retries creating new work. Proposed rule for E2 — a client can recover the first decision for the same submission, while a deliberate repeat gets a new run.
 - **Changed default.** Reconstructing a run from current defaults loses its identity. Record the resolved revisions at admission. Decide whether clients also need to pin an earlier default when preparing B.
 - **Who records a score?** A program supplied by the client must not be able to write official results. Keep the game authority separate from the submitted learning code. Measure the cost of that separation in E2.
 - **Failed preparation.** Distinguish an invalid interface from an unavailable checker. The client should revise its code only for the former.
@@ -61,4 +61,4 @@ These are candidate rules for the [iteration reviews]({{ '/ver6.x/iterations/' |
 
 ---
 
-[Ax3l home]({{ '/' | relative_url }}) · [UP overview]({{ '/ver6.x/' | relative_url }}) · [Source at 3bed92a](https://github.com/NadimGhaznavi/snake-lab/blob/3bed92a5d205180683b4acff71689a6bffa64a83/docs/up/analysis.md)
+[Ax3l home]({{ '/' | relative_url }}) · [UP overview]({{ '/ver6.x/' | relative_url }}) · [Source at cd7fbab](https://github.com/NadimGhaznavi/snake-lab/blob/cd7fbabc6b36a06822a2740bf7b6f621deee10bb/docs/up/analysis.md)

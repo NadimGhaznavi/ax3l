@@ -11,8 +11,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Summary
 
-Readers can explore the proposed Snake Lab simulation service for Ax3l 6.x
-and follow an experiment from its use case to its deployment and tests.
+The 6.x guides follow a simulation from submission to recorded results.
+Ax3l keeps its experiment evaluation and budget in its own project docs.
 
 ### Added
 
@@ -20,6 +20,11 @@ and follow an experiment from its use case to its deployment and tests.
   BMUml navigation and the services requested from BMOps.
 - Added a repeatable import from an explicit Snake Lab revision for the
   documentation and its offline viewer assets.
+
+### Changed
+
+- Separated the Ax3l evaluation plan from the published Snake Lab model
+  and removed the provider-specific introduction from the import script.
 
 ## [5.4.1] - 2026-12-26 @ 10:02
 

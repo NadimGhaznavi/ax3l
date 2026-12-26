@@ -48,9 +48,7 @@ def guide(name, source, commit):
     title = title.removeprefix("# ")
     if name == "README":
         title = "Ax3l 6.x · Snake Lab Server"
-        body = body.replace("**Unified Process · Inception · Draft for review**",
-                            "Ax3l 6.x will ask Astra 6.3 to propose Python for Snake Lab experiments. "
-                            "These Unified Process documents describe the independent simulation service.")
+        body = body.replace("**Unified Process · Inception · Draft for review**", "")
     # Replace repository navigation with the site's common reading order.
     body = re.sub(r"^\[.*\]\(.*$", "", body, count=1, flags=re.M)
     body = re.sub(r"\]\(([^)#]+)(#[^)]+|)\)", link, body)

@@ -22,7 +22,7 @@ The two learning placements use the same immutable runtime revision in separate 
 
 | Placement | Receives and owns | Excludes |
 | --- | --- | --- |
-| Client application, outside Snake Lab | Contract description, request key, run ID and authorized results. Ax3l can call Astra through Codex. | No Codex credential or orchestration state travels with the experiment. |
+| Client application, outside Snake Lab | Contract description, request key, run ID and authorized results. | The client keeps its experiment strategy and private working state. |
 | Trusted K3s service | Client access, selection, durable decisions, game authority, run ownership and private readiness. Scale only after testing competing claims. | Never imports supplied Python. No unrestricted authority to create arbitrary workloads. |
 | Durable storage | Submission decisions, settings, versioned source references, run and episode records. Retain the exact source securely for as long as execution requires it. | No dependency on a pod's writable layer. No direct access for learning modules. |
 | Disposable checker | One selection, contract and fixed runtime. Load and inspect interfaces, return bounded diagnostics, then discard state. | No game steps, model evaluation, replay sampling or training. |
@@ -57,11 +57,11 @@ Release activation happens when software changes. Individual simulations use the
 4. **Owner check.** A standalone client submits A and B, reconnects and reads both outcomes. Confirm an invalid signature gives a refusal and no run. Confirm isolation loss produces a service error. Verify the deployed version and check authorized and denied access paths.
 5. **Change or restore.** Stop new claims on the retiring runtime. Drain pinned runs or report explicit interruption. Keep old results readable. If restoration is necessary, reconcile the actual workload and prior accepted plan with the operator. Image rollback leaves data migrations in place. Verify schema compatibility or use the reviewed data restoration procedure. Repeat the owner check before acceptance.
 
-**Source basis.** [BMOps adoption record](https://github.com/NadimGhaznavi/snake-lab/blob/3bed92a5d205180683b4acff71689a6bffa64a83/.agents/skills/bmops/adoption.json), BMOps v0.4.2 `docs/delivery.md` (activation and restoration), and the pinned [containerization guidance](https://github.com/NadimGhaznavi/snake-lab/blob/3bed92a5d205180683b4acff71689a6bffa64a83/.agents/skills/bmforge-containerization/SKILL.md). This review used local documentation only.
+**Source basis.** [BMOps adoption record](https://github.com/NadimGhaznavi/snake-lab/blob/cd7fbabc6b36a06822a2740bf7b6f621deee10bb/.agents/skills/bmops/adoption.json), BMOps v0.4.2 `docs/delivery.md` (activation and restoration), and the pinned [containerization guidance](https://github.com/NadimGhaznavi/snake-lab/blob/cd7fbabc6b36a06822a2740bf7b6f621deee10bb/.agents/skills/bmforge-containerization/SKILL.md). This review used local documentation only.
 
 
 {% include ver6-viewer.html %}
 
 ---
 
-[Ax3l home]({{ '/' | relative_url }}) · [UP overview]({{ '/ver6.x/' | relative_url }}) · [Source at 3bed92a](https://github.com/NadimGhaznavi/snake-lab/blob/3bed92a5d205180683b4acff71689a6bffa64a83/docs/up/deployment.md)
+[Ax3l home]({{ '/' | relative_url }}) · [UP overview]({{ '/ver6.x/' | relative_url }}) · [Source at cd7fbab](https://github.com/NadimGhaznavi/snake-lab/blob/cd7fbabc6b36a06822a2740bf7b6f621deee10bb/docs/up/deployment.md)

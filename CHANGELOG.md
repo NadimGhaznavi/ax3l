@@ -9,6 +9,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Summary
+
+The Ax3l 3.x site tells the story of two Snake agents that scored 58
+and what happened when each trained again from a fresh start.
+
+### Changed
+
+- Give the Neuromancer experiment and its original guides the Bear & Moose
+  theme. Trace the winning runs through an illustrated timeline, saved
+  screens and links to the two databases.
+
 ## [5.4.0] - 2026-12-26 @ 09:30
 
 ### Summary

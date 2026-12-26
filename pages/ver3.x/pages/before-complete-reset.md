@@ -1,10 +1,10 @@
 ---
 title: Before Complete Reset
-author_profile: true
+translation_key: ax3l-v3-before-complete-reset
 layout: single
 ---
 
-# To Be Developed before the next Wipe/Reset
+## To Be Developed before the next Wipe/Reset
 
 ## DB Collation Mismatch
 
@@ -18,11 +18,11 @@ The *Snake Lab* and *Ax3l* DBs are using different collation settings, making co
 
 Fix: Standardize all databases to use the `utf8mb4_uca1400_ai_ci` standard.
 
-# Release 1.0.8
+## Release 1.0.8
 
 - Include the Ax3l project version number in the *simulation submitted* db record.
 
-# Release 0.99.14
+## Release 0.99.14
 
 - Remove unused `simulation_runs.config` field from the DB
 - "Prompt (GoldenConfig)" Report Server feature

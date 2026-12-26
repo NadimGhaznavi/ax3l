@@ -1,6 +1,6 @@
 ---
 title: LLM Security Architecture
-author_profile: true
+translation_key: ax3l-v3-llm-security
 layout: single
 ---
 

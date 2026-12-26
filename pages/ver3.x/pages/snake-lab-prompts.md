@@ -1,10 +1,10 @@
 ---
 title: Snake Lab Prompts
-author_profile: true
+translation_key: ax3l-v3-snake-lab-prompts
 layout: single
 ---
 
-# Snake Lab Prompts
+<a id="snake-lab-prompts"></a>
 
 These prompts are used by the current Snake Lab single-and-pair optimization loop,
 using text-only messages, including feedback sent when a submission needs correcting. The golden

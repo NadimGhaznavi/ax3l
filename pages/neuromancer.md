@@ -16,7 +16,7 @@ Can a language model use the results of past games to choose better
 training settings? And when it finds a promising change, how much of the
 improvement survives a fresh start?
 
-[Explore the data](#the-data) · [Original 3.x documentation]({{ '/ver3.x/' | relative_url }})
+[Explore the data](#the-data) · [Ax3l 3.x experiment and guides]({{ '/ver3.x/' | relative_url }})
 
 [![SnakeLab's saved board for simulation 6099, with a high score of 58.]({{ '/pages/images/neuromancer/run-6099.png' | relative_url }})]({{ '/pages/images/neuromancer/run-6099.png' | relative_url }})
 

@@ -53,7 +53,7 @@ exclude:
   - requirements.txt
   - systemd
   - tmp
-  # Built separately with the archived theme.
+  # Built separately with its own /ver3.x base URL.
   - pages/ver3.x
   - AGENTS.md
   - README.md

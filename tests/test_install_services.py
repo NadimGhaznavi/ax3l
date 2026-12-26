@@ -24,7 +24,7 @@ class InstallServicesTests(unittest.TestCase):
         self.temp = tempfile.TemporaryDirectory(prefix='ax3l-installer-')
         self.addCleanup(self.temp.cleanup)
         self.root = Path(self.temp.name)
-        for name in ('scripts', 'systemd', 'ax3l', 'conf'):
+        for name in ('scripts', 'systemd', 'ax3l'):
             shutil.copytree(ROOT / name, self.root / name,
                             ignore=shutil.ignore_patterns('__pycache__'))
         shutil.copy(ROOT / 'requirements.txt', self.root)

@@ -27,6 +27,8 @@ managed applications, including SnakeLab and LlamaSrv, are out of scope.
 | UC-02 | Upgrade Ax3l software | DevOps |
 | UC-03 | Uninstall Ax3l software | DevOps |
 
+[UC-04 · Read a current experiment dashboard](../../docs/up/UC-04.md) covers the viewer.
+
 UC-02 and UC-03 are listed for separate documentation.
 
 ## External use cases

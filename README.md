@@ -1,13 +1,16 @@
-This project is on [https://ax3l.osoyalce.com/](https://ax3l.osoyalce.com/).
+# Ax3l
 
-If you like this project, please give it a star (top right corner)! :)
+Ax3l uses a local language model to tune the training settings of a Snake
+agent and compare the results across simulations.
+
+[Live dashboard](https://ax3l.osoyalce.com/live/) · [Project documentation](https://ax3l.osoyalce.com/)
 
 ## First experiment
 
 A fresh history runs the default baseline, then tunes one view at a time in
 shuffled four-view rounds. Each selection runs its own simulation and evaluation.
 Candidates that match or beat the golden score become golden. After 16 consecutive
-strictly lower scores, Ax3l increments the seed and runs the golden settings to
+scores without an improvement, Ax3l increments the seed and runs the golden settings to
 establish a fresh baseline. See [runtime behavior](pages/runtime-behaviour.md).
 
 ## Tests

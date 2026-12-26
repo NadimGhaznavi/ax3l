@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 1536 1024" xml:lang="en">
+  <title>Services and their dependencies</title>
+  <desc>Arrows point from caller to dependency. The watchdog monitors both Ax3l servers. The experiment requests inference from LlamaSrv and simulations from Snake Lab. The reporting server requests replays. Both servers access MariaDB.</desc>
+  <g id="services" text-anchor="middle">
+    <rect class="internal" x="558" y="188" width="420" height="144" rx="26"/>
+    <use xlink:href="#agent" x="586" y="228" width="64" height="64"/>
+    <text x="802" y="253">Ax3l server</text>
+    <text class="note" x="802" y="293">Run experiments</text>
+    <rect class="internal" x="558" y="655" width="420" height="144" rx="26"/>
+    <use xlink:href="#book" x="578" y="698" width="58" height="58"/>
+    <text x="807" y="721">Reporting server</text>
+    <text class="note" x="807" y="761">Display results</text>
+    <rect class="internal" x="48" y="514" width="314" height="176" rx="26"/>
+    <use xlink:href="#server" x="179" y="532" width="52" height="52"/>
+    <text x="205" y="622">Watchdog</text>
+    <text class="note" x="205" y="663">Service recovery</text>
+  </g>
+  <g id="dependencies" text-anchor="middle">
+    <rect class="external" x="48" y="188" width="314" height="144" rx="26"/>
+    <text x="205" y="253">LlamaSrv</text>
+    <text class="note" x="205" y="293">Local inference</text>
+    <rect class="external" x="558" y="429" width="420" height="128" rx="26"/>
+    <text x="768" y="486">MariaDB</text>
+    <text class="note" x="768" y="526">Experiment and run data</text>
+    <rect class="external" x="1166" y="391" width="324" height="206" rx="26"/>
+    <use xlink:href="#server" x="1296" y="410" width="64" height="64"/>
+    <text x="1328" y="521">Snake Lab</text>
+    <text class="note" x="1328" y="562">Training and games</text>
+  </g>
+  <g id="calls">
+    <path class="link" d="M551 260H371"/>
+    <text class="label" x="460" y="238" text-anchor="middle">HTTP</text>
+    <path class="link" d="M205 507V398Q205 380 223 380H476Q494 380 494 362V320Q494 302 512 302H549"/>
+    <text class="label" x="281" y="422">Monitor</text>
+    <path class="link" d="M205 697V709Q205 727 223 727H549"/>
+    <text class="label" x="281" y="769">Monitor</text>
+    <path class="link" d="M639 339V420"/>
+    <text class="label" x="662" y="389">Read and write</text>
+    <path class="link" d="M639 648V566"/>
+    <text class="label" x="662" y="615">Read</text>
+    <path class="link" d="M985 260H1310Q1328 260 1328 278V382"/>
+    <text class="label" x="1010" y="238">Submit simulation</text>
+    <text class="note" x="1306" y="325" text-anchor="end">ZeroMQ</text>
+    <path class="link" d="M985 727H1310Q1328 727 1328 709V606"/>
+    <text class="label" x="1010" y="770">Request replay</text>
+    <text class="note" x="1306" y="675" text-anchor="end">ZeroMQ</text>
+  </g>
+</svg>

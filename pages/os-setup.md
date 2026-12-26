@@ -1,11 +1,11 @@
 ---
 title: OS Setup
-author_profile: true
-classes: wide
 layout: single
+lang: en
+locale: en-US
+language_name: English
+translation_key: ax3l-os-setup
 ---
-
-![Ax3l]({{ '/pages/images/ax3l.png' | relative_url }})
 
 ## Prerequisites
 
@@ -19,7 +19,4 @@ sudo apt install \
     vim
 ```
 
----
-
-[Back](/pages/env-setup)
-
+[Documentation index]({{ '/' | relative_url }})

@@ -1,11 +1,11 @@
 ---
 title: Scripts
-author_profile: true
-classes: wide
 layout: single
+lang: en
+locale: en-US
+language_name: English
+translation_key: ax3l-scripts
 ---
-
-![Ax3l]({{ '/pages/images/ax3l.png' | relative_url }})
 
 Run the following commands from the project checkout.
 
@@ -18,7 +18,7 @@ Run the following commands from the project checkout.
 | `services.sh` | Starts or stops Ax3l services in dependency order. | `sudo scripts/services.sh start` or `sudo scripts/services.sh stop` |
 | `reset-conversation.sh` | Resets the current LLM conversation, regenerating its prompt and image while preserving experiment progress. | `sudo scripts/reset-conversation.sh` |
 | `increment-seed.sh` | Requests a random seed increment after the current view completes and establishes a new golden baseline. | `sudo scripts/increment-seed.sh` |
-| `export-golden-game.sh` | Manually publishes the [Ax3l Live](/live) dashboard, plots, record configurations and game replays. Rejects overlapping publishers and silently preserves the previous snapshot on failure. | `sudo scripts/export-golden-game.sh` |
+| `export-golden-game.sh` | Manually publishes the [Ax3l Live]({{ '/live/' | relative_url }}) dashboard, plots, record configurations and game replays. Rejects overlapping publishers and silently preserves the previous snapshot on failure. | `sudo scripts/export-golden-game.sh` |
 | `backup-db.sh` | Creates a timestamped backup of the Ax3l database. | `sudo scripts/backup-db.sh` |
 | `wipe-db.sh` | Stops Ax3l services and deletes Ax3l events and Snake Lab simulations while preserving database schemas. **Deletes experimental data.** | `sudo scripts/wipe-db.sh` |
 | `uninstall.sh` | Removes the Ax3l installation, service units, database, credentials and service account. **Deletes Ax3l data.** | `sudo scripts/uninstall.sh` |
@@ -38,8 +38,8 @@ share a nonblocking filesystem lock under `/srv/ax3llive`; a second publication
 request exits without queueing. Failures are silent and return a nonzero exit
 status. The previous published snapshot remains available.
 
-Caddy serves `https://ax3llive.osoyalce.com/dashboard.json` for the
-[Ax3l Live page](/live). Its version 1 payload includes the six statistics,
+The BMOps origin serves `https://ax3llive.osoyalce.com/dashboard.json` for the
+[Ax3l Live page]({{ '/live/' | relative_url }}). Its version 1 payload includes the six statistics,
 `exported_at` in UTC, the best completed record's game, the newest-first record
 history, and relative URLs for Plotly data and its JavaScript bundle. Record
 history includes the initial completed score and subsequent strict all-time
@@ -55,6 +55,8 @@ page is visible and supports manual refresh. The publication timestamp stays
 unchanged after a failed export. No scheduled publisher is needed.
 
 Install or upgrade the application to deploy the new publisher and service
-write permissions. Deploy the repository's Caddy configuration to enable
-revalidation of `dashboard.json`; publish the GitHub Pages changes through the
-normal website release process.
+write permissions. BMOps mounts /srv/ax3llive read-only in K3s.
+Request route changes under ax3l/prod. Verify revalidation on dashboard.json
+and golden.json. Publish website changes through the normal Pages release.
+
+[Documentation index]({{ '/' | relative_url }})

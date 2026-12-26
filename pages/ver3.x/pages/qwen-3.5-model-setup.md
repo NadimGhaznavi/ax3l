@@ -1,10 +1,8 @@
 ---
 title: Qwen 3.5 Model Setup
-author_profile: true
+translation_key: ax3l-v3-qwen-3-5-model-setup
 layout: single
 ---
-
-![Ax3l]({{ '/pages/images/ax3l.png' | relative_url }})
 
 ## Create a virtual environment
 

@@ -1,10 +1,8 @@
 ---
 title: Environment Setup
-author_profile: true
+translation_key: ax3l-v3-env-setup
 layout: single
 ---
-
-![Ax3l]({{ '/pages/images/ax3l.png' | relative_url }})
 
 - [OS Setup]({{ '/pages/os-setup/' | relative_url }})
 - [GPU Driver Setup]({{ '/pages/driver-setup/' | relative_url }})

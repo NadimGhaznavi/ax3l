@@ -1,10 +1,8 @@
 ---
 title: Phi Model Setup
-author_profile: true
+translation_key: ax3l-v3-phi-model-setup
 layout: single
 ---
-
-![Ax3l]({{ '/pages/images/ax3l.png' | relative_url }})
 
 ## Set Up Hugging Face Access
 

@@ -1,12 +1,10 @@
 ---
 title: Qwen 2.5 VL Model Setup
-author_profile: true
+translation_key: ax3l-v3-qwen-2-5-vl-model-setup
 layout: single
 ---
 
-![Ax3l]({{ '/pages/images/ax3l.png' | relative_url }})
-
-# Download the model
+## Download the model
 
 ```sh
 cd /opt/dev
@@ -17,7 +15,7 @@ hf download Qwen/Qwen2.5-VL-3B-Instruct \
     --local-dir /opt/dev/Qwen2.5-VL-3B-Instruct
 ```
 
-# Convert to F16
+## Convert to F16
 
 ```sh
 cd /opt/src/llama.cpp
@@ -27,7 +25,7 @@ python3 convert_hf_to_gguf.py \
     --outtype f16
 ```
 
-# Convert the vision/multimodal projector
+## Convert the vision/multimodal projector
 
 ```sh
 cd /opt/src/llama.cpp
@@ -38,7 +36,7 @@ python3 convert_hf_to_gguf.py \
     --outtype f16
 ```
 
-# Quantize only the Language Model
+## Quantize only the Language Model
 
 ```sh
 /opt/prod/llama.cpp-0.4.0/bin/llama-quantize \
@@ -47,7 +45,7 @@ python3 convert_hf_to_gguf.py \
     Q4_K_M
 ```
 
-# Final Build
+## Final Build
 
 ```sh
 /opt/prod/llama.cpp-0.4.0/bin/llama-server \

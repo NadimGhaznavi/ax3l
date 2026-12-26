@@ -1,31 +1,28 @@
-# Version 3.x website archive
+# Ax3l 3.x on Neuromancer
 
-This directory contains the GitHub Pages source from Ax3l release `v3.1.1`
-(commit `8d2dcb6307028e8c55fd0b7369ac0f96576ecfeb`, October 20, 2026).
-The website is published at `/ver3.x/`.
+[Read the experiment and browse the guides](https://ax3l.osoyalce.com/ver3.x/).
 
-The Pages workflow builds the current website first, excluding this source
-directory, then builds this directory separately into `_site/ver3.x/`.
-The archive owns its configuration, custom include, pages, images, and supporting
-files. Its theme is pinned to the revision available at release time;
-Jekyll copies the theme assets into the archive's own `assets/` directory.
-Do not point archive links or assets at files in the current website.
+The Pages workflow builds this directory separately into `_site/ver3.x/`.
+Keep guide links and assets relative to the archive's `/ver3.x` base URL.
+The archive uses the shared Bear & Moose theme and its own copy of the
+Ax3l mark. The original guide content, screenshots and supporting files
+come from [v3.1.1](https://github.com/NadimGhaznavi/ax3l/tree/v3.1.1).
+The [repository README](pages/repository-readme.md) preserves the test
+instructions linked from the coding guidelines.
 
-Release text and images are preserved. Internal links use this archive's
-`baseurl` and trailing-slash page paths. The release's repository README is
-published as [Repository README](pages/repository-readme.md), preserving the
-test instructions linked from the coding guidelines. Two protocol references
-in the SnakeLab integration page point to the external SnakeLab website;
-those documents were absent from the Ax3l release. Other external links retain
-their release destinations.
+The retrospective uses the December 26 captures from
+`pages/images/neuromancer/` in the main site. The diagram follows the
+accepted scores and fresh baselines for runs 3000, 3062, 3127, 6035,
+6099 and 6167 in the [release data](https://github.com/NadimGhaznavi/ax3l/releases/tag/v3.1.1).
+The arrows show the order of those runs. Other trials occurred in between.
+Use the archived `neuromancer.sql` to check the settings and scores.
 
-To preview with the GitHub Pages Ruby dependencies installed, run from the
-repository root:
+To regenerate the diagram from the repository root, choose a fresh output
+path and review the result before replacing `pages/images/neuromancer/two-paths.svg`
+in this archive.
 
 ```sh
-github-pages build --source pages/ver3.x --destination tmp/archived-site/ver3.x
-python3 -m http.server 8000 --directory tmp/archived-site
+python3 -B .agents/skills/bmforge-graphics/scripts/compose.py \
+  diagrams/neuromancer.en.svg --project "Ax3l 3.x" \
+  --logo pages/ver3.x/pages/images/ax3l-mark.png --output tmp/two-paths.svg
 ```
-
-Open `http://localhost:8000/ver3.x/`. The archive should also work when served
-alone this way, without any files from the current website.

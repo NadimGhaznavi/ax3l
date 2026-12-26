@@ -1,10 +1,8 @@
 ---
 title: OS Setup
-author_profile: true
+translation_key: ax3l-v3-os-setup
 layout: single
 ---
-
-![Ax3l]({{ '/pages/images/ax3l.png' | relative_url }})
 
 ## Prerequisites
 

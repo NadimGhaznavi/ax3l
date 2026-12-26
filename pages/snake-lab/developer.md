@@ -1,7 +1,10 @@
 ---
 title: Developer Integration
-author_profile: true
 layout: single
+lang: en
+locale: en-US
+language_name: English
+translation_key: ax3l-snake-lab-developer
 ---
 
 SnakeLab exposes three ZeroMQ interfaces for downstream systems. Install
@@ -9,8 +12,8 @@ SnakeLab exposes three ZeroMQ interfaces for downstream systems. Install
 
 | Interface | Default endpoint | Client socket | Reference |
 | --- | --- | --- | --- |
-| Control | `tcp://wintermute:41970` | `REQ` | [Control protocol](/pages/control-protocol.html) |
-| Events | `tcp://wintermute:41972` | `SUB` | [Event protocol](/pages/event-protocol.html) |
+| Control | `tcp://wintermute:41970` | `REQ` | [Control protocol](https://snakelabserver.osoyalce.com/pages/control-protocol.html) |
+| Events | `tcp://wintermute:41972` | `SUB` | [Event protocol](https://snakelabserver.osoyalce.com/pages/event-protocol.html) |
 | Telemetry | `tcp://wintermute:41971` | `SUB` | [Live telemetry](#live-telemetry) |
 
 1. Establish an event subscription before submitting work.
@@ -130,3 +133,5 @@ sudo systemctl start snake-lab.service
 To run the optional MariaDB integration test, set `SNAKELAB_TEST_DB_SOCKET` to
 an isolated test server's Unix socket. The test uses passwordless root access
 and creates and drops a randomly named test database.
+
+[Documentation index]({{ '/' | relative_url }})

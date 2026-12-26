@@ -1,19 +1,21 @@
 ---
 title: Architecture
-author_profile: true
-classes: wide
 layout: single
+lang: en
+locale: en-US
+language_name: English
+translation_key: ax3l-architecture
 ---
-
-![Ax3l Logo](/pages/images/ax3l.png)
 
 The Ax3l Project runs on [Debian Linux](https://debian.org) and uses [systemd](https://systemd.io/) to manage its services.
 
-The architecture separates experimental orchestration, LLM inference, reinforcement learning, data persistence and reporting.
+The Ax3l server asks LlamaSrv for a proposal, sends a training run to Snake Lab
+and saves the experiment in MariaDB. The reporting server reads the results
+and requests game replays. The watchdog monitors both Ax3l services.
 
-![Ax3l Architecture](/pages/images/architecture.svg)
+[![The watchdog supervises both servers. Only the Ax3l server requests inference. Both servers use Snake Lab and MariaDB.]({{ '/pages/images/architecture.svg' | relative_url }})]({{ '/pages/images/architecture.svg' | relative_url }})
 
----
+[Full-size diagram]({{ '/pages/images/architecture.svg' | relative_url }}) · [Service management](#service-management) · [Reporting server](#reporting-server)
 
 ## System Components
 
@@ -26,8 +28,6 @@ The architecture separates experimental orchestration, LLM inference, reinforcem
 | Reporting Server | Experiment visualization and reporting |
 | Watchdog | Service monitoring and recovery |
 
----
-
 ## Ax3l Server
 
 The Ax3l Server orchestrates the experimental process.
@@ -39,9 +39,7 @@ The Ax3l Server orchestrates the experimental process.
 - Manages the golden configuration and seed rotation.
 - Persists experimental state and records events.
 
-See [Runtime Behaviour](/pages/runtime-behaviour) for details of the experimental process.
-
----
+See [Runtime Behaviour]({{ '/pages/runtime-behaviour/' | relative_url }}) for details of the experimental process.
 
 ## LlamaSrv
 
@@ -50,8 +48,6 @@ See [Runtime Behaviour](/pages/runtime-behaviour) for details of the experimenta
 Ax3l uses [Qwen 3.5 9B](https://huggingface.co/Qwen/Qwen3.5-9B), an open-weight language model developed by Alibaba.
 
 Model provisioning, inference configuration and service management are the responsibility of LlamaSrv.
-
----
 
 ## Snake Lab Server
 
@@ -65,8 +61,6 @@ The [Snake Lab Server](https://snakelabserver.osoyalce.com) provides the reinfor
 
 The Snake Lab Server operates independently of Ax3l.
 
----
-
 ## MariaDB
 
 [MariaDB](https://mariadb.org/) provides persistent storage for the experimental environment.
@@ -77,8 +71,6 @@ The Snake Lab Server operates independently of Ax3l.
 | Snake Lab | Simulation configurations, training data and simulation results |
 
 Persistent experimental state allows Ax3l to resume its work following a service restart or system interruption.
-
----
 
 ## Reporting Server
 
@@ -96,9 +88,7 @@ The Reporting Server reads experimental and simulation data from MariaDB and ret
 
 Reporting operates independently of the experimental decision-making process.
 
-See [Project Screenshots](/pages/gallery).
-
----
+See [Project Screenshots]({{ '/pages/gallery/' | relative_url }}).
 
 ## Watchdog
 
@@ -107,8 +97,6 @@ The Watchdog monitors the Ax3l Server and Reporting Server and restarts failed s
 Services are checked every 10 seconds. Recovery attempts are recorded in the systemd journal.
 
 LlamaSrv and Snake Lab Server are managed independently.
-
----
 
 ## Service Management
 
@@ -122,8 +110,6 @@ Ax3l manages three systemd services:
 
 Services start in the order listed above and stop in reverse order.
 
-See [Project Scripts](/pages/scripts) for service management commands.
+See [Project Scripts]({{ '/pages/scripts/' | relative_url }}) for service management commands.
 
----
-
-[Back](/)
+[Documentation index]({{ '/' | relative_url }})

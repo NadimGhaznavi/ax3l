@@ -23,6 +23,35 @@ permission for each file. Pause for material scope expansions, new dependencies
 or unapproved architectural choices. Implementation approval is separate from
 permission to commit, push, release or deploy.
 
+## Check upstream ownership
+
+Before designing a fix or filling a missing capability, ask which project
+owns the behaviour. Compare the affected scenario and the consumer's inputs
+with the contract for the version in use. If the consumer violates a clear
+rule, correct it locally within the approved scope.
+
+If the evidence points to a defect or gap in BMForge, BMTheme or another
+project we own, **stop the affected task before any local workaround**.
+If ownership is uncertain, stop and bring the uncertainty to the architect.
+Report the affected goal, likely owner, version if known, expected and
+observed behaviour, and the smallest safe example or check. Explain the
+impact and what remains uncertain. Keep private data out.
+
+Wait for explicit authorization to open a GitHub issue in the owning
+repository and to work on the fix there. Issue creation alone does not
+authorize a fix or unblock the consumer. Once the upstream correction is
+available and the owner approves adoption, resume in the consumer, apply
+the approved change and rerun the original scenario. Report the version
+actually tested and the result.
+
+## Enterprise IT services
+
+When an application needs infrastructure, including HTTPS without a database,
+use the project's approved skill from [BMOps](https://github.com/NadimGhaznavi/bmops).
+BMOps operates the infrastructure and owns the service catalogue and procedures.
+If the skill or service is missing or its ownership is unclear, stop and
+[report the gap](#check-upstream-ownership). Verify the outcome in the application.
+
 ## Required behaviour
 
 1. **Implement only requested capability.** Reuse the chosen patterns and the project's existing conventions. Do not add generic frameworks, brokers, caches, background supervisors, feature switches, or other infrastructure without a concrete requirement.
@@ -49,7 +78,29 @@ permission to commit, push, release or deploy.
 
 A health check reports actual application state; it is not a mandate to build a self-healing system. Follow [Application Health Checks]({{ site.baseurl }}{% link pages/health-checks.md %}): one existing interface, no monitoring background workers, and no direct CMDB-to-MariaDB probe. Security at exposed boundaries is mandatory where applicable, but redundant internal validation is not security.
 
-Every new project must also satisfy the [Installation Lifecycle contract]({{ site.baseurl }}{% link pages/component-installation.md %}): install, upgrade and uninstall must work for the application's actual distribution topology. A successful install leaves a readable version/ownership record under its application-owned `/opt/prod` directory. Bootstrapped deployment stubs are **not proof** that the app can be installed.
+Complete the lifecycle for each supported distribution before release.
+Use [Installation]({{ site.baseurl }}{% link pages/component-installation.md %})
+for native install, upgrade and uninstall. Record the last successfully
+installed version and ownership under the native application's `BASE_DIR`.
+Use [Containerization]({{ site.baseurl }}{% link pages/component-containerization.md %})
+for the project publisher. Request image publication through BMOps.
+Preserve databases, grants and volumes on removal.
+The orchestrator owns workload rollout. Both distributions use the
+[credentials contract]({{ site.baseurl }}{% link pages/component-credentials.md %}).
+Ordinary removal retains credentials. Confirmed decommission revokes
+only owned non-database credentials last. Test the actual lifecycle before claiming readiness.
+
+## Review one scenario at a time
+
+Use our Unified Process from the first conversation. Each skill carries
+the orientation in `references/usdp.md` and linked topics in `references/usdp/`.
+Trace the decision under discussion through the project's own artifacts.
+Use the local
+`bmforge-up-docs` skill for the project review when selected.
+Keep the affected use case, analysis, design, project links
+and test evidence current in the same authorized iteration. Show the architect
+where observed behaviour differs from the agreed outcome. Treat inferred
+requirements as proposals until the architect confirms them.
 
 ## Scope gate for Codex
 

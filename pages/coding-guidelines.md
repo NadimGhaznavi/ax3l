@@ -1,10 +1,13 @@
 ---
 title: Coding Guidelines
-author_profile: true
 layout: single
+lang: en
+locale: en-US
+language_name: English
+translation_key: ax3l-coding-guidelines
 ---
 
-[Architecture](/pages/architecture.html) · [Runtime behaviour](/pages/runtime-behaviour.html)
+[Architecture]({{ '/pages/architecture/' | relative_url }}) · [Runtime behaviour]({{ '/pages/runtime-behaviour/' | relative_url }})
 
 Ax3l should be easy to navigate, understand, and maintain. Each component
 should have a clear responsibility, an obvious home, and a defined interface.
@@ -201,7 +204,7 @@ checkout must also be included in the installed application.
 
 Run the tests relevant to the change. Use a real, disposable MariaDB test
 database for database development and integration checks. See the
-[test instructions](../README.md#tests) for credentials and opt-in settings.
+[test instructions](https://github.com/NadimGhaznavi/ax3l#tests) for credentials and opt-in settings.
 For changes to layer boundaries, verify contracts such as transaction atomicity,
 rollback, resource cleanup, error translation, and use of shared interfaces.
 Check entry points and asset loading when converting a module into a package.
@@ -216,3 +219,5 @@ Update `CHANGELOG.md` when making changes. Start each release section, including
 entries beneath the summary using the applicable Keep a Changelog headings:
 `### Added`, `### Removed`, `### Changed`, `### Fixed`, `### Deprecated`, and
 `### Security`. Omit empty categories.
+
+[Documentation index]({{ '/' | relative_url }})

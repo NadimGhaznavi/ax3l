@@ -9,6 +9,38 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [5.3.0] - 2026-12-26 @ 06:43
+
+### Summary
+
+The redesigned Ax3l site puts live scores, training results and the
+experiment guides within reach from the homepage. The dashboard now
+serves published snapshots through the BMOps K3s origin.
+
+### Changed
+
+- Switch the current documentation to the Bear & Moose theme, group
+  guides by task and keep the 3.x site on its original theme. Restrict
+  manual Pages builds to the main branch.
+- Retire the application Caddy template. Record the BMOps assignment
+  and UC-04 byte checks across publication and cutover.
+
+### Added
+
+- Illustrate the Snake experiment and show the connections between
+  Ax3l services in a full-size architecture diagram.
+- Pin the BMForge manager and 11 project skills at v0.39.4, alongside
+  BMOps v0.2.5 and BMUml 1.2.0.
+- Track new and resumed tasks with DevLog and add guidance for GitHub
+  Pages and static graphics.
+- Document UC-04, its publisher, failure behavior and Wintermute baseline.
+
+### Fixed
+
+- Restore missing gallery images and guide links. Explain how a tied
+  score changes the accepted configuration and counts toward seed rotation.
+- Remove the installer fixture's copy of the retired synthetic configuration directory. Exercise configuration creation by the installer.
+
 ## [5.2.5] - 2026-12-17 @ 04:34
 
 ### Summary

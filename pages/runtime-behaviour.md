@@ -1,15 +1,15 @@
 ---
 title: Runtime Behaviour
-author_profile: true
-classes: wide
 layout: single
+lang: en
+locale: en-US
+language_name: English
+translation_key: ax3l-runtime-behaviour
 ---
-
-![Ax3l Logo](/pages/images/ax3l.png)
 
 Ax3l operates continuously, conducting a series of experiments aimed at improving the performance of the Snake Lab AI. Each simulation consists of 1,500 training episodes.
 
----
+[Simulation views](#simulation-views) · [Golden configuration](#golden-configuration) · [Seed rotation](#seed-rotation) · [Earlier experiment](#evolution-of-the-experiment)
 
 ## The Experimental Cycle
 
@@ -27,8 +27,6 @@ Ax3l then begins its experimental cycle:
 8. Repeat.
 
 Each experiment begins with the current golden configuration. The LLM may modify multiple parameters within the active view.
-
----
 
 ## Simulation Views
 
@@ -49,29 +47,27 @@ Some parameters are shared between views. Each experiment is conducted independe
 
 Examines the relationship between reward signals and the behaviour of the Snake Lab AI.
 
-![Reward Signals](/pages/images/reward-signals.png)
+![Reward Signals]({{ '/pages/images/reward-signals.png' | relative_url }})
 
 ### Architecture
 
 Examines the relationship between the neural network architecture and learning performance.
 
-![Architecture](/pages/images/architecture-parms.png)
+![Architecture]({{ '/pages/images/architecture-parms.png' | relative_url }})
 
 ### Training
 
 Examines learning performance and training loss.
 
-![Training](/pages/images/training.png)
+![Training]({{ '/pages/images/training.png' | relative_url }})
 
 ### Exploration
 
 Examines the relationship between the exploration strategy and learning performance.
 
-![Exploration](/pages/images/exploration.png)
+![Exploration]({{ '/pages/images/exploration.png' | relative_url }})
 
 Simulation comparison images use orange to represent the reference simulation and blue to represent the candidate simulation. Score percentiles and aggregated metrics are calculated over consecutive windows of 150 episodes.
-
----
 
 ## Selection and Evaluation
 
@@ -88,8 +84,6 @@ If the active view produced the current golden configuration, its winning hypoth
 
 Duplicate configurations are rejected before a simulation is submitted.
 
----
-
 ## Golden Configuration
 
 The high score achieved during a simulation determines whether the candidate configuration replaces the golden configuration.
@@ -97,12 +91,10 @@ The high score achieved during a simulation determines whether the candidate con
 | Candidate High Score | Outcome |
 | :--- | :--- |
 | Higher than golden | Promote candidate and reset the seed rotation counter |
-| Equal to golden | Retain golden and increment the counter |
+| Equal to golden | Promote candidate and increment the counter |
 | Lower than golden | Retain golden and increment the counter |
 
 The golden configuration provides the starting point for subsequent experiments.
-
----
 
 ## Seed Rotation
 
@@ -118,14 +110,30 @@ After 16 consecutive simulations without an improvement in the high score:
 
 Seed rotation does not modify any other configuration parameters. The new baseline becomes the golden configuration regardless of its high score.
 
----
-
 ## Experiment Persistence
 
 The experimental state is saved to the database, allowing Ax3l to resume an experiment following a service restart or system interruption.
 
 Simulation results, hypotheses, observations, LLM conversations, configuration changes and performance metrics are retained for analysis.
 
----
+## Evolution of the experiment
 
-[Back](/)
+In the [first iteration]({{ '/ver3.x/' | relative_url }}), the language model
+established a baseline within 500 simulations. Scores then plateaued.
+The second iteration gives the model plots as well as text, and lets it
+change several related settings to test one hypothesis.
+
+| Feature | First Iteration | Second Iteration |
+| :--- | :--- | :--- |
+| LLM | Qwen 3.5 4B | Qwen 3.5 9B |
+| Simulation feedback | Text only | Text and images |
+| Experimental perspective | Individual parameters and predefined parameter groups | Four complementary simulation views |
+| Tuning methodology | Round-robin | Randomized view order |
+| Parameter selection | Individual parameters, with grouped tuning of epsilon and food reward values | Multiple related parameters within each view |
+| Configuration space | Limited set of tunable parameters | Expanded set of tunable parameters |
+| Experimental methodology | Parameter-driven optimization | Hypothesis-driven experimentation |
+
+[Watch Ax3l Live]({{ '/live/' | relative_url }}){: .btn}
+[Explore the architecture]({{ '/pages/architecture/' | relative_url }}){: .btn}
+
+[Documentation index]({{ '/' | relative_url }})

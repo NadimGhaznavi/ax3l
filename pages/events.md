@@ -1,11 +1,11 @@
 ---
 title: Events
-author_profile: true
-classes: wide
 layout: single
+lang: en
+locale: en-US
+language_name: English
+translation_key: ax3l-events
 ---
-
-# Events
 
 The source of truth is `ax3l/constants/DEventCategory.py`. Each category extends
 `EventCategory` and defines its stored `CATEGORY`, event-name constants, and
@@ -92,3 +92,5 @@ is saved. Incomplete tool calls are retained for diagnosis and never executed.
 Its message is the supplied reason, for example `Parameter x: 2 > 4`.
 The event references the configuration's run through `process_id` and can link
 to the originating event through `parent_event_id`.
+
+[Documentation index]({{ '/' | relative_url }})

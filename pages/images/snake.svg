@@ -1,0 +1,93 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 1200 350" role="img" aria-labelledby="name description">
+  <title id="name">One move closer</title>
+  <desc id="description">An orange snake winds across a dark tiled board toward a blue apple.</desc>
+  <defs>
+    <pattern id="board" width="80" height="40" patternUnits="userSpaceOnUse" y="8">
+      <path d="M0 20 40 0 80 20 40 40Z" fill="#141c27" stroke="#273443" stroke-width="1.5"/>
+      <path d="M-3 20h6M77 20h6" stroke="#60778b" stroke-width="2"/>
+    </pattern>
+    <radialGradient id="fade">
+      <stop offset=".48" stop-color="white"/>
+      <stop offset="1" stop-color="white" stop-opacity="0"/>
+    </radialGradient>
+    <mask id="edge">
+      <ellipse cx="600" cy="175" rx="610" ry="176" fill="url(#fade)"/>
+    </mask>
+    <linearGradient id="scale" x2="0" y2="1">
+      <stop stop-color="#ffd476"/>
+      <stop offset="1" stop-color="#ff8500"/>
+    </linearGradient>
+    <linearGradient id="fruit" x2=".3" y2="1">
+      <stop stop-color="#b0f6ff"/>
+      <stop offset=".5" stop-color="#41dafa"/>
+      <stop offset="1" stop-color="#087494"/>
+    </linearGradient>
+    <g id="block" stroke="#351908" stroke-width="1.5" stroke-linejoin="round">
+      <path d="M-38 0v26L0 45l38-19V0Z" fill="#a34111"/>
+      <path d="M0 19v26l38-19V0Z" fill="#e66500"/>
+      <path d="M-38 0 0-19 38 0 0 19Z" fill="url(#scale)"/>
+      <path d="M-33 0 0-16 24-4" stroke="#ffe6ac" stroke-width="2" fill="none"/>
+    </g>
+    <path id="spark" d="M0-14 3-3 12 0 3 3 0 14-3 3-12 0-3-3Z" fill="#fff0c1"/>
+    <path id="tile" d="M-38 0 0-19 38 0 0 19Z"/>
+  </defs>
+  <rect width="1200" height="350" fill="url(#board)" mask="url(#edge)"/>
+  <g fill="#344553" opacity=".5">
+    <use xlink:href="#tile" x="320" y="108"/>
+    <use xlink:href="#tile" x="400" y="268"/>
+    <use xlink:href="#tile" x="800" y="68"/>
+    <use xlink:href="#tile" x="1000" y="208"/>
+    <use xlink:href="#tile" x="920" y="248"/>
+  </g>
+  <path d="M80 168 280 268 560 128 680 188 520 268 640 328 960 168" fill="none" stroke="#06090e" stroke-width="31" opacity=".8"/>
+  <g id="body">
+    <use xlink:href="#block" transform="translate(80 148) scale(.35)"/>
+    <use xlink:href="#block" transform="translate(120 160) scale(.52)"/>
+    <use xlink:href="#block" transform="translate(160 174) scale(.69)"/>
+    <use xlink:href="#block" transform="translate(200 186) scale(.86)"/>
+    <use xlink:href="#block" x="240" y="200"/>
+    <use xlink:href="#block" x="560" y="80"/>
+    <use xlink:href="#block" x="520" y="100"/>
+    <use xlink:href="#block" x="480" y="120"/>
+    <use xlink:href="#block" x="440" y="140"/>
+    <use xlink:href="#block" x="400" y="160"/>
+    <use xlink:href="#block" x="360" y="180"/>
+    <use xlink:href="#block" x="320" y="200"/>
+    <use xlink:href="#block" x="280" y="220"/>
+    <use xlink:href="#block" x="600" y="100"/>
+    <use xlink:href="#block" x="640" y="120"/>
+    <use xlink:href="#block" x="680" y="140"/>
+    <use xlink:href="#block" x="640" y="160"/>
+    <use xlink:href="#block" x="600" y="180"/>
+    <use xlink:href="#block" x="560" y="200"/>
+    <use xlink:href="#block" x="520" y="220"/>
+    <use xlink:href="#block" x="560" y="240"/>
+    <use xlink:href="#block" x="600" y="260"/>
+    <use xlink:href="#block" x="920" y="140"/>
+    <use xlink:href="#block" x="880" y="160"/>
+    <use xlink:href="#block" x="840" y="180"/>
+    <use xlink:href="#block" x="800" y="200"/>
+    <use xlink:href="#block" x="760" y="220"/>
+    <use xlink:href="#block" x="720" y="240"/>
+    <use xlink:href="#block" x="680" y="260"/>
+    <use xlink:href="#block" x="640" y="280"/>
+  </g>
+  <g transform="translate(960 117)">
+    <path d="M32 16 65 0m-13 6 8-13m-8 13 15 1" fill="none" stroke="#fc7257" stroke-width="4" stroke-linecap="round"/>
+    <use xlink:href="#block" transform="scale(1.18)"/>
+    <g fill="#15151d" stroke="#fff1bc" stroke-width="3">
+      <circle cx="-6" cy="-9" r="8"/><circle cx="20" cy="4" r="8"/>
+    </g>
+    <g fill="white"><circle cx="-4" cy="-11" r="2"/><circle cx="22" cy="2" r="2"/></g>
+  </g>
+  <g transform="translate(1080 78)">
+    <ellipse rx="32" ry="10" cy="48" fill="#09121c"/>
+    <path d="M0-17c-32-16-47 9-34 37 10 23 21 16 34 16s24 7 34-16C47-8 32-33 0-17Z" fill="url(#fruit)"/>
+    <path d="M-24 2q0-12 12-12" fill="none" stroke="#e8fcff" stroke-width="5" stroke-linecap="round"/>
+    <path d="M0-14q1-15-7-25" fill="none" stroke="#fbd592" stroke-width="5"/>
+    <path d="M3-25q0-21 29-20Q29-25 3-25" fill="#50dec6"/>
+    <use xlink:href="#spark" x="55" y="-6"/>
+    <use xlink:href="#spark" transform="translate(-54 -36) scale(.6)"/>
+    <use xlink:href="#spark" transform="translate(36 41) scale(.4)"/>
+  </g>
+</svg>

@@ -1,8 +1,10 @@
 ---
 title: LLM Security Architecture
-author_profile: true
-classes: wide
 layout: single
+lang: en
+locale: en-US
+language_name: English
+translation_key: ax3l-llm-security
 ---
 
 The LLM is sandboxed.
@@ -17,6 +19,4 @@ tools to the LLM. Ax3l controls the available operations and validates their inp
 at the interface boundary. Contract and type violations fail immediately with
 clear errors.
 
----
-
-[Back](/)
+[Documentation index]({{ '/' | relative_url }})

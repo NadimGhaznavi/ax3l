@@ -1,89 +1,37 @@
 ---
-title: The Ax3l Project
-author_profile: true
+title: Can one AI help another play Snake?
 layout: single
+lang: en
+locale: en-US
+language_name: English
+translation_key: ax3l-home
+permalink: /
 ---
 
-![Ax3l Logo](/pages/images/ax3l.png)
+One agent plays Snake. A second studies the games and suggests how to train the player.
+Ax3l runs each experiment, compares high scores and gives the results back to the
+local language model for its next attempt.
 
-The **Ax3l Project** explores a fundamental question:
+[Watch Ax3l Live]({{ '/live/' | relative_url }}){: .btn}
+[How it works]({{ '/pages/runtime-behaviour/' | relative_url }}){: .btn}
 
-*"Can an AI autonomously improve another AI's performance by systematically tuning its model and training environment?"*
+![An orange snake winds across the board toward a blue apple.]({{ '/pages/images/snake.svg' | relative_url }})
 
-The project uses [Qwen 3.5 9B](https://huggingface.co/Qwen/Qwen3.5-9B), a relatively small, locally hosted large language model (LLM), to conduct an ongoing series of reinforcement learning experiments.
+## Inside the experiment
 
----
+What happens if the snake earns a larger reward for moving closer to food?
+[Qwen 3.5 9B](https://huggingface.co/Qwen/Qwen3.5-9B) can propose a change,
+then study the scores and plots from [Snake Lab](https://snakelabserver.osoyalce.com).
+A tie or a higher score makes the new settings the starting point for the next experiment.
 
-## The Experimental Environment
+- [Simulation views]({{ '/pages/runtime-behaviour/' | relative_url }}#simulation-views) · See what the model learns from rewards, architecture, training and exploration.
+- [Gallery]({{ '/pages/gallery/' | relative_url }}) · Read the plots and compare record runs.
+- [First experiment]({{ '/ver3.x/' | relative_url }}) · Visit the original 3.x site.
 
-The [Snake Lab Server](https://snakelabserver.osoyalce.com) provides the experimental environment. It houses a reinforcement learning agent that learns to play the classic game of Snake.
+## Project guides
 
-The server accepts a configuration defining the neural network's hyperparameters, training settings, reward signals and exploration strategy. It runs a training simulation and stores the resulting performance metrics in a database.
+**Run Ax3l** · [Environment setup]({{ '/pages/env-setup/' | relative_url }}) · [Debian setup]({{ '/pages/os-setup/' | relative_url }}) · [Service scripts]({{ '/pages/scripts/' | relative_url }})
 
-The two AI systems serve distinct roles:
+**Explore the system** · [Architecture]({{ '/pages/architecture/' | relative_url }}) · [LLM security]({{ '/pages/llm-security/' | relative_url }}) · [Event log]({{ '/pages/events/' | relative_url }})
 
-- **Snake Lab AI:** Learns to play Snake through reinforcement learning.
-- **Ax3l LLM:** Conducts experiments to improve the Snake Lab AI's performance.
-
-Rather than learning to play the game itself, the Ax3l LLM investigates which configurations enable the Snake Lab AI to learn more effectively.
-
----
-
-## The Experimental Process
-
-Ax3l presents the LLM with four complementary views (model, training, exploration, and rewards) of the experimental environment and simulation results. These views combine text and visual data and are presented in a randomized order.
-
-The LLM evaluates the results of the previous simulation against its hypotheses. It then formulates new hypotheses and proposes changes to the configuration for the next simulation.
-
-The experimental cycle consists of:
-
-1. **Evaluate:** Examine the results of the previous simulation and determine whether they support the hypotheses.
-2. **Hypothesize:** Formulate new hypotheses about how performance might be improved.
-3. **Configure:** Select hyperparameter values to test those hypotheses.
-4. **Validate:** Validate the proposed configuration.
-5. **Simulate:** Submit the configuration to the Snake Lab Server and run a new training simulation.
-6. **Compare:** Compare the simulation results against the current accepted configuration.
-7. **Repeat:** Use the accumulated experimental observations to inform subsequent experiments.
-
-The high score achieved during a simulation serves as the primary optimization metric. Random seed rotation provides opportunities to explore different training conditions and reduces the risk of optimizing exclusively for a particular seed.
-
-The experimental cycle operates autonomously, allowing the LLM to systematically explore the configuration space without any human intervention; the LLM is cast in the role of a scientist conducting experiments and the human is cast in the role of an observer.
-
----
-
-## Evolution of the Experiment
-
-This is the second iteration of the Ax3l experimental framework. The [first iteration](/ver3.x/) demonstrated that an LLM could tune the Snake Lab AI's configuration. However, after establishing a baseline performance within the first 500 simulations, the LLM was unable to improve the Snake Lab AI's performance in any meaningful way.
-
-The second iteration introduces several fundamental changes to the experimental framework.
-
-| Feature | First Iteration | Second Iteration |
-| :--- | :--- | :--- |
-| LLM | Qwen 3.5 4B | Qwen 3.5 9B |
-| Simulation feedback | Text only | Text and images |
-| Experimental perspective | Individual parameters and predefined parameter groups | Four complementary simulation views |
-| Tuning methodology | Round-robin | Randomized view order |
-| Parameter selection | Individual parameters, with grouped tuning of epsilon and food reward values | Multiple related parameters within each view |
-| Configuration space | Limited set of tunable parameters | Expanded set of tunable parameters |
-| Experimental methodology | Parameter-driven optimization | Hypothesis-driven experimentation |
-
-The second iteration is designed to provide the LLM with a more holistic view of the experimental environment, greater flexibility in exploring the configuration space, and additional tunable Snake AI parameters.
-
-The fundamental research question remains unchanged: can an LLM autonomously improve the performance of a reinforcement learning system?
-
----
-
-## Project Documentation
-
-- [Ax3l Live](/live)
-- [Environment Setup](/pages/env-setup)
-- [Architecture](/pages/architecture)
-- [Runtime Behaviour](/pages/runtime-behaviour)
-- [Simulation Views](/pages/simulation-views)
-- [Project Scripts](/pages/scripts)
-- [LLM Security Architecture](/pages/llm-security)
-- [Project Screenshots](/pages/gallery)
-- [Ax3l on GitHub](https://github.com/NadimGhaznavi/ax3l)
-
-
-
+**Develop** · [Snake Lab integration]({{ '/pages/snake-lab/developer/' | relative_url }}) · [Coding guidelines]({{ '/pages/coding-guidelines/' | relative_url }}) · [Source on GitHub](https://github.com/NadimGhaznavi/ax3l)

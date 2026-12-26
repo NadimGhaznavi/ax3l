@@ -1,17 +1,20 @@
 ---
 title: Gallery
-author_profile: true
-classes: wide
 layout: single
+lang: en
+locale: en-US
+language_name: English
+translation_key: ax3l-gallery
 ---
 
-Screenshots of the reporting dashboard and simulation results. The plots are not very rich as the simulation was started less than 24 hours before this page was created. They will be updated as the simulation progresses.
+These screenshots show the first day of an experiment. Open any image at full size
+or visit [Ax3l Live]({{ '/live/' | relative_url }}) for the latest results.
+
+[Dashboard](#reporting-dashboard) · [Scores](#score-distribution-plot) · [Golden configurations](#golden-configurations) · [Simulation metrics](#simulation-metrics)
 
 ## Reporting dashboard
 
-The reporting dashboard is long, so the screenshots below show the different sections separately.
-
-The current experiment, high-score board, report links, and event log.
+The reporting server shows the active experiment, its settings and the event log.
 
 ### Title
 
@@ -29,7 +32,7 @@ The current experiment, high-score board, report links, and event log.
 
 The animation shows the latest cumulative score distributions in up to 10 frames. Checkpoints start 50 simulations apart and the gap doubles every 10 checkpoints. The final frame includes all simulations, even between checkpoints. On the live dashboard, you can zoom and hover over bars to inspect the counts.
 
-[![Score distribution plot]({{ '/pages/images/score-distribution-plot.png' | relative_url }})]({{ '/pages/images/score-distribution-plot.png' | relative_url }})
+[![Score distribution plot]({{ '/pages/images/report-server-score-distribution.png' | relative_url }})]({{ '/pages/images/report-server-score-distribution.png' | relative_url }})
 
 ## Experiment High Scores
 
@@ -37,11 +40,11 @@ The animation shows the latest cumulative score distributions in up to 10 frames
 
 ## Golden Configurations
 
-If *show reasoning* is enabled, then the reason column would be populated with links for each configuration that show the LLMs reasoning. It is currently disabled for perfomance reasons.
+Each row identifies a configuration accepted during the experiment. When
+*show reasoning* is enabled, the reason column links to the model's explanation.
+This run had the option turned off.
 
-Showing the reasoning is useful for troubleshooting and for additional insight into the LLMs decision making process.
-
-[![Golden configurations]({{ '/pages/images/golden-configurations.png' | relative_url }})]({{ '/pages/images/golden-configurations.png' | relative_url }})
+[![Golden configurations]({{ '/pages/images/report-server-golden-configs.png' | relative_url }})]({{ '/pages/images/report-server-golden-configs.png' | relative_url }})
 
 ## Simulation Metrics
 
@@ -49,7 +52,7 @@ This is another longer page. The screenshots below show the different sections s
 
 ### Title and Introduction
 
-[![Simulation metrics title and introduction section]({{ '/pages/images/simulation-metrics-title-introduction.png' | relative_url }})]({{ '/pages/images/simulation-metrics-title-introduction.png' | relative_url }})
+[![Simulation metrics title and introduction section]({{ '/pages/images/simulation-metrics-title.png' | relative_url }})]({{ '/pages/images/simulation-metrics-title.png' | relative_url }})
 
 ### Simulation Runtime and Steps per Simulation
 
@@ -59,6 +62,4 @@ This is another longer page. The screenshots below show the different sections s
 
 [![Simulation metrics steps per second section]({{ '/pages/images/simulation-metrics-plot2.png' | relative_url }})]({{ '/pages/images/simulation-metrics-plot2.png' | relative_url }})
 
----
-
-[Back](/)
+[Documentation index]({{ '/' | relative_url }})

@@ -38,7 +38,7 @@ share a nonblocking filesystem lock under `/srv/ax3llive`; a second publication
 request exits without queueing. Failures are silent and return a nonzero exit
 status. The previous published snapshot remains available.
 
-Caddy serves `https://ax3llive.osoyalce.com/dashboard.json` for the
+The BMOps origin serves `https://ax3llive.osoyalce.com/dashboard.json` for the
 [Ax3l Live page](/live). Its version 1 payload includes the six statistics,
 `exported_at` in UTC, the best completed record's game, the newest-first record
 history, and relative URLs for Plotly data and its JavaScript bundle. Record
@@ -55,6 +55,6 @@ page is visible and supports manual refresh. The publication timestamp stays
 unchanged after a failed export. No scheduled publisher is needed.
 
 Install or upgrade the application to deploy the new publisher and service
-write permissions. Deploy the repository's Caddy configuration to enable
-revalidation of `dashboard.json`; publish the GitHub Pages changes through the
-normal website release process.
+write permissions. BMOps mounts /srv/ax3llive read-only in K3s.
+Request route changes under ax3l/prod. Verify revalidation on dashboard.json
+and golden.json. Publish website changes through the normal Pages release.

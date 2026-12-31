@@ -21,6 +21,7 @@ publishes its simulation contract on the server site.
 
 ### Changed
 
+- Rename the sidebar link on the current and 3.x sites from “My Website” to “Bear & Moose” and keep its destination unchanged.
 - Linked to the [Snake Lab 4.x guides](https://snakelabserver.osoyalce.com/ver4.x/)
   and removed the duplicate pages, viewer and import script from Ax3l.
 

@@ -9,6 +9,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [5.4.2] - 2026-12-31 @ 15:48
+
 ### Summary
 
 Ax3l owns the experiment evaluation and token budget. Snake Lab
@@ -21,6 +23,7 @@ publishes its simulation contract on the server site.
 
 ### Changed
 
+- Rename the sidebar link on the current and 3.x sites from “My Website” to “Bear & Moose” and keep its destination unchanged.
 - Linked to the [Snake Lab 4.x guides](https://snakelabserver.osoyalce.com/ver4.x/)
   and removed the duplicate pages, viewer and import script from Ax3l.
 

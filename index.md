@@ -35,4 +35,4 @@ A tie or a higher score makes the new settings the starting point for the next e
 
 **Explore the system** · [Architecture]({{ '/pages/architecture/' | relative_url }}) · [LLM security]({{ '/pages/llm-security/' | relative_url }}) · [Event log]({{ '/pages/events/' | relative_url }})
 
-**Develop** · [Snake Lab integration]({{ '/pages/snake-lab/developer/' | relative_url }}) · [Coding guidelines]({{ '/pages/coding-guidelines/' | relative_url }}) · [Source on GitHub](https://github.com/NadimGhaznavi/ax3l)
+**Develop** · [Snake Lab 4.x design](https://snakelabserver.osoyalce.com/ver4.x/) · [Snake Lab integration]({{ '/pages/snake-lab/developer/' | relative_url }}) · [Coding guidelines]({{ '/pages/coding-guidelines/' | relative_url }}) · [Source on GitHub](https://github.com/NadimGhaznavi/ax3l)

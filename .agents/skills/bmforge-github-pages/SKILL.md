@@ -37,9 +37,13 @@ Use `references/github-pages-publishing.md` for publication and
 - Retain the shared MyCount endpoint with the project's own site identifier.
   Keep hostname, baseurl, repository and logo consistent; exclude the actual
   application source and tooling directories from the site output.
+- Keep `docs/up` and `docs/references` outside the site output. For approved
+  public project views, follow the UP skill's browser instructions and
+  [check the artifact](references/github-pages-publishing.md#project-model)
+  before upload. Keep the ordinary workflow for sites without public views.
 - Keep Jekyll builds on GitHub using the bundled workflow. Do not add a
   Gemfile, local Jekyll requirement or generated `_site/` files. Follow the
   publishing guide for Pages settings, custom domain, CNAME and HTTPS.
-- Record `bmforge.github-pages` specification `0.2.0` in the configuration's
+- Record `bmforge.github-pages` specification `0.3.0` in the configuration's
   source comment. Run the specification's file checks and report authorized
   deployment checks separately. Update the application's changelog for the change.

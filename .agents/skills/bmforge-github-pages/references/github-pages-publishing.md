@@ -14,6 +14,21 @@ Copy the [workflow template]({{ '/templates/jekyll-gh-pages.yml' | relative_url 
 
 In the repository's **Settings → Pages**, select **GitHub Actions** as the publishing source. The workflow includes the required permissions, artifact upload, and `github-pages` deployment environment. See [GitHub's custom workflow documentation](https://docs.github.com/en/pages/getting-started-with-github-pages/using-custom-workflows-with-github-pages).
 
+## Project model
+
+For approved public views, use the UP pin's **Browse the project model**
+instructions and `assets/project-model.md`. Adapt the project's build job
+after checkout and before Jekyll. Install only the documentation build
+requirements, then run `python -m bmuml.pages --site` with the reviewed
+files, project name, `--repository "$GITHUB_REPOSITORY"`,
+`--revision "$GITHUB_SHA"` and `--output pages/model`.
+
+Before uploading, compare the generated assets and licenses with
+`_site/pages/model/`. Require the browser page, and fail if Jekyll copied
+`docs/up/` or `docs/references/`. After authorized publication, follow the
+homepage link, navigate to another view and check its source lines and
+commit. Leave local-only builds outside the publishing workflow.
+
 ## Configure the Domain
 
 For a custom subdomain:

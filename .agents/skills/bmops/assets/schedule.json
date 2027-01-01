@@ -1,0 +1,7 @@
+{
+  "job": "refresh",
+  "weekdays": ["sun"],
+  "at": "01:00",
+  "time_zone": "America/Toronto",
+  "approval_revision": "REPLACE_WITH_OFFERED_REVISION"
+}

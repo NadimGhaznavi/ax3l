@@ -5,7 +5,7 @@ locale: en-US
 language_name: English
 translation_key: bmforge-component-dl
 component_id: "bmforge.dl"
-spec_version: "0.4.0"
+spec_version: "0.5.0"
 spec_status: "draft"
 ---
 
@@ -122,11 +122,16 @@ deployment require separate approval.
 2. Complete the full release review and checkpoint on the exact clean
    commit. If approved corrections change the candidate, repeat step 1
    and review the new commit. Record only the final verified pass.
-3. Verify DevLog selects the intended `scripts/new-release.sh`. Run
-   `dl publish "$version" "$codename"` once, appending a requested next
+3. Verify DevLog selects the intended `scripts/new-release.sh`. Keep the
+   owner's codename or the name already issued for this release. If the
+   name is missing, run `/opt/prod/ai/bin/nextrel` once as the release
+   user. This consumes a name. Capture only stdout on exit zero. Expect
+   one word of 1–9 letters. Keep stderr visible. A successful Z remains
+   issued even if a warning reports that the next batch could not load.
+4. Run `dl publish "$version" "$codename"` once, appending a requested next
    branch only when specified. Keep interactive confirmation. The script
    owns its internal merges, release commit, tag and pushes.
-4. Publication records new tags and leaves the timer running. Verify
+5. Publication records new tags and leaves the timer running. Verify
    published refs and DevLog recording separately, then run `dl close "$description"`.
 
 ## Recovery
@@ -135,6 +140,12 @@ Stop on a missing client, failed start or failed operation. Never bypass
 DevLog or repeat a mutation to repair its record. Inspect the checkout,
 commit IDs, task result and relevant refs before reporting what succeeded.
 
+- If Next Rel is missing, fails or returns invalid output, stop before
+  publication. Report the diagnostic and reconcile uncertain issuance
+  with the owner. Never guess a name, edit the queue or draw another
+  name to recover. After cancellation or failure report the version
+  and issued name together. Reuse it for the same release on an approved
+  retry after checking refs and recording state.
 - For an uncertain start or close, check `dl status` and reconcile the
   repository and task ID before taking further action. A failed close
   after publication is a tracking issue. Preserve the published release.
@@ -148,11 +159,11 @@ commit IDs, task result and relevant refs before reporting what succeeded.
 
 ## Approved runtime modules
 
-None. This optional development workflow uses the existing DevLog CLI,
-Git and project release script. It requires no other BMForge skill,
-application import, hook or change to release tooling. The pin records
-the specification version. DevLog installation and configuration remain
-outside skill setup.
+None. The agent uses DevLog, Git and the existing release script.
+AI's installed Next Rel CLI is a development dependency only when
+publication needs a new codename. AI owns the queue, history and
+refills. Skill setup installs neither tool and runs neither command.
+No other BMForge skill, application import or hook is required.
 
 ## Acceptance checks
 
@@ -184,6 +195,11 @@ outside skill setup.
   and with a correction during review. Expect zero, one and two candidate
   commits and pushes respectively. Verify tracking restarts after each,
   only the final clean commit passes, and one close follows verification.
+- Substitute both commands. Verify one Next Rel call after checkpoint
+  success for an unnamed release and none for a supplied name, retry,
+  review or setup. Check the exact version, codename and optional branch
+  at publication. Preserve a Z with a refill warning. Refuse nonzero
+  status even with output, empty output and multiple names.
 - With isolated tracking in disposable checkouts, authorize each operation separately. Verify
   one recorded commit and push, a two-parent merge with unchanged remote
   refs, and one confirmed release with the original arguments and tag.

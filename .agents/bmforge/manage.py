@@ -178,6 +178,7 @@ GRAPHICS_FILES.update({
 UP_FILES = {
     path: "skills/bmforge-up-docs/" + path for path in (
         "agents/openai.yaml", "assets/README.md", "assets/scenario.md", "references/example.md",
+        "assets/requirements-model.txt",
     )
 }
 # Installed path -> repository source. Keep each project pin usable on its own.
@@ -194,7 +195,7 @@ SKILL_FILES = {
         for dest in ("requirements.txt", "scripts/check-cmdb.py", *NATIVE_SCRIPTS)
     },
     "bmforge-credentials": CREDENTIAL_FILES,
-    "bmforge-up-docs": UP_FILES,
+    "bmforge-up-docs": {**UP_FILES, "assets/project-model.md": "pages/project-model.md"},
     "bmforge-checkpoint": {"agents/openai.yaml": "skills/bmforge-checkpoint/agents/openai.yaml"},
     "bmforge-dl": {"agents/openai.yaml": "skills/bmforge-dl/agents/openai.yaml"},
     "bmforge-testing": {

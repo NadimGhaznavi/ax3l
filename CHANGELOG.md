@@ -9,6 +9,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Summary
+
+Ax3l's development tools now include the project model browser templates
+and the updated release procedure. BMOps 0.13.0 lets the
+Ax3l 6.x owner request access to shared development accounting.
+
+### Changed
+
+- Refresh the project manager and all 11 existing skill pins from BMForge
+  0.41.0. The changes cover DevLog, GitHub Pages, the project contract and
+  Unified Process documentation.
+- Update the independent BMOps skill and adoption receipt from 0.2.5 to
+  0.13.0 for catalog protocol 1. Document the dedicated workstation client
+  and the verified inference access procedure for ax3l6/dev.
+
 ## [6.0.2] - 2027-01-01 @ 16:03
 
 ### Summary

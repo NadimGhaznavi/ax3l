@@ -7,6 +7,11 @@ checkout and needs no language model or running Ax3l service.
 
 [Live dashboard](https://ax3l.osoyalce.com/live/) · [Project documentation](https://ax3l.osoyalce.com/)
 
+## Project model
+
+[Set up the offline viewer](docs/up/README.md#browse-the-project-model),
+then run `scripts/build-model --open` to explore the baseline and dashboard.
+
 ## Ax3l 5.x experiment
 
 A fresh history runs the default baseline, then tunes one view at a time in

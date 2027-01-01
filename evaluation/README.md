@@ -1,5 +1,7 @@
 # Ax3l 6.x evaluation · Request the default baseline
 
+[UC-05](../docs/up/UC-05.md) · [Observed result](default-0.0.0/result.json)
+
 This first iteration checks the Snake Lab 4.x prototype API while the
 harness and server contract are evolving. The [evaluation plan](../docs/up/experiment-evaluation.md)
 covers later experiment design. This check needs no inference, account,
@@ -23,8 +25,8 @@ It calls `Experiment.run` once. Snake Lab inspects and executes the sources
 in isolated workers. The temporary catalogue disappears on exit.
 
 The JSON output contains the resolved request, environment, episode rows
-and summary. Success requires four ordered episodes, matching move totals
-and high score, and at least one training update. A zero score is valid.
+and summary. Success requires four ordered episodes, matching move and reward
+totals, high score, final loss and evidence of training. A zero score is valid.
 This exercises the local Python API only. Managed submission, durable
 simulation IDs and subsequent retrieval still need a separate trial.
 

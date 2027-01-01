@@ -6,7 +6,7 @@
 
 ## First iteration · Exercise the API
 
-Run the [default 0.0.0 example](../../evaluation/README.md) once through
+Follow [UC-05](UC-05.md) to run the [default 0.0.0 example](../../evaluation/README.md) once through
 Snake Lab’s local prototype. Check that all three modules can be registered,
 retrieved and executed together with the supplied configuration. Collect
 the returned episode records and summary. This iteration uses no language

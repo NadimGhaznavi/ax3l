@@ -9,16 +9,14 @@ import tempfile
 import time
 from unittest.mock import patch
 
-from prototypes.e1.activity.Experiment import Experiment
-from prototypes.e1.entity import Role, VERSIONS
-from tests.test_e1_catalogue import CatalogueTests
-
 DEFAULT = Path(__file__).resolve().parent / "default-0.0.0"
 
 
 @contextmanager
 def disposable_catalogue():
     """Use Snake Lab's E1 fixture only with a new private Unix socket."""
+    from tests.test_e1_catalogue import CatalogueTests
+
     with tempfile.TemporaryDirectory(prefix="ax3l6-", dir="/tmp") as directory:
         root = Path(directory)
         data = root / "data"
@@ -56,34 +54,41 @@ def disposable_catalogue():
                     server.wait()
 
 
-def request_baseline(fixture):
+def request_baseline(catalogue, reader, execute, versions):
     config = json.loads((DEFAULT / "config.json").read_text())
-    reader = fixture.connect()
-    for role in Role:
+    for role, field in versions.items():
         source = (DEFAULT / f"{role}.py").read_text()
-        registration = fixture.catalogue.register(role, source)
+        registration = catalogue.register(role, source)
         if registration.error:
             raise RuntimeError(f"{role} registration failed: {registration.error}")
         version = registration.version
         if reader.read(role, version).source != source:
             raise RuntimeError(f"{role} {version} source mismatch")
-        config[VERSIONS[role]] = version
+        config[field] = version
 
-    result = Experiment(fixture.store, fixture.worker).run(config)
+    result = execute(config)
     if result["status"] != "completed":
         raise RuntimeError(f"Baseline request failed: {result}")
     rows = result["epochs"]
     summary = result["summary"]
     if ([row["episode"] for row in rows] != list(range(1, config["epochs"] + 1))
+            or summary["epochs"] != config["epochs"]
             or summary["completed_epochs"] != config["epochs"]
             or sum(row["steps"] for row in rows) != summary["total_steps"]
             or max(row["score"] for row in rows) != summary["high_score"]
+            or sum(row["reward"] for row in rows) != summary["total_reward"]
+            or rows[-1]["loss"] != summary["last_loss"]
             or not any(row["loss"] is not None for row in rows)):
         raise RuntimeError("Incomplete baseline result or no training update")
     return {"example": DEFAULT.name, "request": config, "result": result}
 
 
 if __name__ == "__main__":
+    # Snake Lab is needed only by this checkout integration test.
+    from prototypes.e1.activity.Experiment import Experiment
+    from prototypes.e1.entity import VERSIONS
+
     with disposable_catalogue() as fixture:
-        report = request_baseline(fixture)
+        experiment = Experiment(fixture.store, fixture.worker)
+        report = request_baseline(fixture.catalogue, fixture.connect(), experiment.run, VERSIONS)
     print(json.dumps(report, indent=2, allow_nan=False))

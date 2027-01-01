@@ -9,6 +9,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [6.0.3] - 2027-01-01 @ 17:26
+
 ### Summary
 
 Ax3l's development tools now include the project model browser templates

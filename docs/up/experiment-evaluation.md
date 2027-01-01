@@ -2,7 +2,22 @@
 
 [Ax3l scenarios](README.md) · [Snake Lab simulation contract](https://snakelabserver.osoyalce.com/ver4.x/uc-001/)
 
-**Owner — Ax3l.** Determine what the orchestrator needs to prepare an experiment, interpret results and plan the next attempt. Estimate the token budget for that work. This is a plan. No trial results or budget have been recorded.
+**Owner — Ax3l.** Determine what the orchestrator needs to prepare an experiment, interpret results and plan the next attempt. Estimate the token budget for that work. The one-week trial and token budget remain open.
+
+## First iteration · Exercise the API
+
+Run the [default 0.0.0 example](../../evaluation/README.md) once through
+Snake Lab’s local prototype. Check that all three modules can be registered,
+retrieved and executed together with the supplied configuration. Collect
+the returned episode records and summary. This iteration uses no language
+model. The one-week evaluation below follows in a later iteration.
+
+**Local result · Snake Lab 4.0.5 (`12e77b5`).** The fresh catalogue
+assigned version 1 independently to model, replay and training. All three
+sources matched on readback. One execution at seed 1970 produced
+[the resolved request and four episode records](../../evaluation/default-0.0.0/result.json).
+The scores were 0, 1, 0 and 0 over 177 moves with four training updates.
+This verifies the local API path only. No managed simulation was submitted.
 
 ## Procedure
 

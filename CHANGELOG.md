@@ -9,6 +9,23 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Summary
+
+Ax3l’s offline development guide now shows how to choose the first test
+for an iteration and assess whether the work met its goal. The first
+6.x exercise runs a baseline against Snake Lab’s prototype API.
+
+### Added
+
+- Run the Ax3l 6.x default Python modules through Snake Lab’s local registration
+  and execution API in a disposable catalogue. Check the four returned episodes.
+
+### Changed
+
+- Refresh the 11 project skills from BMForge 0.39.5. The Unified Process
+  guide (`bmforge-up-docs` 0.10.0) adds worked examples for a validation
+  fix and a new feature.
+
 ## [5.4.2] - 2026-12-31 @ 15:48
 
 ### Summary

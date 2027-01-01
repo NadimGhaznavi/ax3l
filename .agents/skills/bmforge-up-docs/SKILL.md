@@ -21,9 +21,25 @@ The architect decides intent. Where the record runs out, distinguish
 Use the [dispatch example](references/example.md) to see how a realization
 and its evidence fit together. Keep the example's assumptions local to it.
 
-Use `references/specification.md` for project conventions and release
-review. Reconcile the mandatory `bmforge-checkpoint` release findings
-with affected scenarios and shared dependencies.
+## Plan and assess an iteration
+
+Use [How to run an iteration](references/specification.md#how-to-run-an-iteration).
+Which uncertainty most threatens the actor's goal? Name the smallest
+observation that would change your plan. Start with read-only evidence.
+Obtain implementation authorization before building a prototype.
+
+Compare [a validation fix](references/example.md#a-validation-fix) with
+[a notation feature](references/example.md#a-notation-feature). Reuse
+the existing case when the rule stands. Model new responsibilities when
+they explain a decision. Derive success and refusal with the actor, then
+refine inputs during design. Let a surprising result send you back to
+the first mistaken assumption. Separate workflow commits are optional.
+
+Before issue closure, [assess the iteration](references/specification.md#assess-the-iteration)
+using the existing evidence. State what passed, what remains at risk and
+what the next iteration should change. For [release review](references/specification.md#release-review)
+reconcile the mandatory `bmforge-checkpoint` findings with affected
+scenarios and shared dependencies.
 
 ## Keep the project model useful
 

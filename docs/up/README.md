@@ -7,6 +7,55 @@ reader interaction. No training, model selection or prompt changes are involved.
 
 - [UC-04 · Read a current experiment dashboard](UC-04.md)
 
+## Browse the project model
+
+From the Ax3l root, create a separate documentation environment once.
+The [builder pin](../../requirements-model.txt) supplies the browser.
+The application keeps its own runtime requirements.
+
+```sh
+python3 -m venv .venv-model
+.venv-model/bin/python -m pip install -r requirements-model.txt
+scripts/build-model --open
+```
+
+Run `scripts/build-model` to print a local URL without launching a browser.
+Every build reads the working tree and writes a new standalone directory.
+Keep its assets together. The browser runs offline. Rebuild after editing
+a diagram. Use `--output DIR` for a new or empty destination.
+
+Start at [the overview](use-cases.md). Select **Run the default baseline**,
+then **Open scenario**. In UC-05 select **Ax3l evaluation** and follow
+**Also appears in** to its deployment. Search for **UC-04** to inspect
+dashboard publication. The source link shows the original file and line
+range. UC-01 through UC-03 use the earlier [Mermaid model](../../bmforge-docs/index.md).
+
+The [script](../../scripts/build-model) lists the reviewed sources in
+display order. Add new BMUml scenarios there deliberately. Only the
+diagram fences are exported. For a site build, use a clean checkout whose diagrams match the
+supplied revision. The builder uses that revision for source links. It
+does not verify the checkout or publish the assets.
+
+```sh
+scripts/build-model --site --repository NadimGhaznavi/ax3l \
+  --revision "$(git rev-parse HEAD)" --output "$(mktemp -d)"
+```
+
+### 6.0.1 release review
+
+The [viewer checks](../../tests/test_model_viewer.py) build both modes,
+compare all four views with their Markdown ranges and follow the local
+source paths. Install the viewer environment above before running the
+suite so both checks run. In Chrome, the overview opened UC-05, the
+evaluation linked to its deployment and search found UC-04. At phone
+width the diagram chooser also worked with the keyboard.
+
+Since v6.0.0 only the development viewer and its documentation changed.
+The Pages build excludes the new requirements file. The native service,
+baseline execution and dashboard still use their existing dependencies
+and regression fixtures. The local release checkpoint records the exact
+candidate and full suite result.
+
 ## Ax3l 6.x evaluation
 
 - [UC-05 · Run the default baseline](UC-05.md) · [6.0.0 review](UC-05.md#release-review)

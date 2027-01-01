@@ -9,6 +9,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Summary
+
+The offline Ax3l model viewer connects each experiment goal to its
+diagram and source. Follow the baseline from registration to execution
+on the workstation.
+
+### Added
+
+- Build the reviewed UP diagrams with `scripts/build-model`. Open them
+  locally with `--open` or generate site assets with pinned source links.
+- Link UC-04 and UC-05 from a use case overview and show the isolated
+  baseline worker and temporary catalogue in a deployment diagram.
+
 ## [6.0.0] - 2027-01-01 @ 15:34
 
 ### Summary

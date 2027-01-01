@@ -24,7 +24,13 @@ Every build reads the working tree and writes a new standalone directory.
 Keep its assets together. The browser runs offline. Rebuild after editing
 a diagram. Use `--output DIR` for a new or empty destination.
 
-Start at [the overview](use-cases.md). Select **Run the default baseline**,
+Select **Analysis** to see which responsibilities belong together or
+**Design** to inspect the code that carries them out. Each section has
+a class diagram for [the baseline](UC-05.md) and [the dashboard](UC-04.md).
+In [Analysis](analysis.md), select **Baseline evaluation**, then follow
+**Also appears in** to `run_baseline.py` in [Design](design.md).
+
+Or start at [the overview](use-cases.md). Select **Run the default baseline**,
 then **Open scenario**. In UC-05 select **Ax3l evaluation** and follow
 **Also appears in** to its deployment. Search for **UC-04** to inspect
 dashboard publication. The source link shows the original file and line
@@ -40,6 +46,18 @@ does not verify the checkout or publish the assets.
 scripts/build-model --site --repository NadimGhaznavi/ax3l \
   --revision "$(git rev-parse HEAD)" --output "$(mktemp -d)"
 ```
+
+### 6.0.2 release review
+
+UC-05 and UC-04 each gained an analysis and a design class diagram.
+In Chrome, both scenarios linked their responsibilities to the code
+and the sequence of calls. The [viewer checks](../../tests/test_model_viewer.py)
+compare all eight diagrams with their source ranges in both builds
+and check the shared identifiers used for navigation.
+
+The baseline, dashboard and deployment inputs are unchanged since
+v6.0.1. Their regression tests and fixtures still apply. The local
+release checkpoint records the reviewed commit and suite result.
 
 ### 6.0.1 release review
 

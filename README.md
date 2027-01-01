@@ -1,11 +1,13 @@
 # Ax3l
 
-Ax3l uses a local language model to tune the training settings of a Snake
-agent and compare the results across simulations.
+Ax3l 6.0.0 starts with one local Snake Lab simulation. [Run the default
+baseline](evaluation/README.md) or [follow UC-05](docs/up/UC-05.md) from
+registration to the four episode records. This evaluation runs from the
+checkout and needs no language model or running Ax3l service.
 
 [Live dashboard](https://ax3l.osoyalce.com/live/) · [Project documentation](https://ax3l.osoyalce.com/)
 
-## First experiment
+## Ax3l 5.x experiment
 
 A fresh history runs the default baseline, then tunes one view at a time in
 shuffled four-view rounds. Each selection runs its own simulation and evaluation.

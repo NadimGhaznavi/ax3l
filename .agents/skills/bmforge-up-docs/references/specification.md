@@ -5,7 +5,7 @@ locale: en-US
 language_name: English
 translation_key: bmforge-component-up-docs
 component_id: "bmforge.up-docs"
-spec_version: "0.9.0"
+spec_version: "0.10.0"
 spec_status: "draft"
 ---
 
@@ -142,30 +142,55 @@ in source control independently of release, site publication and deployment.
 
 ## How to run an iteration
 
-1. **Start from intent.** Read the index and the affected scenario. Record the
-   actor's goal and the source of the requirement. If intent is unresolved,
-   label the proposal. Keep design discussion read-only until authorized.
-2. **Realize the scenario.** Describe the collaboration, then the concrete
-   design and its alternatives. During authorized implementation, link the
-   actual code, configuration, schema, deployment inputs and tests that matter.
-   Never link a reference snapshot as if it were the project's implementation.
-3. **Walk back from evidence.** Search the documentation for the changed
-   repository path or owning symbol. Follow the page back to the responsible
-   design, analysis and use case. For existing code with no trace, reconstruct
-   the observed path and label inferred intent. Link shared pages in both
-   directions. Do not edit application code merely to add backlinks.
-4. **Compare and review.** Keep the approved rule intact when implementation
-   differs. Identify missing behaviour, unexpected features, stale links and
-   untested paths. Present the smallest useful diagram, evidence and decisions
-   to the architect. Change approved intent only following an explicit decision.
+**Choose the first question.** Find the actor's goal in the project index
+and name the decision behind it. What assumption would cost most if wrong?
+Agree what observable result would settle it. For example, a dispatcher
+opens an editor before departure. Can it still change the driver's time
+after departure? Inspecting the write path may expose a missing guard.
+Proving the guard works may need two clients and one schedule. Investigate
+read-only until authorized. Even a throwaway prototype needs permission
+to implement it.
 
-For example, if a dispatcher's edit must be rejected after departure,
-a disabled button alone cannot demonstrate the rule. Trace the write path
-and check what happens when the driver leaves after the editor opens.
-The pinned `references/example.md` illustrates the resulting interaction
-and the gap to report. Label planned tests, executed tests and verified
-deployments separately. Never copy credentials or private production
-evidence into a scenario.
+**Decide what to model.** Reuse the scenario ID and link to the owner of
+each decision. A validation fix under an existing rule may need only a
+new input in the existing case and a link to the corrected boundary.
+For new notation, establish what the symbols mean in analysis, then show
+how selection works in design. Add a collaboration or sequence diagram
+where it clarifies a distinct interaction or tradeoff. The pinned
+`references/example.md` works through both sizes of change.
+
+**Design the check with the use case.** Describe success, a significant
+failure and what must survive it. As the design takes shape, choose inputs
+that distinguish competing explanations. Try the smallest authorized
+check early. A renderer can demonstrate a single keyboard choice. Only
+the host can demonstrate that choosing it opens the intended record.
+Link the existing [test record](#test-from-the-use-case) from acceptance.
+
+**Follow surprises back.** Compare the result with the agreed outcome.
+An unexpected choice may expose a mistaken reading of a symbol, a design
+that assigns two identities, an implementation defect or a test that
+assumes a particular layout. Revisit the first disagreement, revise the
+affected views and repeat the check and relevant regressions. Take unclear
+intent to the architect and record an explicit decision before changing it.
+Workflows overlap. Separate commits for each are optional.
+
+During authorized implementation link the actual code, configuration,
+schema, deployment inputs and tests. Search for the changed path or
+symbol and trace it back through design and analysis to the goal. Label
+reconstructed intent as inferred. Link shared pages in both directions.
+Leave application code alone when only a documentation link is missing.
+Keep credentials and private production evidence out of the record.
+
+### Assess the iteration
+
+Before closing an issue, use the existing scenario, test evaluation or
+issue discussion to say whether the goal was met and why. Link the build
+and environment, outcomes and regressions. Identify untested paths,
+remaining risks and who can accept them, deployment implications and what
+to try earlier next time. Keep an unmet acceptance condition open for its
+owner. A few sentences can suffice. Issue acceptance needs no new form
+or release checkpoint. [Release review](#release-review), publication
+and verification on a deployed target each need their own evidence.
 
 ## Test from the use case
 
@@ -224,6 +249,11 @@ skill revision in the lock and the package version in application requirements.
 
 ## Acceptance checks
 
+- With only the UP pin, have a reviewer plan a validation correction and
+  a new notation feature. Ask what to reuse or omit, which uncertainty
+  to investigate first and where authorization is needed. Follow a trial
+  finding back to a decision and forward to the revised check. Assess
+  the iteration from the existing evidence without implying a release.
 - Follow the workflow and glossary links in every delivered skill. Check
   the guide after attaching a single optional skill and disconnecting the
   source. Local verification must detect edits to that copy.

@@ -50,6 +50,7 @@ exclude:
   - caddy
   - diagrams
   - docs
+  - evaluation
   - requirements.txt
   - systemd
   - tmp

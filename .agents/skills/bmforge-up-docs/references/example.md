@@ -93,3 +93,88 @@ The timeline page links back with `[UC-07](../UC-07.md)`. Searching for
 Suppose inspection finds only a browser-side check. Record the missing
 write-time guard as a gap against D-04. Keep the approved rule intact.
 A documentation-only iteration ends with that finding.
+
+## A validation fix
+
+Suppose UC-07 already requires a valid 24-hour time. A dispatcher enters
+`24:15` and the editor accepts it. Does the HTTP boundary also accept it?
+Inspect the existing validator and callers first. With authorization, send
+`23:15` and `24:15` directly on separate open collections initially at 09:00.
+Expect the second request to return a validation error. Reload both
+collections and check for 23:15 and 09:00 respectively. An already
+departed route would hide the fault by refusing either edit.
+
+If the boundary accepts both, correct the validator within scope and
+recheck any importer that shares it. If it correctly refuses `24:15`
+and retains 09:00, leave the validator alone. Repeat the edit through
+the editor. Inspect what it sends and whether it shows the refusal and
+restores 09:00. A success message after rejection points to the editor.
+
+Extend the [existing case](#acceptance-and-gap) with the failing path,
+link the responsible code and record the retest. Recheck departure using
+a valid time. Reuse the [sequence](#design) for that decision. The input
+check needs no new actor, interaction diagram or deployment decision.
+
+## A notation feature
+
+This separate fictional viewer illustrates an iteration. All results
+below are sample observations.
+
+**V-2 · Follow Holding.** An architect selects *Holding* between a holder
+and a bin type in analysis, then follows it to find `quantity` in design.
+If the destination names a missing class, explain the refusal and keep
+the prior view and selection usable.
+
+**Meaning.** In UML an association class is one element. Its association
+path and class box depict the same thing. The dashed line connects the
+two parts. The architect must be able to tell which path belongs to the
+box even when another association runs beside it.
+
+**Product decision V-2a.** The architect chose one keyboard stop for
+the occurrence and separate stops for members such as `quantity`. The
+renderer maps path and box to one occurrence ID. The host uses the
+record key to offer a destination and changes selection only after a
+successful open. Reuse the host's navigation sequence. Add the refusal
+branch there if it doesn't yet show who retains selection. A second
+sequence for selecting the box would repeat the same exchange.
+
+**Early question.** Can the viewer keep the attachment clear of a long
+label at a narrow width? Before building host navigation, propose a
+single rendering trial with a nearby parallel association. Get approval
+to build the prototype.
+Compare the same drawing at 1280 and 360 pixels. Sketch where a detached
+line would mislead the reader. Follow V-2a to the
+[renderer evidence](#renderer-evidence).
+
+### Renderer evidence
+
+**R-2 · Attachment.** In the prototype the box moved across the path
+at 360 pixels to clear the label. A check for a box below the path
+failed. [V-2 and decision V-2a](#a-notation-feature) require an identifiable
+relationship on either side. The test had turned a sketch into a rule.
+Keep the layout freedom. Check that the dashed line meets the box border
+and the interior of the correct visible path after clipping. Check that
+neither the box nor the line overlaps the long label. Challenge the check
+with two separate faults. Move one endpoint to the parallel path, then
+restore it and place the label across the line.
+
+**Sample run · build 18, local browser.** At both widths the line joined
+the correct path and box border, and the label stayed clear of both the
+box and line. R-2 detected each injected fault. Keyboard selection reached
+the occurrence once and its member separately. Ordinary association
+selection still passed.
+
+**Demo host · same build.** With *Holding* selected in analysis, opening
+a destination with a missing class produced an error. The analysis view
+remained open with *Holding* selected. Without reloading or reselecting,
+the architect used the keyboard to choose a valid destination and saw
+*Holding* selected in design with `quantity` visible. See the
+[iteration assessment](#iteration-assessment).
+
+### Iteration assessment
+
+The [build 18 results](#renderer-evidence) support accepting V-2 in the
+demo host, including refusal and the ordinary association regression.
+The desktop owner still needs to check focus in the embedded viewer before
+adoption. The build is unreleased and no installation changed. Next time,
+try the crowded layout before fixing any position in a test.

@@ -9,6 +9,30 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [6.0.0] - 2027-01-01 @ 15:34
+
+### Summary
+
+Ax3l 6.x starts with one reproducible local Snake Lab request. The
+evaluation checks which code ran and whether the results agree before
+reporting success. The existing 5.x experiment stays separate.
+
+### Added
+
+- Run the Ax3l 6.x default Python modules through Snake Lab’s local registration
+  and execution API in a disposable catalogue. Check the four returned episodes.
+
+- Trace UC-05 through registration, execution and verification. Test rejected
+  modules, mismatched source and incomplete or inconsistent reports.
+
+### Changed
+
+- Keep the checkout-only evaluation out of the Pages build.
+
+- Refresh the 11 project skills from BMForge 0.39.5. The Unified Process
+  guide (`bmforge-up-docs` 0.10.0) adds worked examples for a validation
+  fix and a new feature.
+
 ## [5.4.2] - 2026-12-31 @ 15:48
 
 ### Summary

@@ -10,6 +10,8 @@ If the response only completes an existing flow, describe it there.
 
 **Intent** — Proposed, inferred or approved. Cite the requirement or decision.
 **Scope** — Name the system boundary, iteration objective and decision owner.
+Which assumption puts the goal most at risk? Identify the smallest useful
+check and any authorization needed. Reuse existing pages where possible.
 
 ## Use case
 
@@ -86,7 +88,11 @@ here in place of repeating their contents.
 | Main | Define the trigger | Define the outcome | Identify a check | Not run |
 | Alternative | Define the exception | Define the invariant | Identify a check | Not run |
 
-**Release review** — Link the review or record the baseline, affected views,
+Before issue closure, [assess the iteration](../../.agents/skills/bmforge-up-docs/references/specification.md#assess-the-iteration)
+in the existing record. What did the evidence change? State the outcome,
+regressions, remaining risks, deployment effects and next lesson.
+
+**At release** — Link the review or record the baseline, affected views,
 unchanged decisions and why, coverage gaps and disposition. Distinguish
 candidate results, publication and each deployment.
 

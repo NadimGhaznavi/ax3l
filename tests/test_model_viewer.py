@@ -26,13 +26,30 @@ class ModelViewerTests(unittest.TestCase):
         model = json.loads(payload.strip().removeprefix("window.bmumlModel=").removesuffix(";"))
         self.assertEqual(model["project"], "Ax3l")
         self.assertEqual([(item["path"], item["view"]["type"]) for item in model["entries"]], [
-            ("docs/up/use-cases.md", "use-case"), ("docs/up/UC-05.md", "sequence"),
+            ("docs/up/use-cases.md", "use-case"),
+            ("docs/up/analysis.md", "analysis-class"), ("docs/up/analysis.md", "analysis-class"),
+            ("docs/up/design.md", "design-class"), ("docs/up/design.md", "design-class"),
+            ("docs/up/UC-05.md", "sequence"),
             ("docs/up/UC-05.md", "deployment"), ("docs/up/UC-04.md", "sequence")])
         for entry in model["entries"]:
             lines = (ROOT / entry["path"]).read_text().splitlines()
             block = lines[entry["line"] - 1:entry["end"]]
             self.assertEqual((block[0], block[-1]), ("```json bmuml", "```"))
             self.assertEqual(json.loads("\n".join(block[1:-1])), entry["view"])
+        for scenario, shared in (("UC-05", "evaluation/run_baseline.py"),
+                                 ("UC-04", "dashboard/snapshot")):
+            views = {e["view"]["type"]: e["view"] for e in model["entries"]
+                     if e["view"]["title"].startswith(scenario)}
+            for kind in ("analysis-class", "design-class"):
+                classes = views[kind]["classes"]
+                members = [m for c in classes for m in c.get("operations", [])]
+                links = {item.get("modelId") for item in classes + members}
+                self.assertIn(scenario, links)
+                self.assertIn(shared, links)
+            sequence = views["sequence"]
+            self.assertIn(shared, {i.get("modelId") for i in sequence["lifelines"] + sequence["messages"]})
+            if scenario == "UC-05":
+                self.assertIn(shared, {i.get("modelId") for i in views["deployment"]["artifacts"]})
         return model
 
     def test_offline_browser_and_navigation(self):
@@ -44,8 +61,6 @@ class ModelViewerTests(unittest.TestCase):
         for entry in entries:
             self.assertEqual((self.output / entry["url"]).resolve(), ROOT / entry["path"])
         self.assertEqual({u["modelId"] for u in entries[0]["view"]["useCases"]}, {"UC-04", "UC-05"})
-        for entry, group in zip(entries[1:3], ("lifelines", "artifacts")):
-            self.assertIn("evaluation/run_baseline.py", [i.get("modelId") for i in entry["view"][group]])
 
     def test_site_links_target_pinned_source_ranges(self):
         revision = "ab" * 20

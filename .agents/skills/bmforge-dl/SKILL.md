@@ -1,6 +1,6 @@
 ---
 name: bmforge-dl
-description: Use DevLog automatically for every new or resumed project task, including discussion, read-only review, skill installation, verification, commits, merges and releases. Close completed tasks and prepare required commits for dl publish.
+description: Use DevLog automatically for every new or resumed project task, including discussion, read-only review, skill installation, verification, commits, merges and releases. Close completed tasks and prepare required commits for dl publish. Use Next Rel for missing release codenames.
 ---
 
 # Track work with DevLog
@@ -75,6 +75,7 @@ When the owner actually assigns work in another opted-in project, run
 `dl start` in that checkout. On resuming the original work, run `dl start`
 back in its checkout. Let DevLog handle the switch.
 
+Never consume real Next Rel names in tests.
 Never send fixture activity to live DevLog, even if the fixture has a
 GitHub `origin`. To test tracking, use a recording substitute or an isolated test service
 and database. If isolation is uncertain, stop that check and report it.
@@ -142,10 +143,37 @@ Standalone commits, unrelated changes and deployment need separate approval.
    Run the full checkpoint on the exact clean commit. If review requires
    in-scope changes, repeat the path review, commit, start and checkpoint.
    Record a pass only for the final verified commit.
-3. Run `dl publish` once with the approved arguments. Keep interactive
-   confirmation and leave the script's internal Git commands alone.
-4. Verify published refs and DevLog tag recording, then run `dl close "$description"`.
-   If any step fails, stop and inspect the result before proceeding.
+3. Verify the release script and arguments. Use the owner's codename or
+   reuse the one already issued for this release. Only if neither exists,
+   run the installed Next Rel once as the releasing user. Never call it
+   for planning, tracking, commits, merges or checkpoint rehearsals.
+
+Set `version` to the approved version without `v`. Set `codename` and
+`next_branch` explicitly for this release, using empty strings for missing
+values. Run this example in a UTF-8 Bash session in the owning checkout.
+Keep interactive confirmation. Use the installed DevLog path above if needed.
+
+```bash
+if [[ -z $codename ]]; then
+    codename=$(/opt/prod/ai/bin/nextrel) || exit 1
+    if [[ ! $codename =~ ^[[:alpha:]]{1,9}$ ]]; then
+        printf 'Invalid Next Rel output. Check issuance before retrying.\n' >&2
+        exit 1
+    fi
+    printf 'Release %s codename: %s\n' "$version" "$codename" >&2
+fi
+dl publish "$version" "$codename" ${next_branch:+"$next_branch"}
+```
+
+Capture stdout alone. A refill warning on stderr after a successful Z
+leaves Z issued. If Next Rel fails or the result is unclear, stop and
+report it. Never invent a name or rerun the command to check it.
+Keep the version and name in the handoff if publication stops. On an
+authorized retry, reuse that name after reconciling the release state.
+
+Leave the script's internal Git commands alone. Verify published refs
+and DevLog tag recording, then run `dl close "$description"`.
+If any step fails, stop and inspect the result before proceeding.
 
 ## Recovery
 

@@ -5,7 +5,7 @@ locale: en-US
 language_name: English
 translation_key: bmforge-component-up-docs
 component_id: "bmforge.up-docs"
-spec_version: "0.10.0"
+spec_version: "0.11.0"
 spec_status: "draft"
 ---
 
@@ -106,6 +106,71 @@ Load the stylesheet and all scripts in the supplied order before calling
 A web application can serve the packaged files through its own static routes.
 Report unsupported notation and rendering defects to BMUml with the smallest
 reproducing view. The pin supplies source and prose for offline readers.
+
+## Browse the project model
+
+A reader comparing a normal reply with a refusal needs to see which
+interaction changed and where it was defined. Keep the titled `json bmuml`
+fences in the project's own `docs/up/` Markdown. Build the Bear & Moose
+browser from those files with BMUml. Keep the surrounding explanation,
+design links and evidence in the scenario. Never maintain a gallery of
+screenshots, copied JSON or starter examples as the model. Where the
+same element occurs in several views, give it the same `modelId` so the
+reader can follow it across them. A repeated local `id` implies no link.
+
+**Choose the inputs.** List the reviewed files explicitly in reading
+order. Each must contain a real view. Review every fence, including names,
+notes and labels, when the list or a selected file changes. For a public
+site approve the source destinations too. Omit private material, operational
+records, local books and other projects. Keep the model local if there is
+no public selection. Never scan the checkout or upload Markdown as assets.
+
+**Open locally.** Use a separate Python 3.10+ environment for the documentation
+build. The UP pin supplies `assets/requirements-model.txt`. Install it once
+with approval, using the exact wheel from PyPI or an offline copy. From
+a clean checkout, name the project's actual files and a new output directory.
+For a project with two reviewed scenarios the commands might be
+
+```sh
+python -m pip install -r .agents/skills/bmforge-up-docs/assets/requirements-model.txt
+python -m bmuml.pages --project "Dispatch" --revision "$(git rev-parse HEAD)" \
+  --output /tmp/dispatch-model docs/up/UC-07.md docs/up/UC-08.md
+```
+
+Add `--logo` with the project PNG when available.
+Open the generated `index.html` directly. Keep the output in place and
+rebuild after editing the checkout. Local links open the current Markdown
+file. The displayed range identifies the original fence. For a draft use a descriptive
+working-tree label instead of claiming a clean commit. No site, server,
+database or running application is needed. Reading the prose needs no build.
+
+**Use the project site.** For a GitHub Pages project with approved public
+views, copy `assets/project-model.md` to `pages/project-model.md`, check
+the translation key and link `/pages/project-model/` from the homepage
+using `relative_url` once. The bmtheme `single`
+layout supplies the project logo and site navigation. Before Jekyll, install
+the same build pin and run the same selection in the main-only build job.
+For the example above the command becomes
+
+```sh
+python -m bmuml.pages --site --project "Dispatch" \
+  --repository "$GITHUB_REPOSITORY" --revision "$GITHUB_SHA" \
+  --output pages/model docs/up/UC-07.md docs/up/UC-08.md
+```
+
+Keep `docs/up` and `docs/references` out of Jekyll output. Ignore generated
+`/pages/model/` in Git. BMUml supplies the styles, scripts, model data and
+licenses. The page loads them from the site with `relative_url`. Stop before
+upload on a failed build, missing asset or exposed input.
+Check the rendered views before publication. BMUml validates references
+when the browser opens. Preserve site settings and require separate
+authorization to publish.
+
+**Upgrading an existing project.** Review the UP pin, existing
+views and source list with the owner. Replace any static model link with
+the browser entry once verified. Keep local edits, application dependencies
+and deployment unchanged. Compare two different views and follow each back
+to its file and revision. Rebuild into a fresh directory after edits.
 
 ## Where the documentation lives
 
@@ -246,9 +311,19 @@ unchanged pages into a release report.
 The Python application owns `bmuml==1.2.0` and its bundled browser assets.
 Reading a skill or editing Markdown needs no application runtime. Keep the
 skill revision in the lock and the package version in application requirements.
+The isolated documentation build uses `bmuml==1.6.0` from
+`assets/requirements-model.txt`. It adds no application imports or services.
 
 ## Acceptance checks
 
+- Build the reviewed project files in local and site modes. Compare every
+  view and its order to the source. Switch between success and refusal by
+  keyboard, check the participants and replies, and follow the matching
+  source lines locally and at the published commit. Verify the local page
+  offline. Check logo, paths and navigation at phone and desktop widths.
+- Include unrelated prose and an unselected view. Neither may enter the
+  model or site output. Break a selected fence and require build failure
+  before upload. Preserve the original sources and the previous good build.
 - With only the UP pin, have a reviewer plan a validation correction and
   a new notation feature. Ask what to reuse or omit, which uncertainty
   to investigate first and where authorization is needed. Follow a trial

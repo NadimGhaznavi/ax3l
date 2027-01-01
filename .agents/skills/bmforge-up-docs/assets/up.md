@@ -25,6 +25,10 @@ with a [new feature](../../../.agents/skills/bmforge-up-docs/references/example.
 Reuse existing views. Add editable BMUml JSON where a new interaction or
 tradeoff needs explanation.
 
+To [browse the project model](../../../.agents/skills/bmforge-up-docs/references/specification.md#browse-the-project-model),
+list the reviewed project files here. Build them locally with BMUml.
+On a Pages site link the approved public views from the homepage.
+
 **Pinned references only** — [`scenario.md`](../../../.agents/skills/bmforge-up-docs/assets/scenario.md) · [`example.md`](../../../.agents/skills/bmforge-up-docs/references/example.md)
 
 ## Acceptance
@@ -34,6 +38,8 @@ work entirely outside it. Explain why a read-only result stands alone or
 belongs in another flow.
 Follow a requirement to a check and a changed file back to the requirement.
 Check diagram IDs, endpoints and guard scope against the named path.
+Switch between two views. Trace each reply to its source and revision.
+Check that private inputs stay out of the site and an invalid view stops the build.
 If the application displays diagrams, check keyboard order and guards
 in its integrated view. Before closing the issue, link the existing
 evaluation and explain what changed after the first check, any residual

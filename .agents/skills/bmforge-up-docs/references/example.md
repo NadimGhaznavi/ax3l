@@ -94,6 +94,38 @@ Suppose inspection finds only a browser-side check. Record the missing
 write-time guard as a gap against D-04. Keep the approved rule intact.
 A documentation-only iteration ends with that finding.
 
+Later, the operator confirms [which writer is running](#writer-check).
+The dispatcher still needs the late import checked against D-04.
+
+## A later observation
+
+Suppose the release review links to a rehearsal of the scheduling
+service. Issue 12 asks whether an import can change the time after
+departure. The operator replaces the writer. What changes in the record?
+
+Keep the rehearsal link in the review. Add the result below to the existing
+operations page. Link it from [UC-07 acceptance](#acceptance-and-gap)
+and the [issue update](#issue-update). Here both links work offline.
+
+### Writer check
+
+**E-9 · Production.** Expect one ready writer on build 19 with the
+approved configuration. The operator observed one replacement writer
+on that build and configuration. No import ran. The import owner still
+needs to submit a file prepared before departure and check that both
+views retain 09:00 after refusal.
+
+### Issue update
+
+“The [writer check](#writer-check) confirms the deployment. Keep issue 12
+open for the import owner's late-file check.”
+
+In the project, link from UC-07 with a relative path such as
+`operations.md#writer-check`. In the issue, copy a permalink to that
+heading at the commit containing E-9. Build 19 might predate the note.
+For the return link, copy the issue's full URL from the tracker.
+A relative path such as `../../issues/12` looks for a file in the repository.
+
 ## A validation fix
 
 Suppose UC-07 already requires a valid 24-hour time. A dispatcher enters

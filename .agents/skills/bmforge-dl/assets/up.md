@@ -12,7 +12,8 @@ tracks the work and prepares the release without repeated approval.
 ## Analysis
 
 The maintainer controls what may be published. DevLog tracks the task.
-Git owns the history and the project owns the release procedure.
+Next Rel owns codename issuance. Git owns the history and the project
+owns the release procedure.
 
 ## Design
 
@@ -36,8 +37,11 @@ Finish verification alone with `dl close "$description"`. A publish request cove
 required candidate commit and push. Check every path and destination.
 Skip clean trees and stop for unrelated changes. After each `dl commit`,
 run `dl start` before reviewing the new clean commit. Record the passing
-checkpoint, confirm publication, verify refs and tag recording, then
-run `dl close "$description"`.
+checkpoint. Keep an explicit or previously issued codename. Otherwise
+run `/opt/prod/ai/bin/nextrel` once and pass its successful stdout as
+the second argument to `dl publish`. Stop if issuance fails. Keep the
+name across cancellation or retry. Confirm publication, verify refs and
+tag recording, then run `dl close "$description"`.
 Use the [skill](../../../.agents/skills/bmforge-dl/SKILL.md) for the
 approved operation. If recording fails after Git succeeds, preserve the
 commit and identify it by its full ID.
@@ -57,3 +61,5 @@ edit and verify it stays out of history. Interrupt recording and confirm
 that recovery produces no duplicate commit or release. Compare clean and
 dirty candidates. Compare the commit subject and a separate verification
 summary with their task IDs in the daily report. Verify retained time and unchanged Git state on close.
+Use a recording Next Rel substitute. Verify one call for an unnamed
+release, none for a supplied name or retry and no publication on failure.

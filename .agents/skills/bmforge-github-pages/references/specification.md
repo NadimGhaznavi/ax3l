@@ -5,7 +5,7 @@ locale: en-US
 language_name: English
 translation_key: bmforge-project-setup
 component_id: "bmforge.github-pages"
-spec_version: "0.2.0"
+spec_version: "0.3.0"
 spec_status: "draft"
 ---
 
@@ -23,6 +23,7 @@ prerequisite and adds no application service.
 - [Configure the site](#configure-the-site)
 - [Shared styling and logo](#shared-styling-and-logo)
 - [Documentation structure and titles](#documentation-structure-and-titles)
+- [Project model](#project-model)
 - [Approved runtime modules](#approved-runtime-modules)
 - [Traceability](#traceability)
 - [Acceptance checks](#acceptance-checks)
@@ -138,6 +139,15 @@ English metadata and stable translation keys now; create translations only when
 requested after content settles. Follow
 [Multilingual Documentation]({{ site.baseurl }}{% link pages/multilingual-documentation.md %}).
 
+## Project model
+
+Keep raw UP documents and local references out of the site. When the
+project has reviewed public BMUml views, follow **Browse the project model**
+in the UP skill to add the shared page to the site and link it from the
+index. Build from an explicit selection before Jekyll. The existing
+theme owns the header and logo. The browser owns diagram interaction.
+Projects without public views keep the standard workflow unchanged.
+
 ## Approved runtime modules
 
 This is a static documentation/build contract. It adds no Python runtime module,
@@ -149,7 +159,7 @@ localization remains separate.
 
 ## Traceability
 
-Retain `# BMFORGE_COMPONENT: bmforge.github-pages; spec_version: 0.2.0` in
+Retain `# BMFORGE_COMPONENT: bmforge.github-pages; spec_version: 0.3.0` in
 `_config.yml`. This comment identifies the adopted contract without creating a
 Python module. The skill lock pins its specification and scaffold fingerprints;
 static scanning of YAML component comments is not implemented.
@@ -172,7 +182,10 @@ static scanning of YAML component comments is not implemented.
 5. Verify the workflow publishes only `main`, including manual runs; it builds
    the root, uploads the artifact, and deploys after the build. Keep generated
    site output and local Jekyll caches ignored.
-6. After an authorized publication, verify both Actions jobs, HTTPS, the domain,
+6. For an integrated project model, check that all generated files reach
+   the site unchanged and raw documents stay excluded. Verify the selected
+   diagram links to its source at the build commit.
+7. After an authorized publication, verify both Actions jobs, HTTPS, the domain,
    homepage, guides, logo and bmtheme stylesheet. Check keyboard access,
    button contrast and the author profile beside and below the article.
    Verify MyCount uses the correct site identifier. If translations exist,

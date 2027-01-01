@@ -9,6 +9,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [6.0.1] - 2027-01-01 @ 15:50
+
 ### Summary
 
 The offline Ax3l model viewer connects each experiment goal to its

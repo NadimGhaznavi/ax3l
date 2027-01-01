@@ -9,6 +9,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [6.0.2] - 2027-01-01 @ 16:03
+
 ### Summary
 
 The project viewer now shows analysis and design separately for the

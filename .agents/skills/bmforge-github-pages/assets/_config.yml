@@ -1,4 +1,4 @@
-# BMFORGE_COMPONENT: bmforge.github-pages; spec_version: 0.2.0
+# BMFORGE_COMPONENT: bmforge.github-pages; spec_version: 0.3.0
 # Replace all project placeholders; shared presentation lives in the theme.
 remote_theme: "NadimGhaznavi/bmtheme"
 
@@ -33,6 +33,8 @@ include:
   - pages
 # Add the application's source/package directories to this list.
 exclude:
+  - docs/up
+  - docs/references
   - AGENTS.md
   - README.md
   - LICENSE

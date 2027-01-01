@@ -6,7 +6,7 @@ language_name: English
 translation_key: bmforge-creating-a-release
 ---
 
-Publish a completed feature branch using the tooling from [Release Setup]({{ site.baseurl }}{% link pages/release-setup.md %}). The project owner chooses the release version and message.
+Publish a completed feature branch using the tooling from [Release Setup]({{ site.baseurl }}{% link pages/release-setup.md %}). The project owner approves the version and can supply a codename.
 
 Every release requires a full [checkpoint]({{ site.baseurl }}{% link pages/component-checkpoint.md %}).
 For projects using `bmforge-up-docs`, include the results in the release
@@ -60,8 +60,10 @@ commit still contains `dev`. If either check fails, it stops before merging.
 
 If the project pins [`bmforge-dl`]({{ site.baseurl }}{% link pages/component-dl.md %}),
 the agent uses `dl publish` in place of `scripts/new-release.sh` for
-publication below. Keep the same arguments, checkpoint and interactive
-confirmation. Run the release only once. Verify published refs and DevLog
+publication below. After recording the checkpoint, keep a supplied or
+previously issued codename. Otherwise follow the skill to obtain one
+from Next Rel. Stop if issuance fails. Keep the same arguments and
+interactive confirmation. Run the release only once. Verify published refs and DevLog
 tag recording. Describe the result with `dl close "$description"`.
 If the client cannot record a description, preserve the release, pause
 when work stops and report the pending task.

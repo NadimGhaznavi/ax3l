@@ -22,7 +22,12 @@ The project supplies its title, subtitle, logo and guides. The `bmtheme` single 
 
 ## Acceptance
 
-Follow a homepage button to a guide and return. Check for one branded header, readable phone navigation and the correct project path. Where translations exist, follow a language link and return to the localized homepage. Record live publication checks separately.
+Follow a homepage button to a guide and return. Check for one branded
+header, readable phone navigation and the correct project path. Where
+translations exist, follow a language link and return to the localized
+homepage. For a public project model, switch views, follow a source link to the build
+commit and check that the site omits raw UP documents and reference books.
+Record live publication checks separately.
 
 **Evidence** — Not run. Link tests and record the revision and observed results.
 

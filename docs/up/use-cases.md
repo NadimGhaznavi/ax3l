@@ -1,6 +1,6 @@
 # Ax3l · Project model
 
-[Browse locally](README.md#browse-the-project-model) · [Baseline](UC-05.md) · [Dashboard](UC-04.md)
+[Analysis](analysis.md) · [Design](design.md) · [Browse locally](README.md#browse-the-project-model) · [Baseline](UC-05.md) · [Dashboard](UC-04.md)
 
 An experiment designer can run the 6.x baseline on a workstation.
 A dashboard viewer reads a published experiment snapshot. The local

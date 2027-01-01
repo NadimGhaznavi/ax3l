@@ -9,6 +9,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [6.0.2] - 2027-01-01 @ 16:03
+
+### Summary
+
+The project viewer now shows analysis and design separately for the
+local baseline and the live dashboard. Select a responsibility to find
+its implementation and follow the scenario that uses it.
+
+### Added
+
+- Four linked class diagrams for UC-05 and UC-04. Check the links in
+  both the offline viewer and the site asset build.
+
 ## [6.0.1] - 2027-01-01 @ 15:50
 
 ### Summary

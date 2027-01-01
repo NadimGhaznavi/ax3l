@@ -9,6 +9,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [6.0.0] - 2027-01-01 @ 15:34
+
 ### Summary
 
 Ax3l 6.x starts with one reproducible local Snake Lab request. The

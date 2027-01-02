@@ -9,6 +9,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [6.0.4] - 2027-01-02 @ 03:23
+
 ### Summary
 
 Astra can inspect a read-only copy of the Snake Lab source and the three

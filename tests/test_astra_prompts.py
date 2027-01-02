@@ -62,6 +62,12 @@ class PromptTests(unittest.TestCase):
         subscription = self.preview("--experiment", TRIAL, mode="--preview-session").decode()
         self.assertTrue(managed.startswith("# The Snake Lab experiment\n\nAstra,"))
         self.assertIn("Patrick Loeber", managed)
+        self.assertIn("train a neural network to play Snake", managed)
+        self.assertIn("network itself must learn to choose the snake's moves", managed)
+        self.assertIn("explore novel neural network architectures", managed)
+        self.assertIn("three independent simulations", managed)
+        self.assertIn("1,500 epochs", managed)
+        self.assertIn("suggest more epochs per scored run", managed)
         self.assertIn("persistent reasoning, memory and access to your previous research sessions", managed)
         self.assertIn("The research direction is yours.", managed)
         self.assertTrue(managed.rstrip().endswith("Let's see what you can do."))
@@ -77,6 +83,7 @@ class PromptTests(unittest.TestCase):
         changed = AstraPrompts().experiment(epochs=2000, seed_count=5)
         self.assertIn("5 independent simulations", changed.text)
         self.assertIn("2,000 epochs", changed.text)
+        self.assertNotIn("1,500", changed.text)
 
     def test_archived_prompts_and_feedback_are_unchanged(self):
         plan, feedback = json.loads((TRIAL / "usage.json").read_text())["calls"]

@@ -1,0 +1,1 @@
+We've allocated US$5 for this experiment, with US$4.25 available for this session and the balance for your feedback after the runs. You can check your token usage and spending with `session_usage`. OpenAI reports spend in US cents. Readings can lag behind your work.

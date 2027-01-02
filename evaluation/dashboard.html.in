@@ -74,7 +74,8 @@ td:before{display:block;content:attr(data-field);color:var(--muted);font-size:11
 td:first-child:before{display:inline;margin-right:8px}
 td strong{font-size:inherit}
 #history td:first-child:before{display:none}
-#history td:first-child{padding:0;white-space:normal}
+#history td{white-space:normal;overflow-wrap:anywhere}
+#history td:first-child{padding:0}
 #history tr.active{border-radius:8px}
 #history button{white-space:normal}
 body:after{height:24vw;background-position:80% bottom;background-size:160% auto}}

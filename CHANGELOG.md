@@ -9,6 +9,27 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Summary
+
+Astra’s brief now asks her to train a neural network to play Snake.
+The mobile dashboard keeps long experiment labels within their columns.
+
+### Added
+
+- Record the [UC-06-11](docs/up/UC-06.md#uc-06-11--train-a-neural-network-to-play-snake)
+  neural policy, verified mean high score of 397, feedback and US$4.82
+  in reported inference spend across two sessions.
+
+### Changed
+
+- Encourage novel neural network architectures and invite Astra to propose
+  more training time. Scoring still uses three runs of 1,500 epochs each.
+
+### Fixed
+
+- Wrap “Outside experiment” in the history table so the simulation count
+  stays readable on narrow screens.
+
 ## [6.0.5] - 2027-01-02 @ 04:23
 
 ### Summary

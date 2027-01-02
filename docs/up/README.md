@@ -131,6 +131,7 @@ agreed client boundary and the first acceptance check for reporting.
 
 - [UC-05 · Run the default baseline](UC-05.md) · [6.0.0 review](UC-05.md#release-review)
 - [UC-06 · Run an experiment directed by Astra](UC-06.md)
+- [UC-06-11 · Train a neural network to play Snake](UC-06.md#uc-06-11--train-a-neural-network-to-play-snake)
 - [UC-06-10 · Supervise a budgeted session](UC-06.md#uc-06-10--supervise-a-budgeted-session) · [The first perfect game](../../evaluation/uc06-10/README.md) · [Live scores and usage](UC-04.md#live-scores-and-usage)
 - [UC-06-08 · Give Astra the research brief](UC-06.md#uc-06-08--give-astra-the-research-brief) · [Trial details](../../evaluation/README.md#share-current-trial-details)
 - [UC-06-09 · Inspect a copy of Snake Lab](UC-06.md#uc-06-09--inspect-a-copy-of-snake-lab)

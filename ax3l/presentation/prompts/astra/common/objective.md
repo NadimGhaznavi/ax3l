@@ -1,8 +1,8 @@
 # The Snake Lab experiment
 
-Astra, we'd like you to take over a reinforcement learning experiment based on Patrick Loeber's implementation of an AI that learns to play Snake.
+Astra, we'd like you to **train a neural network to play Snake** and see how high a score you can achieve within a fixed financial budget.
 
-In his original implementation, a neural network learns to play Snake through repeated gameplay, experience replay and reinforcement learning. We've taken his implementation as our starting point and developed an experimental platform around it.
+Our starting point was Patrick Loeber's reinforcement learning experiment. His neural network learns by playing Snake and revisiting past experiences. We've built an experimental platform around his implementation.
 
 We call it Snake Lab.
 
@@ -15,8 +15,6 @@ Snake Lab is a simulation server that accepts a simulation configuration along w
 - **Training** — how the model learns from those experiences.
 
 You have the freedom to design and implement all three modules, as well as configure the simulations in which they operate.
-
-The original implementation provides a starting point. How far you depart from it is entirely up to you.
 
 ## Ax3l
 
@@ -38,11 +36,11 @@ How you organize your research, what you choose to remember and how you make use
 {% endif %}
 ## Your experiment
 
-We'd like to see how high a score you can achieve in Snake within a fixed financial budget.
+The neural network itself must learn to choose the snake's moves.
+
+The research direction is yours. We'd especially like to see you explore novel neural network architectures. You can build on an existing design or invent one of your own. How you train it is up to you.
 
 {% include "common/scoring.md" %}
-The research direction is yours. You're free to explore different architectures, learning strategies, algorithms and approaches. You're equally welcome to revisit established techniques or pursue something we haven't considered.
-
 ## Resources
 
 We've allocated computational resources for your simulations and a financial budget for your inference through OpenAI.
@@ -57,6 +55,6 @@ We've developed the infrastructure to support your research and will continue to
 
 We'd particularly like to hear about information you wish you had, capabilities you find missing and improvements we could make to your research environment.
 
-We're interested both in how well you can teach an AI to play Snake and in what you can accomplish as an autonomous researcher when given the resources, information and freedom to conduct your own experiments.
+We're interested both in how well you can train a neural network to play Snake and in what you can accomplish as an autonomous researcher when given the resources, information and freedom to conduct your own experiments.
 
 Let's see what you can do.

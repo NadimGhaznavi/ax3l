@@ -1,0 +1,90 @@
+{
+  "experiment": "UC-06-11",
+  "scope": "ax3l6/dev",
+  "api": "agents",
+  "effort": "persistent",
+  "time_awareness": true,
+  "stream": false,
+  "calls": [
+    {
+      "sequence": 1,
+      "application": "ax3l6",
+      "model": "gpt-6.3-astra",
+      "effective_model": "gpt-6.3-astra",
+      "status": "succeeded",
+      "started_at": "2027-01-02T09:43:19.713300+00:00",
+      "finished_at": "2027-01-02T09:57:24.501467+00:00",
+      "duration_ms": 844713,
+      "prompt_bytes": 7563,
+      "response_bytes": 22559,
+      "first_text_ms": null,
+      "cached_input_tokens": 4273186,
+      "cache_write_input_tokens": null,
+      "reasoning_output_tokens": 7983,
+      "input_tokens": 4348023,
+      "output_tokens": 29004,
+      "total_tokens": 4377027,
+      "phase": "plan",
+      "tools": {
+        "session_usage": 51,
+        "simulation_contract": 1,
+        "kb_tool": 28,
+        "list_tables": 1,
+        "query": 18,
+        "describe_table": 4,
+        "read_artifact": 1
+      },
+      "spend_control": {
+        "limit": 425,
+        "consumed": 361
+      },
+      "prompt_sha256": "ec97660f7ecd00463d750ca51e773241b2d4c59943ec8b0e9aa3c42e35b1b78c",
+      "response_sha256": "a854239f04daa308daf17310d5978e9d76c21b881d36ab12123b7d858202171a"
+    },
+    {
+      "sequence": 2,
+      "application": "ax3l6",
+      "model": "gpt-6.3-astra",
+      "effective_model": "gpt-6.3-astra",
+      "status": "succeeded",
+      "started_at": "2027-01-02T10:17:03.492929+00:00",
+      "finished_at": "2027-01-02T10:22:28.141013+00:00",
+      "duration_ms": 324322,
+      "prompt_bytes": 4246,
+      "response_bytes": 8553,
+      "first_text_ms": null,
+      "cached_input_tokens": 949170,
+      "cache_write_input_tokens": null,
+      "reasoning_output_tokens": 1677,
+      "input_tokens": 990295,
+      "output_tokens": 10578,
+      "total_tokens": 1000873,
+      "phase": "feedback",
+      "tools": {
+        "session_usage": 14,
+        "list_tables": 1,
+        "simulation_contract": 2,
+        "describe_table": 4,
+        "query": 16,
+        "kb_tool": 12,
+        "read_artifact": 1
+      },
+      "spend_control": {
+        "limit": 139,
+        "consumed": 121
+      },
+      "prompt_sha256": "1d6b2390c0e546277371cf908fca39ab2a5ede0958f77d02083260ae2942a248",
+      "response_sha256": "379ccb1c726280d0e374dd0c01f1f82265e74122e8113c3751fef23737e3a030"
+    }
+  ],
+  "totals": {
+    "input_tokens": 5338318,
+    "cached_input_tokens": 5222356,
+    "output_tokens": 39582,
+    "reasoning_output_tokens": 9660,
+    "total_tokens": 5377900
+  },
+  "budget_us_cents": 500,
+  "consumed_us_cents": 482,
+  "journal_complete": true
+}

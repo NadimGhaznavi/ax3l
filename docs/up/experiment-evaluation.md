@@ -12,8 +12,11 @@
    Keep the [source copy and defaults](../../evaluation/README.md#read-only-snake-lab-copy)
    available on demand. Use [updates](../../evaluation/README.md#continue-a-managed-experiment)
    for later managed messages.
-   Astra chooses the approach, modules, settings,
-   seeds and run lengths. No rationale, predictions or method are required.
+   Astra trains a neural network to choose the snake's moves. She chooses
+   the architecture, training method, modules, settings, seeds and run lengths.
+   No rationale or predictions are required.
+   She can suggest a longer scoring run if the network needs more time to
+   learn. A proposal alone leaves the current scoring rule in place.
 2. Run her submission in isolation. Preserve the original prompts, replies,
    settings, sources, outcomes and usage. Keep shorter explorations visible.
 3. For a given submission, take the highest score in each of three completed
@@ -210,3 +213,25 @@ the journal transaction too early, before the counters arrived.
 original receipt. The dashboard shows incomplete accounting until that
 record is reconciled. The managed runner now waits up to 30 seconds for
 delayed terminal usage on the same session and flags missing totals.
+
+### UC-06-11 · Neural policy and feedback
+
+The [submission](../../evaluation/uc06-11/plan.md) and
+[post-run feedback](../../evaluation/uc06-11/feedback.md) used two
+managed sessions under the same US$5 allocation. The second received the
+unspent balance of the first. Both used the same project memory and
+history stores. The records do not tell us which memories Astra recalled.
+
+| Session | Limit | Reported spend | Input | Cached input | Output | Reasoning | Total tokens |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Submission | $4.25 | $3.61 | 4,348,023 | 4,273,186 | 29,004 | 7,983 | 4,377,027 |
+| Feedback | $1.39 | $1.21 | 990,295 | 949,170 | 10,578 | 1,677 | 1,000,873 |
+| Combined | $5.00 | $4.82 | 5,338,318 | 5,222,356 | 39,582 | 9,660 | 5,377,900 |
+
+All dollar amounts are US dollars. Cached and reasoning counts are
+subsets of input and output respectively. Both [saved readings](../../evaluation/uc06-11/usage.json)
+agreed with the original journal receipts. That left US$0.18
+of the allocation unspent. Treating all noncached input
+as 30-minute cache writes gives a dashboard estimate of US$4.8318424.
+The two receipts omit cache write counts. No charges for simulation
+compute are included. See the [measured games](UC-06.md#uc-06-11--train-a-neural-network-to-play-snake).

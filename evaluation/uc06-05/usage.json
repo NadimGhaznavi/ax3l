@@ -1,0 +1,190 @@
+{
+  "scope": "ax3l6/dev",
+  "store": false,
+  "stream": true,
+  "calls": [
+    {
+      "sequence": 1,
+      "application": "ax3l6",
+      "model": "gpt-6.3-astra",
+      "effective_model": "gpt-6.3-astra",
+      "status": "succeeded",
+      "started_at": "2027-01-02T01:08:32.006778+00:00",
+      "finished_at": "2027-01-02T01:08:35.117354+00:00",
+      "duration_ms": 3037,
+      "prompt_bytes": 1924,
+      "response_bytes": 422,
+      "first_text_ms": null,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "reasoning_output_tokens": 0,
+      "input_tokens": 257,
+      "output_tokens": 44,
+      "total_tokens": 301
+    },
+    {
+      "sequence": 2,
+      "application": "ax3l6",
+      "model": "gpt-6.3-astra",
+      "effective_model": "gpt-6.3-astra",
+      "status": "succeeded",
+      "started_at": "2027-01-02T01:08:35.224285+00:00",
+      "finished_at": "2027-01-02T01:08:39.001801+00:00",
+      "duration_ms": 3722,
+      "prompt_bytes": 5259,
+      "response_bytes": 720,
+      "first_text_ms": null,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "reasoning_output_tokens": 0,
+      "input_tokens": 923,
+      "output_tokens": 68,
+      "total_tokens": 991
+    },
+    {
+      "sequence": 3,
+      "application": "ax3l6",
+      "model": "gpt-6.3-astra",
+      "effective_model": "gpt-6.3-astra",
+      "status": "succeeded",
+      "started_at": "2027-01-02T01:08:39.111077+00:00",
+      "finished_at": "2027-01-02T01:08:44.237352+00:00",
+      "duration_ms": 5088,
+      "prompt_bytes": 9178,
+      "response_bytes": 833,
+      "first_text_ms": null,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "reasoning_output_tokens": 0,
+      "input_tokens": 1705,
+      "output_tokens": 140,
+      "total_tokens": 1845
+    },
+    {
+      "sequence": 4,
+      "application": "ax3l6",
+      "model": "gpt-6.3-astra",
+      "effective_model": "gpt-6.3-astra",
+      "status": "succeeded",
+      "started_at": "2027-01-02T01:08:44.361464+00:00",
+      "finished_at": "2027-01-02T01:08:51.253855+00:00",
+      "duration_ms": 6838,
+      "prompt_bytes": 20186,
+      "response_bytes": 1279,
+      "first_text_ms": null,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "reasoning_output_tokens": 0,
+      "input_tokens": 4581,
+      "output_tokens": 213,
+      "total_tokens": 4794
+    },
+    {
+      "sequence": 5,
+      "application": "ax3l6",
+      "model": "gpt-6.3-astra",
+      "effective_model": "gpt-6.3-astra",
+      "status": "succeeded",
+      "started_at": "2027-01-02T01:08:51.386468+00:00",
+      "finished_at": "2027-01-02T01:09:53.852274+00:00",
+      "duration_ms": 62426,
+      "prompt_bytes": 23983,
+      "response_bytes": 17189,
+      "first_text_ms": 2762,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "reasoning_output_tokens": 28,
+      "input_tokens": 5392,
+      "output_tokens": 3017,
+      "total_tokens": 8409
+    }
+  ],
+  "prompt_sha256": "56e2b2177ea1f26b746c049ad2b7c35cd2f9faa5c0e1cc4e4e6283baf6ae8a10",
+  "response_sha256": "e8f794e09ba49b061a53762692c06cfef2ef19c2720bab0f7764ba06999a6578",
+  "totals": {
+    "input_tokens": 12858,
+    "output_tokens": 3482,
+    "total_tokens": 16340
+  },
+  "experiment": "UC-06-05",
+  "tool_calls": [
+    {
+      "turn": 1,
+      "name": "list_tables",
+      "arguments": {},
+      "result_sha256": "45ea6febcce010a2fb95ad2102a288f4f90c4a66c95fda8686d71234ca87d032"
+    },
+    {
+      "turn": 1,
+      "name": "simulation_contract",
+      "arguments": {},
+      "result_sha256": "3bdbaacdaeb8ddb0cf49e16b58187d033c531f150245b736d4f4b0c150cc8abb"
+    },
+    {
+      "turn": 2,
+      "name": "describe_table",
+      "arguments": {
+        "table": "simulations"
+      },
+      "result_sha256": "a071234dd82775b6d8717387b6d541158d2c3033ebbb4bbde6f1c92688567b76"
+    },
+    {
+      "turn": 2,
+      "name": "describe_table",
+      "arguments": {
+        "table": "episodes"
+      },
+      "result_sha256": "4e43f266da79698737e7310cad53e403301173a91d05d05b12257e9ec01d3438"
+    },
+    {
+      "turn": 2,
+      "name": "query",
+      "arguments": {
+        "sql": "SELECT COUNT(*) AS n FROM simulations"
+      },
+      "result_sha256": "2a56c7b303611210470b0fdf1a03495b5ede80b4f95633587c6a5c1d0cc4602d"
+    },
+    {
+      "turn": 3,
+      "name": "query",
+      "arguments": {
+        "sql": "SELECT simulation_id,master_seed,epochs,high_score,replay_observed,LEFT(config,1500) cfg,LEFT(summary,420) sm FROM simulations ORDER BY simulation_id"
+      },
+      "result_sha256": "87a9d9a01fb087cadfbb4d9b87ef3ed00fb4fefc317cd1a986a4f33e5a63c6c5"
+    },
+    {
+      "turn": 3,
+      "name": "query",
+      "arguments": {
+        "sql": "SELECT simulation_id, outcome,count(*) n, round(avg(score),2) mean_score,max(score) peak,round(avg(steps),1) mean_steps,sum(steps) total_steps,sum(traced) traces,count(loss) losses FROM episodes GROUP BY simulation_id,outcome ORDER BY simulation_id,outcome"
+      },
+      "result_sha256": "d8f39ea4a429c142836fc7b22e1d4dbc4ba035c8121a8dbbb87da6f2bf629a63"
+    },
+    {
+      "turn": 4,
+      "name": "query",
+      "arguments": {
+        "sql": "SELECT simulation_id,round(avg(score),3) mean_score,sum(score=0) zeros,round(avg(if(episode<=250,score,null)),3) first250,round(avg(if(episode>1250,score,null)),3) last250,sum(episode>1250 and outcome='max_moves') lasttimeouts FROM episodes GROUP BY simulation_id ORDER BY simulation_id"
+      },
+      "result_sha256": "552d1bf49b5ef3b30669f2283e8a1e58926a81db90965c82b885f0d5bcfe7a30"
+    },
+    {
+      "turn": 4,
+      "name": "query",
+      "arguments": {
+        "sql": "SELECT ceil(episode/250) block_num,round(avg(score),3) mean_score,round(avg(steps),1) mean_steps,sum(outcome='max_moves') timeouts,sum(score=0) zeros, max(score) peak FROM episodes WHERE simulation_id LIKE 'archive%' GROUP BY block_num ORDER BY block_num"
+      },
+      "result_sha256": "7db1a4a79ca57bc9ceb1166427a817f6ad2cca5a78c6835a5dcb7ba69448e7e7"
+    },
+    {
+      "turn": 4,
+      "name": "query",
+      "arguments": {
+        "sql": "SELECT simulation_id,count(*) n FROM replay_batches GROUP BY simulation_id ORDER BY simulation_id"
+      },
+      "result_sha256": "7aa93fd3d36c9eef575447b2d0bbd9e001605639993b7a4e3c4b5c71cd4b66cc"
+    }
+  ],
+  "missing_usage_calls": 0,
+  "correction_tokens": 0
+}

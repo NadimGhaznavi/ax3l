@@ -15,6 +15,11 @@
       "source_commit": "e9b1d1c540be00eff2bbb2a98a8f5f89313bb311",
       "spec_version": "0.1.0"
     },
+    "bmforge-containerization": {
+      "sha256": "d2c2977f13a9cae831cb928e3464e6a1b09f9c926f74b7e7bc3d1942fe9de22c",
+      "source_commit": "e9b1d1c540be00eff2bbb2a98a8f5f89313bb311",
+      "spec_version": "0.9.0"
+    },
     "bmforge-credentials": {
       "sha256": "9e79de4db0754356a7e80c47edab7c1945bb351e35023e4797002ff68d5e2a5b",
       "source_commit": "e9b1d1c540be00eff2bbb2a98a8f5f89313bb311",

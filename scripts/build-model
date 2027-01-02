@@ -10,7 +10,7 @@ import webbrowser
 ROOT = Path(__file__).resolve().parents[1]
 SOURCES = (
     "docs/up/use-cases.md", "docs/up/analysis.md", "docs/up/design.md",
-    "docs/up/UC-05.md", "docs/up/UC-04.md",
+    "docs/up/UC-05.md", "docs/up/UC-06.md", "docs/up/UC-04.md",
 )
 
 

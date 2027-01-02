@@ -9,6 +9,92 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Summary
+
+Astra can inspect a read-only copy of the Snake Lab source and the three
+module stubs through one linked table of contents. Designers can preview
+Astra’s research brief with the budget, resources and results they choose
+to share. Astra can use managed memory and history to review Snake Lab
+experiments on Neuromancer. The 6.x dashboard runs in a read-only
+container prepared for private managed HTTPS.
+
+### Changed
+
+- Keep container and enrollment files out of the GitHub Pages site.
+  Record the 6.0.4 release scope and deployment checks in the project model.
+
+- Apply the Bear & Moose landscape and palette to the 6.x dashboard.
+  Use the Ax3l logo and distinguish seed curves by line pattern and colour.
+
+- Replace the hand-written Snake Lab API description in new experiments
+  with on-demand access to the release files, stubs and trial defaults.
+
+- Open the experiment prompt with the approved Snake Lab research brief.
+  Keep the scoring rule tied to the scorer and optional trial details in
+  separate Markdown templates. Preview each route with the capabilities
+  that Astra will have in that session.
+
+### Added
+
+- Separate the browser page from the exact BMOps identity and readiness
+  responses. Vary the cached page by the request's Accept header.
+
+- Package the `ax3l6` dashboard with its checked scores, self-contained
+  charts, CSV export and private readiness check. Track the managed
+  HTTPS request in [BMOps #16](https://github.com/NadimGhaznavi/bmops/issues/16).
+
+- Give Astra a local `kb_tool` with a single index of the copied Snake Lab
+  4.0.6 tree, direct file links, line ranges and text search.
+- Add managed experiment updates that send only the new message and
+  explicitly selected results. Keep the same reference tool available.
+
+- Validate persistent reasoning, history search and a hosted memory write
+  on the first managed review. Record 529,553 tokens, the US$0.93 estimate
+  and the distinction between the RNN label and the fixed controller.
+
+- Add managed Astra sessions to the evaluation CLI. Discover Snake Lab functions,
+  exchange native results, and reconcile one cumulative usage receipt per session.
+- Verify repeatable delivery from the development vault. Managed sessions
+  read only the delivered project credential.
+- Declare an external OpenAI project key for Ax3l 6.x evaluation and include
+  a hidden key prompt, private FreeIPA delivery and verification commands.
+- Document UC-06-07 and test project authentication, store reuse and usage
+  accounting with synthetic session responses.
+
+- Render experiment and feedback prompts with Jinja2. Use the scorer’s
+  epoch and seed counts, preserve literal trial inputs and save the rendered
+  message, template revision and variables with the private session.
+
+- Record the UC-06-05 question, Astra’s unedited answer and 16,340 tokens
+  across five verified turns. Check all three archived report digests.
+- Support native function calls with the existing ax3l6 registration.
+  Verify each turn against shared accounting and preserve the exchange privately.
+- Add an SSH stdio MCP client for UC-06-05. Discover the tool catalog
+  at connection time and forward requests to the reporting service.
+
+- Define Ax3l as a deterministic client of Snake Lab’s generic simulation
+  and reporting interfaces. Trace Astra’s data requests through MCP and
+  pin the BMForge containerization skill alongside native installation.
+
+- Run Snake Lab workers and the offline dashboard builder in separate
+  rootless containers. Preserve the UC-06-04 submission, three reports,
+  feedback on missing simulation data and accounting for 8,542 tokens.
+- Score three distinct seeds for the same experiment. Keep shorter
+  explorations visible and outside the KPI. Export game scores to CSV.
+
+- Run Astra’s UC-06-03 replay revision with batch reporting enabled.
+  Compare its terminal and positive-reward counts with the prediction
+  she made after reviewing both observed controls. Preserve the trial,
+  post-run feedback and 7,898-token accounting record.
+- Request and validate Snake Lab’s optional replay counts for both
+  policies. Trace the measurement and refusal paths in the UC-06 model.
+- Preserve the UC-06-01 brief, plan, reviewed replay and local result.
+  Check the baseline settings, episode seeds, replay calls and losses
+  separately from the prediction.
+- Record both UC-06-01 calls (8,437 tokens), Astra’s post-run feedback and a reusable
+  form for the designer. Check which terminal moves the two replay
+  policies sample using synthetic transitions.
+
 ## [6.0.3] - 2027-01-01 @ 17:26
 
 ### Summary

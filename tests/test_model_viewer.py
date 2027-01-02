@@ -28,15 +28,20 @@ class ModelViewerTests(unittest.TestCase):
         self.assertEqual([(item["path"], item["view"]["type"]) for item in model["entries"]], [
             ("docs/up/use-cases.md", "use-case"),
             ("docs/up/analysis.md", "analysis-class"), ("docs/up/analysis.md", "analysis-class"),
+            ("docs/up/analysis.md", "analysis-class"),
             ("docs/up/design.md", "design-class"), ("docs/up/design.md", "design-class"),
+            ("docs/up/design.md", "design-class"),
             ("docs/up/UC-05.md", "sequence"),
-            ("docs/up/UC-05.md", "deployment"), ("docs/up/UC-04.md", "sequence")])
+            ("docs/up/UC-05.md", "deployment"), ("docs/up/UC-06.md", "sequence"),
+            ("docs/up/UC-06.md", "deployment"), ("docs/up/UC-06.md", "sequence"),
+            ("docs/up/UC-04.md", "sequence")])
         for entry in model["entries"]:
             lines = (ROOT / entry["path"]).read_text().splitlines()
             block = lines[entry["line"] - 1:entry["end"]]
             self.assertEqual((block[0], block[-1]), ("```json bmuml", "```"))
             self.assertEqual(json.loads("\n".join(block[1:-1])), entry["view"])
         for scenario, shared in (("UC-05", "evaluation/run_baseline.py"),
+                                 ("UC-06", "replay/batch"),
                                  ("UC-04", "dashboard/snapshot")):
             views = {e["view"]["type"]: e["view"] for e in model["entries"]
                      if e["view"]["title"].startswith(scenario)}
@@ -60,7 +65,7 @@ class ModelViewerTests(unittest.TestCase):
             self.assertTrue((self.output / asset).is_file(), asset)
         for entry in entries:
             self.assertEqual((self.output / entry["url"]).resolve(), ROOT / entry["path"])
-        self.assertEqual({u["modelId"] for u in entries[0]["view"]["useCases"]}, {"UC-04", "UC-05"})
+        self.assertEqual({u["modelId"] for u in entries[0]["view"]["useCases"]}, {"UC-04", "UC-05", "UC-06"})
 
     def test_site_links_target_pinned_source_ranges(self):
         revision = "ab" * 20

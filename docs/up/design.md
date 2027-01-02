@@ -128,7 +128,7 @@ paginated items. [ManagedSession](../../ax3l/app/ManagedSession.py)
 attaches the two project stores and the live native function definitions.
 It checks the resolved configuration and returns MCP results only for
 pending calls with matching turn and call identifiers. A repeated pending
-action never triggers a second execution. A fresh SSH channel per batch
+action never triggers a second execution. A fresh SSH channel per reporting batch
 allows long periods of reasoning without holding the reporting connection.
 One new session per review gives a single cumulative accounting boundary.
 An interrupted or uncertain request requires inspection before continuing.
@@ -149,6 +149,43 @@ the bridge. The template revision is the SHA-256 digest of the sorted
 source mapping, so it also identifies uncommitted edits. The rendered
 message has its own digest. MCP replies stay in the conversation and
 never enter the template engine. Literal files still pass through unchanged.
+
+For [UC-06-08](UC-06.md#uc-06-08--give-astra-the-research-brief),
+[`experiment_prompt`](../../evaluation/ask_astra.py) reads the optional
+trial files as literal text. When the designer selects results, it calls
+[`current`](../../evaluation/score_experiment.py) and passes only the
+submission name, KPI and per-run seed, epoch count and high score.
+The [experiment layout](../../ax3l/presentation/prompts/astra/experiment.md)
+renders the brief before the three optional
+[trial sections](../../ax3l/presentation/prompts/astra/dynamic).
+The managed flag controls the paragraph on persistent reasoning, memory
+and history. Both preview and delivery resolve that flag before rendering.
+
+### Read-only source copy
+
+For [UC-06-09](UC-06.md#uc-06-09--inspect-a-copy-of-snake-lab),
+[SourceCopy](../../ax3l/interface/SourceCopy.py) verifies the
+[manifest](../../evaluation/reference.json) before a session opens.
+Only files listed there enter the read-only mapping. A model-supplied
+path is a key in that mapping. The process never opens a path from a call,
+imports the copied code or checks a live source repository.
+
+[The TOC template](../../ax3l/presentation/prompts/astra/common/snake-lab.md)
+renders a single nested list with a direct link to every file. Each
+session adds the selected defaults under `/defaults.json`. Only a request
+for `/` returns the TOC. A known URL works immediately.
+
+The driver and managed session add `kb_tool` to the discovered reporting
+catalog. A name collision stops the session. This follows the local
+reader in Ax3l v4.22.0, where `PageBrowser` served `kb_tool(url)`.
+Each source call reads the same mapping throughout the conversation.
+Only reporting calls need the remote client after catalog discovery.
+Private records preserve the revision, defaults and actual tool responses.
+
+The [update template](../../ax3l/presentation/prompts/astra/update.md)
+renders the new message and any selected results. The designer chooses
+when to open with the full brief and when to continue. The same stores
+and native functions are available in either managed session.
 
 ### Earlier replay studies
 

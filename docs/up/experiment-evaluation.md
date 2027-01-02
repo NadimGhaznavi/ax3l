@@ -7,7 +7,12 @@
 ## Current procedure
 
 1. Give Astra the [experiment prompt](../../ax3l/presentation/prompts/astra/experiment.md)
-   with the [trial inputs](../../evaluation/README.md#preview-offline). Astra chooses the approach, modules, settings,
+   with the [trial inputs](../../evaluation/README.md#preview-offline).
+   The designer may supply [allocation, resources and selected results](../../evaluation/README.md#share-current-trial-details).
+   Keep the [source copy and defaults](../../evaluation/README.md#read-only-snake-lab-copy)
+   available on demand. Use [updates](../../evaluation/README.md#continue-a-managed-experiment)
+   for later managed messages.
+   Astra chooses the approach, modules, settings,
    seeds and run lengths. No rationale, predictions or method are required.
 2. Run her submission in isolation. Preserve the original prompts, replies,
    settings, sources, outcomes and usage. Keep shorter explorations visible.

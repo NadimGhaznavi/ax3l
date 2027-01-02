@@ -26,9 +26,18 @@ class AstraPrompts:
         text = environment.get_template(template).render(**variables)
         return RenderedPrompt(text, template, variables, sources)
 
-    def experiment(self, *, defaults: str, epochs: int, seed_count: int) -> RenderedPrompt:
-        return self._render("experiment.md", defaults=defaults,
+    def experiment(self, *, epochs: int, seed_count: int,
+                   managed: bool = True, budget: str | None = None,
+                   resources: str | None = None, results: dict | None = None) -> RenderedPrompt:
+        return self._render("experiment.md",
+                            managed=managed, budget=budget, resources=resources, results=results,
                             scoring=dict(epochs=epochs, seed_count=seed_count))
+
+    def contents(self, release: str, tree: dict) -> str:
+        return self._render("common/snake-lab.md", release=release, tree=tree).text
+
+    def update(self, message: str, results: dict | None) -> RenderedPrompt:
+        return self._render("update.md", message=message, results=results)
 
     def feedback(self, *, context: str, submission: str, observations: str) -> RenderedPrompt:
         return self._render("feedback.md", context=context, submission=submission,

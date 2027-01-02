@@ -83,6 +83,8 @@ agreed client boundary and the first acceptance check for reporting.
 
 - [UC-05 · Run the default baseline](UC-05.md) · [6.0.0 review](UC-05.md#release-review)
 - [UC-06 · Run an experiment directed by Astra](UC-06.md)
+- [UC-06-08 · Give Astra the research brief](UC-06.md#uc-06-08--give-astra-the-research-brief) · [Trial details](../../evaluation/README.md#share-current-trial-details)
+- [UC-06-09 · Inspect a copy of Snake Lab](UC-06.md#uc-06-09--inspect-a-copy-of-snake-lab)
 - [UC-06-06 · Manage Astra’s prompts](UC-06.md#uc-06-06--manage-astras-prompts) · [Offline preview](../../evaluation/README.md#preview-offline)
 - [UC-06-05 · Native reporting tools](UC-06.md#uc-06-05--native-reporting-tools) · [Prompt files](../../evaluation/README.md#astra-prompts)
 - [UC-06-04 · Neuromancer results and feedback](UC-06.md#assessment-of-uc-06-04)

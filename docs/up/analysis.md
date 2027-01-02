@@ -83,7 +83,18 @@ The designer can change a reusable instruction independently of the trial.
 The same revision can produce different messages when the submission,
 observations or scoring settings change. [UC-06-06](UC-06.md#uc-06-06--manage-astras-prompts)
 therefore preserves the exact message as well as the templates and inputs
-that produced it. Tool definitions belong to the live reporting service.
+that produced it. Snake Lab defines its reporting tools.
+
+In [UC-06-08](UC-06.md#uc-06-08--give-astra-the-research-brief) the
+designer owns the allocation and resource descriptions and chooses which
+submission to share. Ax3l supplies the applicable session capabilities and
+computes the score from that submission. These inputs may change between
+sessions while the research objective stays the same.
+
+In [UC-06-09](UC-06.md#uc-06-09--inspect-a-copy-of-snake-lab), the
+designer supplies a fixed copy of the release. Astra can follow any call
+into the worker, game, built-ins or tests. The stubs identify the three
+extension points. They leave the choice of implementation to Astra.
 
 ### Who owns the data?
 

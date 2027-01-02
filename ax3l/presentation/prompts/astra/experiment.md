@@ -1,3 +1,4 @@
-{% include "common/objective.md" %} {% include "common/scoring.md" %}
-{% include "common/snake-lab.md" %}
-{{- defaults -}}
+{% include "common/objective.md" -%}
+{% include "dynamic/budget.md" -%}
+{% include "dynamic/resources.md" -%}
+{% include "dynamic/results.md" -%}

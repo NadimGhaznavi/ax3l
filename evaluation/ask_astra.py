@@ -1,4 +1,4 @@
-"""Give Astra a prompt and Snake Lab's live native reporting tools."""
+"""Give Astra a prompt, a local reference copy and live reporting tools."""
 
 import argparse
 import asyncio
@@ -12,8 +12,12 @@ from ax3l.interface.Agents import Agents
 from ax3l.entities.RenderedPrompt import RenderedPrompt
 from ax3l.interface.Astra import Astra
 from ax3l.interface.SnakeLabMcp import reporting
+from ax3l.interface.SourceCopy import SourceCopy
 from ax3l.presentation.AstraPrompts import AstraPrompts
-from evaluation.score_experiment import EPOCHS, SEEDS
+from evaluation.score_experiment import EPOCHS, SEEDS, current
+
+
+REFERENCE = Path(__file__).with_name("reference.json")
 
 
 def trial_input(directory: Path, name: str) -> str:
@@ -24,6 +28,25 @@ def trial_input(directory: Path, name: str) -> str:
     if path.suffix == ".json":
         json.loads(text)
     return text
+
+
+def experiment_prompt(directory: Path, *, managed: bool, results_from: Path | None,
+                      update: Path | None = None) -> RenderedPrompt:
+    results = None
+    if results_from is not None:
+        trial = current(results_from)
+        if not trial["runs"]:
+            raise ValueError(f"No completed simulations in {results_from}")
+        results = dict(trial=results_from.resolve().name, kpi=trial["kpi"], runs=[
+            {field: run[field] for field in ("seed", "epochs", "high_score")}
+            for run in trial["runs"]
+        ])
+    if update:
+        return AstraPrompts().update(trial_input(update.parent, update.name), results)
+    snapshots = {name: trial_input(directory, name + ".md")
+                 for name in ("budget", "resources") if (directory / (name + ".md")).exists()}
+    return AstraPrompts().experiment(epochs=EPOCHS, seed_count=SEEDS,
+                                     managed=managed, results=results, **snapshots)
 
 
 def functions(tools):
@@ -40,10 +63,11 @@ def final_text(output):
     return text
 
 
-async def converse(prompt, lab, astra, record):
+async def converse(prompt, lab, astra, record, source: SourceCopy | None = None):
     history = [{"role": "user", "content": prompt}]
-    tools = functions(lab.tools.values())
-    record("start", dict(prompt=prompt, catalog=list(lab.tools.values())))
+    catalog = source.catalog(lab.tools) if source else lab.tools
+    tools = functions(catalog.values())
+    record("start", dict(prompt=prompt, catalog=list(catalog.values())))
     seen = set()
     while True:
         output = astra.turn(history, tools, record)
@@ -58,7 +82,11 @@ async def converse(prompt, lab, astra, record):
             if not isinstance(ident, str) or not ident or ident in seen:
                 raise ValueError("Invalid or repeated native call ID")
             seen.add(ident)
-            result = await lab.call(call["name"], json.loads(call["arguments"]))
+            name, arguments = call["name"], json.loads(call["arguments"])
+            if source and name == source.name:
+                result = source.read(arguments)
+            else:
+                result = await lab.call(name, arguments)
             reply = dict(type="function_call_output", call_id=ident,
                          output=json.dumps(result, ensure_ascii=False, allow_nan=False))
             record("result", reply)
@@ -78,11 +106,14 @@ def usage_summary(prompt: str, answer: str, receipts: list[dict]) -> dict:
                 totals={key: sum(row[key] for row in calls) for key in counters})
 
 
-async def run(prompt: str, directory: Path, *, manifest: dict | None = None, use_agents=False):
+async def run(prompt: str, directory: Path, *, manifest: dict | None = None, use_agents=False,
+              source: SourceCopy | None = None):
     if not prompt.strip():
         raise ValueError("Expected a nonempty prompt")
     directory.mkdir(mode=0o700)
     (directory / "prompt.md").write_bytes(prompt.encode())
+    if source:
+        (directory / "source.json").write_text(json.dumps(source.revision, indent=2) + "\n", encoding="utf-8")
     if manifest is not None:
         (directory / "prompt.json").write_text(
             json.dumps(manifest, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
@@ -100,10 +131,10 @@ async def run(prompt: str, directory: Path, *, manifest: dict | None = None, use
 
         astra = Astra()
         if use_agents:
-            answer, session = await managed(prompt, astra, Agents(), record)
+            answer, session = await managed(prompt, astra, Agents(), record, source)
         else:
             async with reporting() as lab:
-                answer = await converse(prompt, lab, astra, record)
+                answer = await converse(prompt, lab, astra, record, source)
     (directory / "answer.md").write_text(answer, encoding="utf-8")
     summary = usage_summary(prompt, answer, receipts)
     if use_agents:
@@ -117,15 +148,32 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     mode = parser.add_mutually_exclusive_group(required=True)
     mode.add_argument("--session", type=Path, help="Send to Astra and save in a new private directory")
-    mode.add_argument("--preview", action="store_true", help="Write only the exact prompt to stdout offline")
+    mode.add_argument("--preview", action="store_true", help="Preview the managed prompt offline")
+    mode.add_argument("--preview-kb", action="store_true", help="Show the full experiment table of contents offline")
+    mode.add_argument("--preview-session", action="store_true", help="Preview the subscription prompt offline")
     mode.add_argument("--managed", type=Path, metavar="DIR", help="Run one managed project session")
     mode.add_argument("--prepare-agents", action="store_true", help="Check project access and provision persistent stores")
     templates = parser.add_mutually_exclusive_group()
-    templates.add_argument("--experiment", type=Path, metavar="DIR", help="Trial with defaults.json")
+    templates.add_argument("--experiment", type=Path, metavar="DIR",
+                           help="Trial with defaults.json and optional budget.md and resources.md")
+    parser.add_argument("--update", type=Path, metavar="FILE",
+                        help="Send only this new message and any selected results in a managed experiment")
+    parser.add_argument("--results-from", type=Path, metavar="DIR",
+                        help="Include scored local reports from this submission in the experiment brief")
     templates.add_argument("--feedback", type=Path, metavar="DIR",
                            help="Trial with context.md, plan.md and observations.json")
     parser.add_argument("files", type=Path, nargs="*", help="Literal files instead of a template, in order")
     args = parser.parse_args()
+    if args.preview_kb:
+        if not args.experiment or args.files or args.update or args.results_from:
+            parser.error("--preview-kb takes only --experiment DIR")
+        print(SourceCopy(REFERENCE, trial_input(args.experiment, "defaults.json"),
+                         AstraPrompts().contents).contents, end="")
+        return
+    if args.update and not (args.experiment and (args.managed or args.preview)):
+        parser.error("--update requires --experiment and either --managed or --preview")
+    if args.results_from and not args.experiment:
+        parser.error("--results-from requires --experiment")
     if args.prepare_agents:
         if args.files or args.experiment or args.feedback:
             parser.error("Preparation does not send prompts")
@@ -139,21 +187,24 @@ def main():
         parser.error("Choose one template or supply literal files")
 
     rendered: RenderedPrompt | None = None
+    source = None
     if args.experiment:
-        rendered = AstraPrompts().experiment(defaults=trial_input(args.experiment, "defaults.json"),
-                                             epochs=EPOCHS, seed_count=SEEDS)
+        defaults = trial_input(args.experiment, "defaults.json")
+        rendered = experiment_prompt(args.experiment, managed=bool(args.managed or args.preview),
+                                     results_from=args.results_from, update=args.update)
+        source = SourceCopy(REFERENCE, defaults, AstraPrompts().contents)
     elif args.feedback:
         rendered = AstraPrompts().feedback(context=trial_input(args.feedback, "context.md"),
                                            submission=trial_input(args.feedback, "plan.md"),
                                            observations=trial_input(args.feedback, "observations.json"))
     prompt = rendered.text if rendered else b"".join(path.read_bytes() for path in args.files).decode()
-    if args.preview:
+    if args.preview or args.preview_session:
         if not prompt.strip():
             parser.error("Expected a nonempty prompt")
         sys.stdout.buffer.write(prompt.encode())
     else:
         asyncio.run(run(prompt, args.managed or args.session, use_agents=bool(args.managed),
-                        manifest=rendered.manifest() if rendered else None))
+                        manifest=rendered.manifest() if rendered else None, source=source))
 
 
 if __name__ == "__main__":

@@ -2,10 +2,12 @@
 
 import asyncio
 from collections import Counter
+from contextlib import AsyncExitStack
 from time import monotonic
 
 from ax3l.interface.Agents import Agents, encode, identifier
 from ax3l.interface.SnakeLabMcp import reporting
+from ax3l.interface.SourceCopy import SourceCopy
 
 
 def configuration(prompt, model, stores, catalog):
@@ -28,7 +30,7 @@ def confirm_agent(session, requested):
             raise ValueError("The managed session did not confirm the requested tools")
 
 
-async def results(actions, catalog, record, submitted):
+async def results(actions, catalog, record, submitted, source: SourceCopy | None):
     """An accepted result may still be listed while the service resumes the turn."""
     pending = []
     for action in actions:
@@ -46,13 +48,19 @@ async def results(actions, catalog, record, submitted):
         return []
     events = []
     # Discover again after any long period of reasoning rather than holding an idle SSH channel.
-    async with reporting() as lab:
+    async with AsyncExitStack() as stack:
+        lab = None
         for action in pending:
             name = action["name"]
-            if lab.tools.get(name) != catalog[name]:
-                raise ValueError("Snake Lab catalog changed during the session")
             record("call", action)
-            result = await lab.call(name, action["arguments"])
+            if source and name == source.name:
+                result = source.read(action["arguments"])
+            else:
+                if lab is None:
+                    lab = await stack.enter_async_context(reporting())
+                if lab.tools.get(name) != catalog[name]:
+                    raise ValueError("Snake Lab catalog changed during the session")
+                result = await lab.call(name, action["arguments"])
             event = dict(type="agent.session.input.tool_result", turn_id=action["turn_id"],
                          call_id=action["call_id"], success=True, output=encode(result).decode())
             record("result", event)
@@ -76,10 +84,10 @@ def answer(items, record):
     return messages[-1], dict(counts)
 
 
-async def managed(prompt, astra, api: Agents, record):
+async def managed(prompt, astra, api: Agents, record, source: SourceCopy | None = None):
     stores = api.stores()
     async with reporting() as lab:
-        catalog = lab.tools
+        catalog = source.catalog(lab.tools) if source else lab.tools
     request = configuration(prompt, astra.settings.MODEL, stores, catalog)
     record("start", request)
     submitted = {}
@@ -99,7 +107,7 @@ async def managed(prompt, astra, api: Agents, record):
             if status == "requires_action":
                 if not session["required_actions"]:
                     raise ValueError("Missing pending actions")
-                events = await results(session["required_actions"], catalog, record, submitted)
+                events = await results(session["required_actions"], catalog, record, submitted, source)
                 if events:
                     api.submit(ident, events)
             await asyncio.sleep(2)

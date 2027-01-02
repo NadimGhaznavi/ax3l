@@ -11,13 +11,29 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Summary
 
-Experiment designers can edit and preview Astra’s Markdown prompts offline.
-Astra can query Snake Lab’s recorded simulations on Neuromancer, and the
-6.x dashboard shows the results of her first scored experiment.
-Designers can run the same prompts through OpenAI’s managed harness with
-shared memory and history between sessions.
+Astra can inspect a read-only copy of the Snake Lab source and the three
+module stubs through one linked table of contents. Designers can preview
+Astra’s research brief with the budget, resources and results they choose
+to share. Astra can use managed memory and history to review Snake Lab
+experiments on Neuromancer. The 6.x dashboard shows the results of her
+first scored experiment.
+
+### Changed
+
+- Replace the hand-written Snake Lab API description in new experiments
+  with on-demand access to the release files, stubs and trial defaults.
+
+- Open the experiment prompt with the approved Snake Lab research brief.
+  Keep the scoring rule tied to the scorer and optional trial details in
+  separate Markdown templates. Preview each route with the capabilities
+  that Astra will have in that session.
 
 ### Added
+
+- Give Astra a local `kb_tool` with a single index of the copied Snake Lab
+  4.0.6 tree, direct file links, line ranges and text search.
+- Add managed experiment updates that send only the new message and
+  explicitly selected results. Keep the same reference tool available.
 
 - Validate persistent reasoning, history search and a hosted memory write
   on the first managed review. Record 529,553 tokens, the US$0.93 estimate

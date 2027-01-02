@@ -61,26 +61,121 @@ numbered UC-06 directories intact as records of past experiments.
 | Edit | File |
 | --- | --- |
 | Experiment layout and ordering | [experiment.md](../ax3l/presentation/prompts/astra/experiment.md) |
-| Research objective | [objective.md](../ax3l/presentation/prompts/astra/common/objective.md) |
+| Managed follow-up | [update.md](../ax3l/presentation/prompts/astra/update.md) |
+| Research brief and managed environment | [objective.md](../ax3l/presentation/prompts/astra/common/objective.md) |
 | KPI wording | [scoring.md](../ax3l/presentation/prompts/astra/common/scoring.md) |
-| Snake Lab API description | [snake-lab.md](../ax3l/presentation/prompts/astra/common/snake-lab.md) |
+| Linked table of contents | [snake-lab.md](../ax3l/presentation/prompts/astra/common/snake-lab.md) |
+| Financial allocation | [budget.md](../ax3l/presentation/prompts/astra/dynamic/budget.md) |
+| Available resources | [resources.md](../ax3l/presentation/prompts/astra/dynamic/resources.md) |
+| Checked simulation results | [results.md](../ax3l/presentation/prompts/astra/dynamic/results.md) |
 | Feedback layout and optional question | [feedback.md](../ax3l/presentation/prompts/astra/feedback.md) |
+
+### Read-only Snake Lab copy
+
+[UC-06-09](../docs/up/UC-06.md#uc-06-09--inspect-a-copy-of-snake-lab)
+uses individual files under [reference/snake-lab](reference/snake-lab).
+They come from Snake Lab v4.0.6, commit `7461fa41342b74d08bcbdc2e3c5c410b0f4079ff`.
+The copy includes the simulator, worker, reporting service, clients, schemas,
+deployment and build files, scripts, examples, test suite and license.
+The website, development skills, project notes, saved runs and weights are
+outside the copy.
+
+The [stubs](reference/stubs) sit beside the release. Compare them with
+[the module loader](reference/snake-lab/prototypes/e1/runtime.py)
+and the [built-ins](reference/snake-lab/prototypes/e1/builtin).
+Ax3l treats these files as text. Never import them into the trial runner.
+A new Snake Lab deployment leaves this copy unchanged. For a new reference
+release, review the tagged files, refresh the stubs and update the release,
+commit and SHA-256 entries in [reference.json](reference.json) together.
+
+At experiment startup, Ax3l checks each listed file and loads it once.
+The private session saves the release, commit, manifest digest and trial
+defaults in `source.json`. Neither the index nor the files appear in the
+opening message. The native function `kb_tool` reads the copy locally.
+Simulation reports still come from the external MCP service.
+
+| Request | Result |
+| --- | --- |
+| `kb_tool(url="/")` | One expanded directory tree with a direct link to every file |
+| `kb_tool(url="/snake-lab/prototypes/e1/runtime.py", start=158, end=169)` | The block that connects the three modules |
+| `kb_tool(url="/stubs/training.py")` | The complete training stub |
+| `kb_tool(url="/defaults.json")` | The current trial defaults |
+| `kb_tool(url="/", search="build_trainer")` | Matching lines and file paths, with an offset for further matches |
+
+Astra can open any known file without requesting the index. These links
+are local keys passed to the tool. A call cannot open a host path or a
+network URL. To see the complete index offline, run the following command.
+
+```sh
+.venv/bin/python -EsB -m evaluation.ask_astra --preview-kb --experiment evaluation/uc06-04
+```
 
 ### Preview offline
 
-From the checkout root, use a trial directory to supply the data. These
-commands print the exact user message without starting a conversation,
-opening an SSH connection or spending tokens.
+Use `--preview` for the message sent by `--managed`. Use `--preview-session`
+for the message sent by `--session`, which omits the managed memory and
+history section. Both previews run offline without credentials, SSH or
+inference. From the checkout root, try the following examples.
 
 ```sh
 .venv/bin/python -EsB -m evaluation.ask_astra --preview --experiment evaluation/uc06-04
+.venv/bin/python -EsB -m evaluation.ask_astra --preview-session --experiment evaluation/uc06-04
 .venv/bin/python -EsB -m evaluation.ask_astra --preview --feedback evaluation/uc06-04
 ```
 
-For a new trial, `--experiment DIR` reads `defaults.json` as `defaults`.
+For a new trial, `--experiment DIR` makes `defaults.json` available through `kb_tool`.
 The [scorer](score_experiment.py) supplies `scoring.epochs` and
 `scoring.seed_count`. The defaults describe the API's starting settings.
-The KPI defines which completed simulations count.
+The KPI defines which completed simulations count. The new experiment
+template uses the approved [UC-06-08 brief](../docs/up/UC-06.md#uc-06-08--give-astra-the-research-brief).
+To reproduce the original UC-06-04 planning message, use the literal files below.
+
+### Share current trial details
+
+Put the approved allocation in `budget.md` and available compute or other
+resources in `resources.md` beside a new trial's `defaults.json`. Both files
+are optional. Write only what you intend to share with Astra. An absent
+file omits its section. An empty file stops the render. These are literal
+Markdown snapshots. They do not fetch a balance or enforce a spending limit.
+
+Use `--results-from DIR` to include the seed, epochs and high score of
+each completed run of one local submission. The scorer checks its configuration,
+Python source hashes and reports. The average stays pending until three
+qualifying runs are available. No completed reports means the requested
+summary cannot be produced. Omit the option to share no results.
+
+```sh
+.venv/bin/python -EsB -m evaluation.ask_astra --preview \
+  --experiment evaluation/uc06-04 --results-from evaluation/uc06-04
+```
+
+The optional sections follow the research brief. Preview and
+delivery read the inputs independently. Review the preview again after
+changing any inputs.
+
+### Continue a managed experiment
+
+Use the full brief once. For later messages, add `--update FILE` to
+`--experiment DIR`. This sends the new message literally, plus results
+only if selected with `--results-from`. It skips the introduction, scoring
+rule, budget and resource sections. Include any changes in the message.
+The knowledge base, reporting tools and OpenAI memory and history stores
+remain available. Astra chooses what to retrieve. Ax3l keeps no separate
+record of what she remembers.
+
+```sh
+.venv/bin/python -EsB -m evaluation.ask_astra --preview --experiment evaluation/uc06-04 --update tmp/message.md
+```
+
+For delivery replace `--preview` with `--managed NEW_PRIVATE_DIRECTORY`.
+Omitting `--update` deliberately opens with the full brief again. To ask for
+feedback when Astra already has the observations, preview the question alone.
+
+```sh
+.venv/bin/python -EsB -m evaluation.ask_astra --preview --experiment evaluation/uc06-04 --update evaluation/uc06-04/feedback-form.md
+```
+
+### Feedback
 
 For `--feedback DIR`, supply the trial introduction in `context.md`, Astra’s
 original submission in `plan.md` and the measured summary in
@@ -113,7 +208,7 @@ accounting tunnel active. Snake Lab needs no credentials for Astra.
 Each invocation below spends inference allowance. Supply a new private
 directory under the ignored `tmp/` tree. The first example asks the
 [verified question](../docs/up/UC-06.md#assessment-of-uc-06-05). The
-second renders the current experiment template with the UC-06-04 defaults.
+second renders the current experiment template and serves UC-06-04 defaults on demand.
 Use `--feedback DIR` in its place for a separate feedback conversation.
 
 ```sh

@@ -76,8 +76,18 @@ class PromptTests(unittest.TestCase):
         self.assertNotIn("hidden_size", managed)
         self.assertNotIn("model.type is rnn or transformer", managed)
         self.assertNotIn("Include custom files inline", managed)
+        self.assertIn("`session_usage`", managed)
+        self.assertIn("accurate through the latest reading", managed)
+        self.assertIn("locally", managed)
+        self.assertIn("monthly spending limit of US$95", managed)
+        self.assertIn("available API credits can be lower", managed)
+        self.assertNotIn("session_usage", subscription)
+        self.assertNotIn("US$95", subscription)
+        shared = AstraPrompts().experiment(epochs=EPOCHS, seed_count=SEEDS).sources["dynamic/shared-budget.md"]
+        original = ("Ax3l records your token consumption and expenditure. We'll make this information "
+                    "available to you as we develop our resource management capabilities.\n")
         self.assertEqual(subscription, managed[:managed.index("## Your research environment")]
-                         + managed[managed.index("## Your experiment"):])
+                         + managed[managed.index("## Your experiment"):].replace(shared, original))
         for heading in ("## Financial allocation", "## Available resources", "## Experimental results"):
             self.assertNotIn(heading, managed)
         changed = AstraPrompts().experiment(epochs=2000, seed_count=5)

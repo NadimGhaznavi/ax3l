@@ -12,17 +12,26 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Summary
 
 Astra’s brief now asks how a neural network can discover a playing
-strategy through its own games of Snake.
+strategy through its own games of Snake. She can check token counts and
+spending in every new managed session.
 The mobile dashboard keeps long experiment labels within their columns.
 
 ### Added
 
+- Record the [UC-06-12](docs/up/UC-06.md#uc-06-12--learn-a-strategy-from-play)
+  research updates, reconciled usage and January 8 handoff for the
+  interrupted submission.
 - Record the [UC-06-11](docs/up/UC-06.md#uc-06-11--train-a-neural-network-to-play-snake)
   neural policy, verified mean high score of 397, feedback and US$4.82
   in reported inference spend across two sessions.
 
 ### Changed
 
+- Offer `session_usage` even when no session limit is set. Check the active
+  turn when the session has no token reading. Explain the shared monthly
+  ceiling and how available API credits affect the trial.
+- Use one cost calculation for Astra and the dashboard. Keep Ax3l’s
+  estimate separate from the spending OpenAI reports.
 - Clarify how the agent can learn from play and how a programmed teacher
   supplies a strategy. Invite Astra to distinguish learning from changes
   in exploration when interpreting scores.

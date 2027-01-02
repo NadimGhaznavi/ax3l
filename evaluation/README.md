@@ -43,11 +43,19 @@ session log, answer and reconciled usage in a new owner-only directory.
 .venv/bin/python -B -m evaluation.ask_astra --managed ~/.local/share/ax3l6/review-1 evaluation/uc06-05/question.md
 ```
 
-Add `--budget-cents 500` to request a best-effort US$5 limit on this
-session. The positive integer applies only to `--managed`. A budgeted
-session offers the read-only `session_usage` function. The latest
-token and spend readings can be missing or delayed. OpenAI may exceed
-the requested limit. Check the [provider contract](https://developers.openai.com/api/docs/guides/agents-api/sessions/manage#set-a-session-budget).
+Every new managed session offers the read-only `session_usage` function.
+It returns cumulative token counts and session spending in US cents.
+If the session count is missing when Astra asks, Ax3l checks the single
+[root turn](https://developers.openai.com/api/reference/resources/beta/subresources/agents/subresources/sessions/subresources/turns/methods/retrieve).
+Either figure can lag or remain unknown. With a token breakdown, Ax3l
+returns `ax3l.estimated_usd` using the same calculation as the dashboard.
+`assumed_cache_writes` flags unclassified input priced as 30-minute writes.
+Only the final receipt enters the journal totals.
+
+Omit `--budget-cents` to leave the session uncapped. Add `--budget-cents 500`
+to request a best-effort US$5 limit on this session. The positive integer
+applies only to `--managed`. OpenAI may exceed the requested limit. Check the
+[provider contract](https://developers.openai.com/api/docs/guides/agents-api/sessions/manage#set-a-session-budget).
 
 Each invocation creates a new session with the same two stores. OpenAI
 manages the conversation. Tool access remains read-only. The session ID and accounting
@@ -70,7 +78,8 @@ numbered UC-06 directories intact as records of past experiments.
 | Research brief and managed environment | [objective.md](../ax3l/presentation/prompts/astra/common/objective.md) |
 | KPI wording | [scoring.md](../ax3l/presentation/prompts/astra/common/scoring.md) |
 | Linked table of contents | [snake-lab.md](../ax3l/presentation/prompts/astra/common/snake-lab.md) |
-| Financial allocation | [budget.md](../ax3l/presentation/prompts/astra/dynamic/budget.md) |
+| Shared monthly ceiling for managed sessions | [shared-budget.md](../ax3l/presentation/prompts/astra/dynamic/shared-budget.md) |
+| Trial allocation | [budget.md](../ax3l/presentation/prompts/astra/dynamic/budget.md) |
 | Available resources | [resources.md](../ax3l/presentation/prompts/astra/dynamic/resources.md) |
 | Checked simulation results | [results.md](../ax3l/presentation/prompts/astra/dynamic/results.md) |
 | Feedback layout and optional question | [feedback.md](../ax3l/presentation/prompts/astra/feedback.md) |
@@ -136,6 +145,11 @@ template uses the approved [UC-06-08 brief](../docs/up/UC-06.md#uc-06-08--give-a
 To reproduce the original UC-06-04 planning message, use the literal files below.
 
 ### Share current trial details
+
+Keep the shared ceiling in sync with the owner's settings. It describes
+the organization’s monthly spending limit. Never subtract spend from the
+ceiling to report available credits. Share a verified balance only as a
+dated reading in the private session update.
 
 Put the approved allocation in `budget.md` and available compute or other
 resources in `resources.md` beside a new trial's `defaults.json`. Both files

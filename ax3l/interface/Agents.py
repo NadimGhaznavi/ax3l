@@ -92,6 +92,13 @@ class Agents:
     def session(self, ident: str) -> dict:
         return self.request("agents/sessions/" + identifier(ident))
 
+    def turn_usage(self, session: str, turn: str) -> dict | None:
+        item = self.request(f"agents/sessions/{identifier(session)}/turns/{identifier(turn)}")
+        if item["session_id"] != session or item["id"] != turn:
+            raise ValueError("Unexpected agent turn")
+        # A delegated turn cannot account for the entire session.
+        return None if item.get("subagent_id") else item.get("usage")
+
     def submit(self, ident: str, events: list[dict]):
         self.request(f"agents/sessions/{identifier(ident)}/events", encode(dict(events=events)))
 

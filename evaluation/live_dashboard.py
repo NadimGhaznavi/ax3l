@@ -12,6 +12,7 @@ import re
 from tempfile import NamedTemporaryFile
 from uuid import UUID
 
+from ax3l.activity.InferenceCost import text_cost, usd
 from ax3l.interface.Astra import Astra
 from ax3l.interface.SnakeLabMcp import reporting
 from evaluation.score_experiment import ROOT, TRIAL, current
@@ -60,20 +61,16 @@ def accounting(rows):
         counts["output"] += outputs
         counts["receipts"] += 1
         cached, writes = row["cached_input_tokens"], row["cache_write_input_tokens"]
-        if row["model"] != "gpt-6.3-astra" or cached is None:
+        cost = text_cost(row["model"], inputs, outputs, cached, writes)
+        if cost is None:
             counts["unpriced"] += 1
             continue
         if writes is None:
-            writes = inputs - cached
             counts["assumed_writes"] += 1
-        fresh = inputs - cached - writes
-        if min(cached, writes, fresh) < 0:
-            raise ValueError("Inconsistent token breakdown")
-        # Tenths of a microdollar. Cached and reasoning tokens are subsets.
-        counts["cost"] += 80 * fresh + 4 * cached + 100 * writes + 400 * outputs
+        counts["cost"] += cost
     return dict(input=counts["input"], output=counts["output"], pending=counts["pending"],
                 missing=counts["missing"], assumed_writes=counts["assumed_writes"],
-                estimated_usd=(counts["cost"] / 10_000_000
+                estimated_usd=(usd(counts["cost"])
                                if counts["receipts"] and not counts["unpriced"] else None))
 
 

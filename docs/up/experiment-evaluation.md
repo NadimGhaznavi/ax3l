@@ -235,3 +235,35 @@ of the allocation unspent. Treating all noncached input
 as 30-minute cache writes gives a dashboard estimate of US$4.8318424.
 The two receipts omit cache write counts. No charges for simulation
 compute are included. See the [measured games](UC-06.md#uc-06-11--train-a-neural-network-to-play-snake).
+
+### UC-06-12 · Research and handoff
+
+The revised [research brief](../../evaluation/uc06-12/prompt.md) used
+the existing managed memory and history. No trial-level spend control
+was requested. Both turns returned `usage_limit_exceeded`. A subsequent
+check of organization billing confirmed that the API credit balance had
+fallen below zero while spend was below the monthly ceiling.
+
+| Turn | Input | Cached input | Output | Reasoning | Total | Reported spend |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Research | 16,487,552 | 16,339,402 | 57,936 | 33,355 | 16,545,488 | US$10.32 |
+| Handoff request | 0 | 0 | 0 | 0 | 0 | US$0.00 |
+
+The first turn’s counts match the original receipt. The second turn
+had no separate usage object. The session counters and spend were
+unchanged, so its incremental usage is zero. The recovery client
+originally left this transaction pending when the counters did not
+advance. We closed that same receipt as failed after checking both
+turn outcomes. [Usage and tool counts](../../evaluation/uc06-12/usage.json)
+preserve the source of each reading. Cache writes were unavailable.
+The dashboard estimate of US$10.3347008 uses the 30-minute write
+assumption. The organization dashboard has a broader scope.
+
+During UC-06-11 research, all 51 requests for `session_usage` preceded
+the first non-null session token count. The session reported spending
+during the turn. For UC-06-12, the original tool list omitted the usage
+function. See [usage during research](UC-06.md#usage-during-research)
+for the change and its remaining live check.
+
+See [UC-06-12](UC-06.md#uc-06-12-research-handoff) for the difference
+between replica observations and measured games.

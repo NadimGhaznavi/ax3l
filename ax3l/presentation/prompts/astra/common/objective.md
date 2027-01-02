@@ -55,8 +55,11 @@ For example, a programmed teacher that labels moves for the network supplies a s
 
 We've allocated computational resources for your simulations and a financial budget for your inference through OpenAI.
 
+{% if managed -%}
+{% include "dynamic/shared-budget.md" -%}
+{% else -%}
 Ax3l records your token consumption and expenditure. We'll make this information available to you as we develop our resource management capabilities.
-
+{% endif %}
 We're interested in seeing how you choose to allocate the resources available to you over the course of the experiment.
 
 ## Working together

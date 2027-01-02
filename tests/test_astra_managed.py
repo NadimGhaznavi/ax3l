@@ -20,7 +20,7 @@ class ManagedTests(IsolatedAsyncioTestCase):
         self.api = Mock()
         stores = [dict(type="memory", store_id="mem_1"), dict(type="history", store_id="hist_1")]
         self.api.stores.return_value = stores
-        agent = configuration("Q", "gpt-6.3-astra", stores, self.catalog)["agent"]
+        agent = configuration("Q", "gpt-6.3-astra", stores, self.catalog | {USAGE["name"]: USAGE})["agent"]
         self.action = dict(type="function_call", name="query", arguments={"sql": "SELECT 1"},
                            turn_id="turn_1", call_id="call_1")
         self.waiting = dict(id="as_1", status="requires_action", agent=agent,
@@ -52,7 +52,6 @@ class ManagedTests(IsolatedAsyncioTestCase):
             return await managed("Q", self.bridge, self.api, self.record, **options)
 
     def budgeted(self):
-        self.waiting["agent"]["tools"].append(dict(type="function", name=USAGE["name"]))
         self.action.update(name=USAGE["name"], arguments={})
         self.waiting["spend_control"] = dict(limit=500, consumed=None)
         self.done["spend_control"] = dict(limit=500, consumed=2)
@@ -71,6 +70,45 @@ class ManagedTests(IsolatedAsyncioTestCase):
         self.assertEqual(summary["spend_control"], {"limit": 500, "consumed": 2})
         self.assertEqual(self.metrics.total_tokens, 8)
         self.assertEqual(sum(a.args[0] == "reading" for a in self.record.call_args_list), 2)
+        self.api.turn_usage.assert_not_called()
+
+    async def test_uncapped_session_can_read_active_turn_before_receipt(self):
+        self.action.update(name="session_usage", arguments={})
+        control = dict(limit=None, consumed=1)
+        self.waiting.update(usage=None, spend_control=control)
+        tokens = dict(input_tokens=4, input_tokens_details=dict(cached_tokens=3),
+                      output_tokens=1, total_tokens=5)
+        self.api.turn_usage.return_value = tokens
+        await self.invoke()
+        request = json.loads(self.api.start.call_args.args[0])
+        self.assertNotIn("spend_control", request)
+        self.assertEqual(request["agent"]["tools"][-1]["name"], "session_usage")
+        self.api.turn_usage.assert_called_once_with("as_1", "turn_1")
+        self.api.submit.assert_called_once()
+        event, = self.api.submit.call_args.args[1]
+        self.assertEqual(json.loads(event["output"]), dict(usage=tokens, spend_control=control,
+                         ax3l=dict(estimated_usd=0.0000512, assumed_cache_writes=True)))
+        self.lab.call.assert_not_awaited()
+        self.bridge.measure.assert_called_once()
+        self.assertEqual(self.metrics.total_tokens, 8)
+
+    async def test_missing_counts_do_not_hide_spend_or_imply_zero(self):
+        self.action.update(name="session_usage", arguments={})
+        self.waiting.update(usage=None, spend_control=dict(limit=None, consumed=1))
+        self.api.turn_usage.return_value = None
+        await self.invoke()
+        event, = self.api.submit.call_args.args[1]
+        self.assertEqual(json.loads(event["output"]), dict(usage=None, spend_control=self.waiting["spend_control"]))
+
+    async def test_optional_turn_read_failure_does_not_end_research(self):
+        self.action.update(name="session_usage", arguments={})
+        self.waiting.update(usage=None)
+        self.api.turn_usage.side_effect = ConnectionError("unavailable")
+        await self.invoke()
+        self.record.assert_any_call("turn_usage_unavailable", "ConnectionError")
+        event, = self.api.submit.call_args.args[1]
+        self.assertEqual(json.loads(event["output"]), dict(usage=None, spend_control=None))
+        self.assertEqual(self.metrics.total_tokens, 8)
 
     async def test_unconfirmed_limit_cancels_once_without_answering(self):
         self.budgeted()
@@ -110,6 +148,8 @@ class ManagedTests(IsolatedAsyncioTestCase):
             with self.assertRaises(ValueError):
                 await self.invoke(budget_cents=limit)
         self.catalog["session_usage"] = USAGE
+        with self.assertRaisesRegex(ValueError, "overlap"):
+            await self.invoke()
         with self.assertRaisesRegex(ValueError, "overlap"):
             await self.invoke(budget_cents=500)
         self.api.start.assert_not_called()
@@ -165,6 +205,17 @@ class ManagedTests(IsolatedAsyncioTestCase):
 
 
 class ProjectTests(TestCase):
+    def test_turn_usage_only_returns_matching_root_counters(self):
+        client = Agents.__new__(Agents)
+        turn = dict(session_id="as_1", id="turn_1", usage=dict(total_tokens=5))
+        client.request = Mock(return_value=turn)
+        self.assertEqual(client.turn_usage("as_1", "turn_1"), turn["usage"])
+        client.request.assert_called_once_with("agents/sessions/as_1/turns/turn_1")
+        turn["subagent_id"] = "worker"
+        self.assertIsNone(client.turn_usage("as_1", "turn_1"))
+        with self.assertRaisesRegex(ValueError, "Unexpected agent turn"):
+            client.turn_usage("as_1", "turn_2")
+
     def test_store_reuse_and_interrupted_provisioning(self):
         client = Agents.__new__(Agents)
         client.request = Mock(side_effect=[{"id": i} for i in ("hist", "hist", "mem", "mem", "hist", "mem")])

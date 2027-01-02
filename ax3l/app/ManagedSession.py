@@ -3,17 +3,33 @@
 import asyncio
 from collections import Counter
 from contextlib import AsyncExitStack
+from http.client import HTTPException
 from time import monotonic
 
+from ax3l.activity.InferenceCost import text_cost, usd
 from ax3l.interface.Agents import Agents, encode, identifier
 from ax3l.interface.SnakeLabMcp import reporting
 from ax3l.interface.SourceCopy import SourceCopy
 
 
 USAGE = dict(name="session_usage", description=(
-    "Read this session's cumulative OpenAI token counts and spend_control. "
-    "Limit and consumed are in US cents. Readings can lag. Null means unknown."),
+    "Check Ax3l's local accounting for this session. Token counts are accurate through "
+    "the latest reading. The current turn may be missing. ax3l.estimated_usd is the local "
+    "cost estimate. OpenAI's spend_control amounts are in US cents. Null means unknown."),
     inputSchema=dict(type="object", properties={}, additionalProperties=False))
+
+
+def session_reading(model, usage, control):
+    reading = dict(usage=usage, spend_control=control)
+    if usage is None:
+        return reading
+    details = usage.get("input_tokens_details") or {}
+    writes = details.get("cache_write_tokens")
+    cost = text_cost(model, usage.get("input_tokens"), usage.get("output_tokens"),
+                     details.get("cached_tokens"), writes)
+    if cost is not None:
+        reading["ax3l"] = dict(estimated_usd=usd(cost), assumed_cache_writes=writes is None)
+    return reading
 
 
 def configuration(prompt, model, stores, catalog, budget_cents=None):
@@ -39,7 +55,7 @@ def confirm_agent(session, requested):
             raise ValueError("The managed session did not confirm the requested tools")
 
 
-async def results(actions, catalog, record, submitted, source: SourceCopy | None, reading=None):
+async def results(actions, catalog, record, submitted, source: SourceCopy | None, read_usage=None):
     """An accepted result may still be listed while the service resumes the turn."""
     pending = []
     for action in actions:
@@ -62,8 +78,9 @@ async def results(actions, catalog, record, submitted, source: SourceCopy | None
         for action in pending:
             name = action["name"]
             record("call", action)
-            if reading is not None and name == USAGE["name"]:
-                result = reading if action["arguments"] == {} else dict(error="Expected no arguments")
+            if read_usage is not None and name == USAGE["name"]:
+                result = (read_usage(action["turn_id"]) if action["arguments"] == {}
+                          else dict(error="Expected no arguments"))
             elif source and name == source.name:
                 result = source.read(action["arguments"])
             else:
@@ -101,10 +118,9 @@ async def managed(prompt, astra, api: Agents, record, source: SourceCopy | None 
     stores = api.stores()
     async with reporting() as lab:
         catalog = source.catalog(lab.tools) if source else lab.tools
-    if budget_cents is not None:
-        if USAGE["name"] in catalog:
-            raise ValueError("Reporting and session tool names overlap")
-        catalog = catalog | {USAGE["name"]: USAGE}
+    if USAGE["name"] in catalog:
+        raise ValueError("Reporting and session tool names overlap")
+    catalog = catalog | {USAGE["name"]: USAGE}
     request = configuration(prompt, astra.settings.MODEL, stores, catalog, budget_cents)
     record("start", request)
     submitted = {}
@@ -122,18 +138,16 @@ async def managed(prompt, astra, api: Agents, record, source: SourceCopy | None 
                 raise ValueError("Unexpected agent session ID")
             status = session["status"]
             active = status in ("in_progress", "requires_action")
-            reading = None
-            if budget_cents is not None:
-                control = session.get("spend_control")
-                reading = dict(usage=session.get("usage"), spend_control=control)
-                if reading != previous:
-                    record("reading", reading)
-                    previous = reading
-                if not control or control.get("limit") != budget_cents:
-                    if active and not stopped:
-                        api.submit(ident, [dict(type="agent.session.input.cancel")])
-                        record("cancel", "Unconfirmed session budget")
-                    stopped = True
+            control = session.get("spend_control")
+            reading = session_reading(astra.settings.MODEL, session.get("usage"), control)
+            if reading != previous:
+                record("reading", reading)
+                previous = reading
+            if budget_cents is not None and (not control or control.get("limit") != budget_cents):
+                if active and not stopped:
+                    api.submit(ident, [dict(type="agent.session.input.cancel")])
+                    record("cancel", "Unconfirmed session budget")
+                stopped = True
             if not stopped:
                 confirm_agent(session, request["agent"])
             if not active:
@@ -151,7 +165,19 @@ async def managed(prompt, astra, api: Agents, record, source: SourceCopy | None 
             if not stopped and status == "requires_action":
                 if not session["required_actions"]:
                     raise ValueError("Missing pending actions")
-                events = await results(session["required_actions"], catalog, record, submitted, source, reading)
+                def read_usage(turn):
+                    if reading["usage"] is not None:
+                        return reading
+                    # This workflow creates one fresh session with one root turn.
+                    # Check only on demand. A partial reading never closes the receipt.
+                    try:
+                        usage = api.turn_usage(ident, turn)
+                    except (OSError, HTTPException) as error:
+                        record("turn_usage_unavailable", type(error).__name__)
+                        return reading
+                    return session_reading(astra.settings.MODEL, usage, control)
+
+                events = await results(session["required_actions"], catalog, record, submitted, source, read_usage)
                 if events:
                     api.submit(ident, events)
             await asyncio.sleep(2)

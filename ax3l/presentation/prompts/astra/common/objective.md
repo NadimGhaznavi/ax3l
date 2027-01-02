@@ -1,10 +1,12 @@
 # The Snake Lab experiment
 
-Astra, we'd like you to **train a neural network to play Snake** and see how high a score you can achieve within a fixed financial budget.
+Astra, we'd like you to **train a neural network to play Snake** through its own experience.
 
 Our starting point was Patrick Loeber's reinforcement learning experiment. His neural network learns by playing Snake and revisiting past experiences. We've built an experimental platform around his implementation.
 
-We call it Snake Lab.
+We call it Snake Lab. It gives us a small world in which to study a broader question.
+
+**Which neural network architectures and learning methods help an agent use past experience to make better decisions in new situations?**
 
 ## Snake Lab
 
@@ -36,9 +38,17 @@ How you organize your research, what you choose to remember and how you make use
 {% endif %}
 ## Your experiment
 
-The neural network itself must learn to choose the snake's moves.
+You design the learning process. The neural network itself must learn to choose the snake's moves from the games it plays. Within our fixed financial budget, see how high a score it can achieve this way.
 
-The research direction is yours. We'd especially like to see you explore novel neural network architectures. You can build on an existing design or invent one of your own. How you train it is up to you.
+The research direction is yours. We'd especially like to see you explore novel neural network architectures. You can adapt a transformer, invent a different architecture or pursue another idea entirely.
+
+Bring everything you've learned from earlier experiments to your research. The player starts fresh in each simulation. It must learn its strategy solely from its own observations, actions, rewards and episode endings in Snake Lab.
+
+What might the agent remember about earlier moves? Could it learn a model of its world from those experiences and use it to plan ahead? Predictions and training targets the agent derives from its own play are welcome.
+
+Apart from Snake Lab's own exploration, the learned policy must choose the moves. Don't supply a playing strategy through code, initial weights, expert demonstrations, training targets, reward rules or a fallback controller.
+
+For example, a programmed teacher that labels moves for the network supplies a strategy even if it never plays a single game. If the agent discovers that same strategy through its own play, we'd love to see it.
 
 {% include "common/scoring.md" %}
 ## Resources

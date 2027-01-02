@@ -11,7 +11,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Summary
 
-Astra’s brief now asks her to train a neural network to play Snake.
+Astra’s brief now asks how a neural network can discover a playing
+strategy through its own games of Snake.
 The mobile dashboard keeps long experiment labels within their columns.
 
 ### Added
@@ -22,6 +23,9 @@ The mobile dashboard keeps long experiment labels within their columns.
 
 ### Changed
 
+- Clarify how the agent can learn from play and how a programmed teacher
+  supplies a strategy. Invite Astra to distinguish learning from changes
+  in exploration when interpreting scores.
 - Encourage novel neural network architectures and invite Astra to propose
   more training time. Scoring still uses three runs of 1,500 epochs each.
 

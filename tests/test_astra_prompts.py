@@ -85,6 +85,18 @@ class PromptTests(unittest.TestCase):
         self.assertIn("2,000 epochs", changed.text)
         self.assertNotIn("1,500", changed.text)
 
+    def test_player_learns_from_its_own_games_on_both_routes(self):
+        for mode in ("--preview", "--preview-session"):
+            with self.subTest(mode=mode):
+                brief = self.preview("--experiment", TRIAL, mode=mode).decode()
+                objective, scoring = brief.split("## Measuring performance")
+                self.assertIn("player starts fresh in each simulation", objective)
+                self.assertIn("solely from its own observations, actions, rewards and episode endings", objective)
+                self.assertIn("expert demonstrations", objective)
+                self.assertIn("a teacher or a solver falls outside this experiment", scoring)
+                self.assertIn("same fresh seeds with exploration off", scoring)
+                self.assertIn("These checks are separate from scoring.", scoring)
+
     def test_archived_prompts_and_feedback_are_unchanged(self):
         plan, feedback = json.loads((TRIAL / "usage.json").read_text())["calls"]
         literal = self.preview(TRIAL / "objective.md", TRIAL / "defaults.json")

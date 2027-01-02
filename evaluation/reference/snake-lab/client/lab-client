@@ -1,0 +1,9 @@
+#!/usr/bin/env bash
+# Installed Snake Lab Textual client launcher.
+
+set -Eeuo pipefail
+
+readonly INSTALL_DIR="/opt/prod/snakelab"
+
+PYTHONPATH="${INSTALL_DIR}" \
+    exec "${INSTALL_DIR}/venv/bin/python" -m snakelab.client "$@"

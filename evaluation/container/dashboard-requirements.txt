@@ -1,0 +1,2 @@
+# Only the bundled Plotly.js asset is used at build time.
+plotly==7.0.0 --hash=sha256:78cbf7bd06d1b05bb3b8ec1b709864695229b55151b6f7530fbf55517ead6fdd

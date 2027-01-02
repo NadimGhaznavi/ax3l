@@ -1,0 +1,82 @@
+"""One owner operation per invocation, scoped to the approved snakelab4/dev release."""
+
+import argparse
+import json
+from pathlib import Path
+import re
+import subprocess
+
+from prototypes.e3.activity.Controller import Controller
+from prototypes.e3.interface.Pine import Pine
+from prototypes.e3.interface.Runner import Runner
+from prototypes.e3.protocol import ROOT, Unconfirmed, require, verify_release
+
+
+def verify_checkout(pine):
+    def output(*args):
+        return subprocess.check_output(args, cwd=ROOT, text=True).strip()
+
+    receipt = json.loads((ROOT / ".agents/skills/bmops/adoption.json").read_text())
+    version = output("bmops", "--version")
+    require(re.fullmatch(r"[0-9]+\.[0-9]+\.[0-9]+", version)
+            and version.rsplit(".", 1)[0] + ".x" == receipt["client"]
+            and "--approval-revision" in output("bmops", "start-attempt", "--help"),
+            "Use the approved history-aware BMOps client")
+    verify_release(pine.image["tag"], pine.image["git_commit"], pine.image["digest"])
+
+
+def execute(args):
+    release = json.loads(args.release.read_text())
+    require(release.keys() == {"tag", "commit", "digest"}, "Invalid release fields")
+    pine = Pine(**release)
+    verify_checkout(pine)
+    if args.action == "preflight":
+        pine.check("start-attempt")
+        return dict(publication="verified", start_offer=True, history=pine.approval.history,
+                    approval_revision=pine.approval.approval_revision)
+
+    operation = "start-attempt" if args.action in ("register", "submit") else "observe-attempt"
+    allow_new = pine.available(operation)
+    approval = pine.approval
+    require(approval.approval_revision == args.approval_revision, "Repeat preflight after an approval change")
+    run = Runner(release, approval)
+    if args.action == "register":
+        return run("register")
+    if args.action == "submit":
+        return run("submit", config=json.loads(args.config.read_text()), allow_new=allow_new)
+    if args.action == "step":
+        state = Controller(run, pine).step(args.simulation)
+        return dict(simulation_id=args.simulation, state=state)
+    record = run("read", simulation=args.simulation)
+    if args.output and record["status"] == "completed":
+        with args.output.open("x") as output:
+            json.dump(record, output, allow_nan=False)
+    return dict(simulation_id=args.simulation, status=record["status"], attempt=record["attempt"],
+                history=[a["status"] for a in record["attempts"]])
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--release", type=Path, required=True, help="Reviewed tag, commit and digest JSON")
+    commands = parser.add_subparsers(dest="action", required=True)
+    commands.add_parser("preflight")
+    for name in ("register", "submit", "step", "read"):
+        cmd = commands.add_parser(name)
+        cmd.add_argument("--approval-revision", required=True, help="Revision returned by preflight")
+        if name in ("step", "read"):
+            cmd.add_argument("--simulation", required=True)
+        if name == "read":
+            cmd.add_argument("--output", type=Path)
+        if name == "submit":
+            cmd.add_argument("--config", required=True, type=Path)
+    args = parser.parse_args()
+    if hasattr(args, "simulation") and not re.fullmatch("[0-9a-f]{32}", args.simulation):
+        parser.error("Expected a lowercase simulation ID")
+    try:
+        print(json.dumps(execute(args), default=str, allow_nan=False))
+    except Unconfirmed as error:
+        parser.exit(2, f"Pending operator or database reconciliation. {error}\n")
+
+
+if __name__ == "__main__":
+    main()

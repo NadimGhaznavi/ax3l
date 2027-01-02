@@ -1,0 +1,1 @@
+Astra, here is your submission followed by a compact summary of the three completed Snake Lab simulations on Neuromancer. The full reports also retain each episode’s seed, score, steps, outcome, reward, epsilon and exploration counts, and loss (null for this controller). Replay recorded one append per move and no returned batches. The question at the end is optional.

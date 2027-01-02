@@ -67,3 +67,82 @@ If publication stops before replacement, the earlier snapshot remains
 available. [UC-04](UC-04.md) follows the browser through a refresh.
 [The design](design.md#uc-04) identifies the publication order and the
 checks the browser performs. A local UC-05 run never publishes a snapshot.
+
+## UC-06 · Who decides what to try?
+
+The designer owns the metric. [Astra](UC-06.md#uc-06-04--astra-directs-the-experiment)
+chooses how to pursue it. Snake Lab supplies episode measurements. Ax3l
+groups runs of the same submission, validates the three distinct seeds and
+reports the mean of their peaks. An exploratory game remains useful even
+when its simulation is too short to qualify. No learning update is needed
+to score a controller. [Design](design.md#uc-06) traces these responsibilities.
+
+### What defines a prompt revision?
+
+The designer can change a reusable instruction independently of the trial.
+The same revision can produce different messages when the submission,
+observations or scoring settings change. [UC-06-06](UC-06.md#uc-06-06--manage-astras-prompts)
+therefore preserves the exact message as well as the templates and inputs
+that produced it. Snake Lab defines its reporting tools.
+
+In [UC-06-08](UC-06.md#uc-06-08--give-astra-the-research-brief) the
+designer owns the allocation and resource descriptions and chooses which
+submission to share. Ax3l supplies the applicable session capabilities and
+computes the score from that submission. These inputs may change between
+sessions while the research objective stays the same.
+
+In [UC-06-09](UC-06.md#uc-06-09--inspect-a-copy-of-snake-lab), the
+designer supplies a fixed copy of the release. Astra can follow any call
+into the worker, game, built-ins or tests. The stubs identify the three
+extension points. They leave the choice of implementation to Astra.
+
+### Who owns the data?
+
+An experiment groups simulations for the designer. Ax3l owns this grouping,
+the objective, the local conversation record, accounting, KPI and dashboard. Snake
+Lab is an external server. It owns the rules, registered modules, execution,
+measurements and queryable history of each simulation. Any authorized
+client can use those facilities without adopting Ax3l’s experiment model.
+[Simulation data access](UC-06.md#simulation-data-access) follows one request.
+
+For [managed reviews](UC-06.md#uc-06-07--managed-research-sessions), OpenAI
+owns conversation continuity, memory and session history for the Ax3l project.
+Astra decides what to remember or retrieve. A recalled observation can be
+checked against the original report through Snake Lab.
+
+The simulation ID identifies a stored run. The report digest binds it to
+a specific archived result. A seed or a configuration label alone cannot
+identify the submitted code. In [UC-06-05](UC-06.md#assessment-of-uc-06-05)
+the archived settings said `rnn` while the model source defined a fixed
+controller. Ax3l retains the submitted source and its association with
+each run. A query can establish what was recorded about play without
+establishing how the policy worked.
+
+## UC-06 · Which transitions reached training?
+
+The [designer](UC-06.md) needs to distinguish an observed batch from
+a guess based on loss. A call can return no batch while memory fills.
+Each full batch has an episode, a sample call number and counts of
+terminal and positive-reward entries. The two groups can overlap.
+Only the worker sees the arrays handed to training.
+
+```json bmuml
+{
+  "type":"analysis-class",
+  "title":"UC-06 · What was in each training batch?",
+  "classes":[
+    {"id":"review","modelId":"UC-06","name":"Experiment review","stereotype":"boundary"},
+    {"id":"check","modelId":"replay/check","name":"Check replay evidence","stereotype":"control"},
+    {"id":"run","modelId":"baseline/result","name":"Run result","stereotype":"entity"},
+    {"id":"batch","modelId":"replay/batch","name":"Batch observation","stereotype":"entity"}
+  ],
+  "relationships":[
+    {"id":"request","type":"association","source":"review","target":"check"},
+    {"id":"validate","type":"association","source":"check","target":"run","label":"verifies"},
+    {"id":"contains","type":"composition","source":"run","target":"batch","targetMultiplicity":"0..*"}
+  ]
+}
+```
+
+[Design](design.md#uc-06) specializes the worker contract for the fixed
+trainer. The original unobserved results remain useful as controls.

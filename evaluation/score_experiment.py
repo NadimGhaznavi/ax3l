@@ -96,7 +96,14 @@ def current(directory: Path = TRIAL) -> dict:
                 or any(record["request"].get(k) != v for k, v in expected.items())):
             raise ValueError(f"Report does not match submission for seed {seed}")
         records.append(record)
-    return experiment(records)
+    result = experiment(records)
+    disposition = directory / "disposition.json"
+    if disposition.exists():
+        review = json.loads(disposition.read_text())
+        if review["status"] != "outside_experiment" or not review["reason"].strip():
+            raise ValueError("Unknown trial disposition")
+        result.update(outside_experiment=True, eligible=0, kpi=None)
+    return result
 
 
 def observations(trial: dict) -> dict:

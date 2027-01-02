@@ -165,3 +165,48 @@ of the same review. No scoring run was involved.
 Ax3l records the attempt number, phase, model settings, outcome, retry reason and available token counts for every call, including failed attempts and discarded answers. Use the per-call metrics pattern in the utils prototype at `nextrel/codex_call.py`. Sum input and output once. Cached input and reasoning are already included. Flag incomplete totals and count calls with missing data.
 
 Separate one-time discovery costs from recurring work. Report known totals, cost per experiment including retries, and the share spent correcting submissions. Use typical and retry-heavy iterations with sample sizes to estimate the total for the intended run count, plus remaining setup. Propose a cap and a pause point for Ax3l to enforce.
+
+## Local cost estimate
+
+The [dashboard reader](../../evaluation/live_dashboard.py) uses completed
+Ax3l receipts. It counts input and output once and partitions input into
+cache reads, cache writes and ordinary input. Reasoning is part of output.
+For GPT-6.3 Astra the [Standard text rates](https://developers.openai.com/api/docs/models/gpt-6.3-astra)
+used here are US$0.40, US$10 and US$8 per million tokens for those input
+categories and US$40 per million for output. The estimate assumes short
+context and 30-minute writes. If write counts are missing it prices
+uncached input as writes and identifies that assumption. A missing cache
+read count leaves the estimate unavailable.
+
+These are estimates for comparable text traffic. The journal aggregates
+a whole session, so its total cannot identify an individual long-context
+request. Other service tiers, cache lifetimes and tool charges may change
+billing. Compare with the provider separately. A pending transaction does
+not establish token counts or zero spend.
+
+### UC-06-10 · One supervised session
+
+[The first perfect game](../../evaluation/uc06-10/README.md) records how
+Astra reached the scoring ceiling on every seed. The owner classified the
+controller outside the neural-network experiment. Retain the scores and
+the full cost of the session. No neural-network KPI was awarded.
+
+Ax3l started one US$5 session. The local coordinator was interrupted
+after 35 calls. Recovery matched the original prompt, catalog, session
+and pending transaction, served the outstanding action and completed
+the same turn. No second session or feedback request was opened.
+
+The [saved counts](../../evaluation/uc06-10/usage.json) matched the completed
+turn and session. Input was 3,545,825 tokens including 3,460,888 cached.
+Output was 33,659 including 11,887 reasoning. The total was 3,579,484.
+For the 84,937 input tokens outside cache reads the write count was
+unavailable. Pricing them all as 30-minute writes gives US$3.5800852,
+compared with the provider's US$3.57 reading. This was one observation.
+
+During the turn Astra checked usage 35 times. The provider reported
+changing spend but token counts stayed null. The recovery client finished
+the journal transaction too early, before the counters arrived.
+[BMOps #18](https://github.com/NadimGhaznavi/bmops/issues/18) tracks the
+original receipt. The dashboard shows incomplete accounting until that
+record is reconciled. The managed runner now waits up to 30 seconds for
+delayed terminal usage on the same session and flags missing totals.

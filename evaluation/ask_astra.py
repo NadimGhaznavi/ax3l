@@ -14,6 +14,7 @@ from ax3l.interface.Astra import Astra
 from ax3l.interface.SnakeLabMcp import reporting
 from ax3l.interface.SourceCopy import SourceCopy
 from ax3l.presentation.AstraPrompts import AstraPrompts
+from evaluation.live_dashboard import associate
 from evaluation.score_experiment import EPOCHS, SEEDS, current
 
 
@@ -107,7 +108,9 @@ def usage_summary(prompt: str, answer: str, receipts: list[dict]) -> dict:
 
 
 async def run(prompt: str, directory: Path, *, manifest: dict | None = None, use_agents=False,
-              source: SourceCopy | None = None):
+              source: SourceCopy | None = None, budget_cents: int | None = None, trial: Path | None = None):
+    if budget_cents is not None and not use_agents:
+        raise ValueError("Session budgets require managed inference")
     if not prompt.strip():
         raise ValueError("Expected a nonempty prompt")
     directory.mkdir(mode=0o700)
@@ -121,6 +124,8 @@ async def run(prompt: str, directory: Path, *, manifest: dict | None = None, use
     with (directory / "session.jsonl").open("x", encoding="utf-8") as stream:
         def record(event, value):
             print(json.dumps({event: value}, ensure_ascii=False, allow_nan=False), file=stream, flush=True)
+            if event == "begin" and trial and budget_cents is not None:
+                associate(trial, value["transaction_id"])
             if event == "usage":
                 receipts.append(value)
                 print(f"Metered turn: {value['total_tokens']} tokens", file=sys.stderr)
@@ -131,7 +136,7 @@ async def run(prompt: str, directory: Path, *, manifest: dict | None = None, use
 
         astra = Astra()
         if use_agents:
-            answer, session = await managed(prompt, astra, Agents(), record, source)
+            answer, session = await managed(prompt, astra, Agents(), record, source, budget_cents=budget_cents)
         else:
             async with reporting() as lab:
                 answer = await converse(prompt, lab, astra, record, source)
@@ -152,6 +157,7 @@ def main():
     mode.add_argument("--preview-kb", action="store_true", help="Show the full experiment table of contents offline")
     mode.add_argument("--preview-session", action="store_true", help="Preview the subscription prompt offline")
     mode.add_argument("--managed", type=Path, metavar="DIR", help="Run one managed project session")
+    parser.add_argument("--budget-cents", type=int, help="Best-effort OpenAI managed session budget in US cents")
     mode.add_argument("--prepare-agents", action="store_true", help="Check project access and provision persistent stores")
     templates = parser.add_mutually_exclusive_group()
     templates.add_argument("--experiment", type=Path, metavar="DIR",
@@ -164,6 +170,8 @@ def main():
                            help="Trial with context.md, plan.md and observations.json")
     parser.add_argument("files", type=Path, nargs="*", help="Literal files instead of a template, in order")
     args = parser.parse_args()
+    if args.budget_cents is not None and (not args.managed or args.budget_cents <= 0):
+        parser.error("--budget-cents requires --managed and a positive amount in US cents")
     if args.preview_kb:
         if not args.experiment or args.files or args.update or args.results_from:
             parser.error("--preview-kb takes only --experiment DIR")
@@ -204,7 +212,8 @@ def main():
         sys.stdout.buffer.write(prompt.encode())
     else:
         asyncio.run(run(prompt, args.managed or args.session, use_agents=bool(args.managed),
-                        manifest=rendered.manifest() if rendered else None, source=source))
+                        manifest=rendered.manifest() if rendered else None, source=source,
+                        budget_cents=args.budget_cents, trial=args.experiment))
 
 
 if __name__ == "__main__":

@@ -8,7 +8,7 @@ from types import SimpleNamespace
 from unittest import IsolatedAsyncioTestCase, TestCase
 from unittest.mock import AsyncMock, Mock, patch
 
-from ax3l.app.ManagedSession import configuration, managed
+from ax3l.app.ManagedSession import USAGE, configuration, managed
 from ax3l.interface.Agents import Agents, project_key
 
 
@@ -46,16 +46,80 @@ class ManagedTests(IsolatedAsyncioTestCase):
         self.bridge = SimpleNamespace(settings=SimpleNamespace(MODEL="gpt-6.3-astra"),
                                       metered=metered, measure=Mock(side_effect=measure))
 
-    async def invoke(self):
+    async def invoke(self, **options):
         with patch("ax3l.app.ManagedSession.reporting") as lab, patch("asyncio.sleep", new=AsyncMock()):
             lab.return_value.__aenter__.return_value = self.lab
-            return await managed("Q", self.bridge, self.api, self.record)
+            return await managed("Q", self.bridge, self.api, self.record, **options)
+
+    def budgeted(self):
+        self.waiting["agent"]["tools"].append(dict(type="function", name=USAGE["name"]))
+        self.action.update(name=USAGE["name"], arguments={})
+        self.waiting["spend_control"] = dict(limit=500, consumed=None)
+        self.done["spend_control"] = dict(limit=500, consumed=2)
+
+    async def test_budget_and_live_usage_are_local_and_cumulative(self):
+        self.budgeted()
+        _, summary = await self.invoke(budget_cents=500)
+        request = json.loads(self.api.start.call_args.args[0])
+        self.assertEqual(request["spend_control"], {"limit": 500})
+        self.assertEqual(request["agent"]["tools"][-1]["name"], "session_usage")
+        self.api.submit.assert_called_once()
+        event, = self.api.submit.call_args.args[1]
+        self.assertEqual(json.loads(event["output"]), dict(usage={"total_tokens": 3},
+                                                           spend_control={"limit": 500, "consumed": None}))
+        self.lab.call.assert_not_awaited()
+        self.assertEqual(summary["spend_control"], {"limit": 500, "consumed": 2})
+        self.assertEqual(self.metrics.total_tokens, 8)
+        self.assertEqual(sum(a.args[0] == "reading" for a in self.record.call_args_list), 2)
+
+    async def test_unconfirmed_limit_cancels_once_without_answering(self):
+        self.budgeted()
+        self.waiting["spend_control"]["limit"] = None
+        with self.assertRaisesRegex(RuntimeError, "confirm the requested budget"):
+            await self.invoke(budget_cents=500)
+        self.api.submit.assert_called_once_with("as_1", [{"type": "agent.session.input.cancel"}])
+        self.lab.call.assert_not_awaited()
+        self.api.items.assert_not_called()
+        self.assertEqual(self.metrics.total_tokens, 8)
+
+    async def test_budget_exhaustion_stops_and_measures(self):
+        self.budgeted()
+        self.api.start.return_value = dict(self.done, status="budget_reached",
+                                           spend_control=dict(limit=500, consumed=501))
+        with self.assertRaisesRegex(RuntimeError, "reached its budget"):
+            await self.invoke(budget_cents=500)
+        self.api.start.assert_called_once()
+        self.api.submit.assert_not_called()
+        self.assertEqual(self.metrics.total_tokens, 8)
+
+    async def test_idle_can_precede_usage_without_a_second_turn(self):
+        self.budgeted()
+        early = dict(self.done, usage=None)
+        self.api.start.return_value = early
+        self.api.session.side_effect = [early, self.done]
+        _, result = await self.invoke(budget_cents=500)
+        self.api.start.assert_called_once()
+        self.api.submit.assert_not_called()
+        self.assertEqual(self.metrics.total_tokens, 8)
+        self.bridge.measure.assert_called_once()
+        self.record.assert_any_call("waiting_for_usage", "idle")
+        self.assertEqual(result["spend_control"]["consumed"], 2)
+
+    async def test_reject_bad_budgets_and_tool_collision(self):
+        for limit in (True, -1, 0, 1.1, "200"):
+            with self.assertRaises(ValueError):
+                await self.invoke(budget_cents=limit)
+        self.catalog["session_usage"] = USAGE
+        with self.assertRaisesRegex(ValueError, "overlap"):
+            await self.invoke(budget_cents=500)
+        self.api.start.assert_not_called()
 
     async def test_native_results_cumulative_usage_and_history(self):
         text, actual = await self.invoke()
         self.assertEqual(text, "Done")
         request = json.loads(self.api.start.call_args.args[0])
         self.assertEqual(request["input"], "Q")
+        self.assertNotIn("spend_control", request)
         self.assertEqual(request["agent"]["tools"][:2], self.api.stores.return_value)
         self.assertEqual(request["agent"]["reasoning"], {"effort": "persistent"})
         self.assertNotIn("strict", request["agent"]["tools"][2])

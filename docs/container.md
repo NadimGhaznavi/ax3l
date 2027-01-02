@@ -9,14 +9,23 @@ The root varies by Accept. Browsers requesting `text/html` receive the
 dashboard. A request without Accept returns exactly `{"app":"ax3l6"}`.
 Both include `Vary: Accept`. Private GET /health returns exactly
 `{"status":"ok","components":{"http":"ok"}}` after the page loads.
-Neither JSON response has a trailing newline. No volume, credential,
-inference call, database or additional browser request is required.
+Neither JSON response has a trailing newline. An additional browser GET /
+with Accept `application/vnd.ax3l.metrics+json` reads the current feed.
+This representation uses no-store and returns 503 for missing or invalid
+data. A feed outage leaves identity, readiness and archived scores intact.
 
 The builder checks the archived reports and loads the hash-locked chart
 asset, logo and landscape. The final stage runs as 65532 on a read-only
-root. A change to the recorded data requires a fresh build and rollout.
-The ETag changes with the page bytes. The image cannot ingest simulations.
+root. The ETag changes with the page bytes. The image cannot ingest simulations.
 Do not expose the backend directly or reuse the 5.x hostname.
+
+The [confirmed delivery contract](https://github.com/NadimGhaznavi/bmops/issues/17#issuecomment-8303349691)
+mounts a read-only directory at `/run/ax3l6`. Deliver `dashboard.json` with
+read permission for UID 65532. The file contains only `updated` in UTC
+and `records`, at most 512 KiB total. Mount the directory so atomic replacement
+is visible. Keep the [metrics reader](../evaluation/README.md#live-dashboard-reader)
+outside the web workload. This needs a new release and managed activation.
+The accepted 6.0.4 release serves only the original archive.
 
 ## Managed delivery
 

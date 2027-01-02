@@ -9,6 +9,38 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Summary
+
+Astra can check usage during a supervised session with a US dollar budget.
+The dashboard can refresh scores and token costs from a read-only feed.
+It shows when the feed is stale or the journal is still waiting for counts.
+Astra filled the board in 51 games across three full runs. Her controller
+learned a reward table and used a programmed route.
+
+### Added
+
+- Preserve [Astra’s solution](evaluation/uc06-10/README.md), her predictions
+  and the verified peaks of 397. Keep this reference result outside the
+  neural-network KPI.
+- Request a best-effort session budget in US cents, verify it when polling
+  and expose cumulative readings through the native session_usage tool.
+- Read checked Snake Lab episodes and scoped accounting receipts outside the
+  dashboard container. Estimate Standard text cost from the token breakdown.
+  Discover the active trial privately, show boards filled and preserve
+  filters and the last good data during refreshes.
+
+### Changed
+
+- Allow reviewed trials to use Neuromancer's reporting worker. Preserve the
+  simulation ID for verification and publish completed results atomically.
+- Use a read-only metrics directory in the managed activation plan. Check
+  feed size, freshness, receipt scope and desktop and mobile behaviour.
+
+### Fixed
+
+- Allow delayed token counts to arrive after a managed answer before
+  completing the original transaction. No second model request is sent.
+
 ## [6.0.4] - 2027-01-02 @ 03:23
 
 ### Summary

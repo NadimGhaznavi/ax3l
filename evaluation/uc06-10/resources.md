@@ -1,0 +1,1 @@
+This is a supervised run. You have read-only access to the source copy and simulation reports. We can review and run any implementation and simulation settings you leave in your reply on Neuromancer. Each simulation runs in an isolated CPU container with two CPUs, 3 GiB of memory and no network access.

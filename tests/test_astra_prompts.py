@@ -205,6 +205,9 @@ class PromptTests(unittest.TestCase):
 
     def test_preview_cannot_send_or_mix_sources(self):
         for args in (["--preview", "--session", str(self.session), "--experiment", str(TRIAL)],
+                     ["--session", str(self.session), "--budget-cents", "500", "--experiment", str(TRIAL)],
+                     ["--managed", str(self.session), "--budget-cents", "0", "--experiment", str(TRIAL)],
+                     ["--managed", str(self.session), "--budget-cents", "0.5", "--experiment", str(TRIAL)],
                      ["--preview-session", "--managed", str(self.session), "--experiment", str(TRIAL)],
                      ["--preview", "--feedback", str(TRIAL), "--results-from", str(TRIAL)],
                      ["--preview", "--feedback", str(TRIAL), "file.md"], ["--preview"]):

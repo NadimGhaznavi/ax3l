@@ -49,6 +49,31 @@ scripts/build-model --site --repository NadimGhaznavi/ax3l \
   --revision "$(git rev-parse HEAD)" --output "$(mktemp -d)"
 ```
 
+### 6.0.4 release review
+
+Since 6.0.3, [UC-06](UC-06.md) connects the experiment brief, source
+index, native reporting tools and managed research sessions. The
+[score checks](../../tests/test_evaluation_scoring.py) share the scorer
+with the brief and [UC-04 dashboard](UC-04.md#persistent-6x-dashboard).
+Keep the original UC-05 baseline, the historical submissions and the
+pinned source copy. They preserve distinct evidence for replay, scoring
+and API inspection. The installed prompt templates and offline reference
+have separate readers. The dashboard image contains only its backend and
+the rendered page. Pages excludes the build and enrollment inputs.
+
+The [dashboard checks](../../tests/test_dashboard6.py) cover readiness,
+identity, cache separation and the checked scores. Keep the native database,
+installer, HTTP, ZeroMQ, reporting and model viewer fixtures for the shared
+application paths. No test obligations were withdrawn. The local release
+checkpoint ties the final suite and package checks to the feature commit.
+The release script predates automatic checkpoint enforcement.
+
+BMOps confirmed enrollment event 235 for `ax3l6/dev`. Track publication,
+activation and verification separately in
+[BMOps #16](https://github.com/NadimGhaznavi/bmops/issues/16). UC-01
+through UC-03, the 5.x experiment and the older public dashboard keep
+their existing service boundaries.
+
 ### 6.0.2 release review
 
 UC-05 and UC-04 each gained an analysis and a design class diagram.
@@ -88,5 +113,5 @@ agreed client boundary and the first acceptance check for reporting.
 - [UC-06-06 · Manage Astra’s prompts](UC-06.md#uc-06-06--manage-astras-prompts) · [Offline preview](../../evaluation/README.md#preview-offline)
 - [UC-06-05 · Native reporting tools](UC-06.md#uc-06-05--native-reporting-tools) · [Prompt files](../../evaluation/README.md#astra-prompts)
 - [UC-06-04 · Neuromancer results and feedback](UC-06.md#assessment-of-uc-06-04)
-- [UC-04 · Offline 6.x dashboard](UC-04.md#offline-6x-dashboard)
+- [UC-04 · Managed dashboard](UC-04.md#persistent-6x-dashboard) · [Offline 6.x dashboard](UC-04.md#offline-6x-dashboard)
 - [One-week experiment evaluation and token budget](experiment-evaluation.md)

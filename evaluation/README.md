@@ -470,7 +470,26 @@ PYTHONPATH="$lab" "$lab/venv/bin/python" -B evaluation/run_experiment.py "$root"
 
 ## Experiment dashboard
 
-Open `tmp/ax3l6-dashboard.html` directly in a browser. To rebuild the private
+The [ax3l6 container](../docs/container.md) serves one self-contained
+page with the recorded experiments. The private target `https://ax3l6.lab.osoyalce.com/` awaits
+[BMOps #16](https://github.com/NadimGhaznavi/bmops/issues/16).
+A new score set requires a new snapshot. The page does not poll Snake Lab.
+
+For offline review, run the following commands and open
+`tmp/ax3l6-dashboard.html` in a browser.
+
+```sh
+mkdir -p tmp
+.venv/bin/python -B evaluation/build_dashboard.py > tmp/ax3l6-dashboard.html
+```
+
+The [page template](dashboard.html.in) embeds the [Ax3l logo](../pages/images/ax3l.png)
+and [landscape](assets/landscape.png). The landscape is an unmodified copy
+of the Bear & Moose graphics 0.1.0 background. Both images are decorative.
+The text heading identifies Ax3l and each seed has a named, patterned line.
+On phones, the page displays table columns as labeled values under each seed.
+
+To rebuild the private
 snapshot from the archived reports in the staged Neuromancer environment,
 run `bash evaluation/container/render.sh "$root"`. A separate network-disabled
 container builds `web/index.html` and returns it to the workspace. Plotly.js

@@ -12,6 +12,6 @@ podman --root "$root/storage" --runroot "$root/runtime" \
     run --rm --pull=never --userns=keep-id:uid=65532,gid=65532 --user=65532:65532 \
     --read-only --network=none --cap-drop=all --security-opt=no-new-privileges \
     --pids-limit=32 --memory=512m --cpus=1 --sysctl='net.ipv4.ping_group_range=65532 65532' \
-    -v "$root/dashboard:/dashboard:ro" "$image" -B /dashboard/build_dashboard.py \
+    -v "$root/pages:/pages:ro" -v "$root/dashboard:/dashboard:ro" "$image" -B /dashboard/build_dashboard.py \
     --plotly /dashboard/plotly.min.js > web/index.tmp
 mv web/index.tmp web/index.html

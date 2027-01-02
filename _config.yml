@@ -47,6 +47,10 @@ exclude:
   - .agents
   - ax3l
   - bmforge-docs
+  - bmops.json
+  - container.json
+  - Containerfile
+  - .containerignore
   - caddy
   - diagrams
   - docs

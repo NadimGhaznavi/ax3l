@@ -1,6 +1,7 @@
 """Build an offline Ax3l 6.x dashboard from checked reports and local Plotly.js."""
 
 import argparse
+from base64 import b64encode
 import json
 from pathlib import Path
 
@@ -27,6 +28,9 @@ def snapshot() -> list[dict]:
 
 def render(plotly: Path) -> str:
     template = (ROOT / "dashboard.html.in").read_text()
+    for key, path in (("LOGO", ROOT.parent / "pages/images/ax3l.png"),
+                      ("LANDSCAPE", ROOT / "assets/landscape.png")):
+        template = template.replace(f"/*{key}*/", b64encode(path.read_bytes()).decode("ascii"))
     data = json.dumps(snapshot(), allow_nan=False, separators=(",", ":")).replace("<", "\\u003c")
     return template.replace("/*HISTORY*/", data).replace("/*PLOTLY*/", plotly.read_text())
 

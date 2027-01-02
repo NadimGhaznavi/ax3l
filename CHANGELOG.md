@@ -15,10 +15,16 @@ Astra can inspect a read-only copy of the Snake Lab source and the three
 module stubs through one linked table of contents. Designers can preview
 Astra’s research brief with the budget, resources and results they choose
 to share. Astra can use managed memory and history to review Snake Lab
-experiments on Neuromancer. The 6.x dashboard shows the results of her
-first scored experiment.
+experiments on Neuromancer. The 6.x dashboard runs in a read-only
+container prepared for private managed HTTPS.
 
 ### Changed
+
+- Keep container and enrollment files out of the GitHub Pages site.
+  Record the 6.0.4 release scope and deployment checks in the project model.
+
+- Apply the Bear & Moose landscape and palette to the 6.x dashboard.
+  Use the Ax3l logo and distinguish seed curves by line pattern and colour.
 
 - Replace the hand-written Snake Lab API description in new experiments
   with on-demand access to the release files, stubs and trial defaults.
@@ -29,6 +35,13 @@ first scored experiment.
   that Astra will have in that session.
 
 ### Added
+
+- Separate the browser page from the exact BMOps identity and readiness
+  responses. Vary the cached page by the request's Accept header.
+
+- Package the `ax3l6` dashboard with its checked scores, self-contained
+  charts, CSV export and private readiness check. Track the managed
+  HTTPS request in [BMOps #16](https://github.com/NadimGhaznavi/bmops/issues/16).
 
 - Give Astra a local `kb_tool` with a single index of the copied Snake Lab
   4.0.6 tree, direct file links, line ranges and text search.

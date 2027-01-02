@@ -2,6 +2,6 @@
   "project": "NadimGhaznavi/ax3l",
   "repository": "ax3l6",
   "platform": "linux/amd64",
-  "test": ["python3", "-B", "-m", "unittest", "discover", "-s", "tests", "-p", "test_dashboard6.py"],
+  "test": ["python3", "-B", "-m", "unittest", "discover", "-s", "tests", "-p", "test_dashboard6*.py"],
   "smoke": ["--check"]
 }

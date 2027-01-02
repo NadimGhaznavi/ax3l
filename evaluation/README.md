@@ -1,6 +1,6 @@
 # Ax3l 6.x evaluation
 
-[Current experiment](#uc-06-04-on-neuromancer) · [Experiment dashboard](#experiment-dashboard)
+[The first perfect game](uc06-10/README.md) · [UC-06-04 archive](#uc-06-04-on-neuromancer) · [Experiment dashboard](#experiment-dashboard)
 
 ## Managed sessions
 
@@ -43,9 +43,14 @@ session log, answer and reconciled usage in a new owner-only directory.
 .venv/bin/python -B -m evaluation.ask_astra --managed ~/.local/share/ax3l6/review-1 evaluation/uc06-05/question.md
 ```
 
+Add `--budget-cents 500` to request a best-effort US$5 limit on this
+session. The positive integer applies only to `--managed`. A budgeted
+session offers the read-only `session_usage` function. The latest
+token and spend readings can be missing or delayed. OpenAI may exceed
+the requested limit. Check the [provider contract](https://developers.openai.com/api/docs/guides/agents-api/sessions/manage#set-a-session-budget).
+
 Each invocation creates a new session with the same two stores. OpenAI
-manages the conversation. Only pending Snake Lab functions are executed
-locally. Tool access remains read-only. The session ID and accounting
+manages the conversation. Tool access remains read-only. The session ID and accounting
 transaction are in `session.jsonl`. After an interruption, check that
 session and its usage before any new run. Closing the CLI does not cancel
 a remote turn. A new directory starts a new billable turn.
@@ -470,10 +475,10 @@ PYTHONPATH="$lab" "$lab/venv/bin/python" -B evaluation/run_experiment.py "$root"
 
 ## Experiment dashboard
 
-The [ax3l6 container](../docs/container.md) serves one self-contained
-page with the recorded experiments. The private target `https://ax3l6.lab.osoyalce.com/` awaits
-[BMOps #16](https://github.com/NadimGhaznavi/bmops/issues/16).
-A new score set requires a new snapshot. The page does not poll Snake Lab.
+The [private dashboard](https://ax3l6.lab.osoyalce.com/) runs the
+[accepted 6.0.4 snapshot](https://github.com/NadimGhaznavi/bmops/issues/16#issuecomment-8302967703).
+The next version reads updated scores and usage from the
+[managed feed](https://github.com/NadimGhaznavi/bmops/issues/17).
 
 For offline review, run the following commands and open
 `tmp/ax3l6-dashboard.html` in a browser.
@@ -499,3 +504,45 @@ To reproduce the same file locally from the reports for a byte comparison,
 run `.venv/bin/python -B evaluation/build_dashboard.py | cmp - tmp/ax3l6-dashboard.html`.
 The [reader scenario](../docs/up/UC-04.md#offline-6x-dashboard) covers
 seed filters, score distribution and the downloadable CSV.
+
+### Live dashboard reader
+
+Run the reader on the authorized evaluation host with the accounting
+tunnel and Snake Lab MCP access. It makes no inference requests. For one
+refresh of the scores under `evaluation/uc06-*/runs` and the receipts
+listed in each trial's usage record, use the following command.
+
+```sh
+.venv/bin/python -EsB -m evaluation.live_dashboard tmp/dashboard.json
+```
+
+When a budgeted session begins for an `evaluation/uc06-NN` trial, Ax3l
+links the trial name to its scoped receipt in the evaluation user's
+private `~/.local/state/ax3l6/dashboard/current.json`. The reader uses this
+association to find pending work. To inspect a specific session instead,
+append `--active TRIAL SESSION` with the trial directory and the owner-only
+managed session directory. The reader checks the input reports against the
+source and configuration, matches the archived SHA-256 and compares every
+episode from the database. Run it again after indexing completes if the
+report is still in transit. A failed read leaves the previous file intact.
+The [BMOps contract](https://github.com/NadimGhaznavi/bmops/issues/17#issuecomment-8303349691)
+limits the entire feed to 512 KiB. Schedule fresh reads every 30 seconds. The
+output file is private. Only the reduced JSON belongs on the read-only
+[dashboard mount](../docs/container.md). Keep the session, SSH key,
+accounting grant and database access off the web server.
+
+### Supervised reporting worker
+
+After reviewing the chosen implementation, put the three Python modules,
+`defaults.json` and `config.json` in a new trial directory. Set `trial`
+to that path. The following invocation starts simulations. Run it only when
+the owner has approved execution. It uses the installed isolated worker
+and its existing report queue. Never replay a run to retry reporting.
+
+```sh
+lab=/opt/dev/snake-lab
+PYTHONPATH="$lab" "$lab/venv/bin/python" -B evaluation/run_experiment.py --service "$trial" "$trial/runs"
+```
+
+The driver stages results privately until validation. Inspect any partial
+report and the remote outcome before deciding whether to run again.

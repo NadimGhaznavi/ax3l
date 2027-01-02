@@ -1,4 +1,4 @@
-"""UC-06-04 acceptance. No worker or model calls."""
+"""UC-06-04 and UC-06-10 acceptance. No worker or model calls."""
 
 from copy import deepcopy
 from hashlib import sha256
@@ -7,6 +7,36 @@ import re
 import unittest
 
 from evaluation.score_experiment import TRIAL, current, experiment, observations, simulation
+
+
+class SupervisedTests(unittest.TestCase):
+    def test_reference_results_keep_their_scores_but_do_not_qualify(self):
+        result = current(TRIAL.parent / "uc06-10")
+        self.assertTrue(result["outside_experiment"])
+        self.assertIsNone(result["kpi"])
+        self.assertEqual(result["eligible"], 0)
+        self.assertEqual([r["seed"] for r in result["runs"]], [1970, 42137, 8675309])
+        for run in result["runs"]:
+            self.assertEqual((run["epochs"], run["high_score"], run["peak_episode"]), (1500, 397, 1484))
+            self.assertEqual(run["outcomes"]["board_filled"], 17)
+
+    def test_exact_submission_and_short_run(self):
+        trial = TRIAL.parent / "uc06-10"
+        smoke = trial / "integration"
+        usage = json.loads((trial / "usage.json").read_text())
+        for name, key in (("prompt.md", "prompt_sha256"), ("plan.md", "response_sha256")):
+            self.assertEqual(sha256((trial / name).read_bytes()).hexdigest(), usage[key])
+        blocks = re.findall(r"```python\n(.*?)```", (trial / "plan.md").read_text(), re.S)
+        for directory in (smoke, trial):
+            self.assertEqual(blocks[:3], [(directory / name).read_text()
+                                         for name in ("model.py", "replay.py", "training.py")])
+        check = current(smoke)
+        self.assertIsNone(check["kpi"])
+        run, = check["runs"]
+        self.assertEqual((run["epochs"], run["moves"], run["high_score"]), (66, 46320, 397))
+        self.assertEqual(run["first_peak"]["outcome"], "board_filled")
+        self.assertEqual(usage["totals"]["total_tokens"], 3579484)
+        self.assertEqual(usage["spend_control"]["limit"], 500)
 
 
 class ScoringTests(unittest.TestCase):

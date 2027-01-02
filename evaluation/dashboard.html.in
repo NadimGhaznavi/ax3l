@@ -17,6 +17,15 @@ nav img{width:clamp(56px,5vw,74px);height:auto}
 .brand{font-size:25px;font-weight:bold;letter-spacing:-1px;border-left:2px solid var(--orange);padding-left:16px}
 .brand span{font-size:16px;letter-spacing:0;color:var(--amber)}
 .title{font-size:14px;color:var(--muted)}
+.signal{margin-left:auto;font-size:12px;color:var(--muted);text-align:right;background:#0b0e14ed;border:1px solid var(--line);border-radius:8px;padding:6px 10px}
+.signal[data-state="live"]{color:#80dfba}
+.signal[data-state="stale"]{color:var(--amber)}
+.meter{display:flex;flex-wrap:wrap;gap:6px 22px;align-items:baseline;margin-top:12px;color:var(--muted);font-size:13px}
+.meter b{color:var(--ink)}
+.meter[hidden]{display:none}
+.plots[hidden]{display:none}
+#waiting{margin-top:16px}
+@media(max-width:720px){.signal{font-size:10px;max-width:106px}.meter{font-size:12px;gap:4px 12px}}
 .toolbar{justify-content:space-between;flex-wrap:wrap;margin:24px 0 20px}
 h1,h2,p{margin:0}h1{font-size:clamp(25px,3.2vw,38px);letter-spacing:-1.5px;line-height:1.25}
 h2{font-size:18px;letter-spacing:-.55px;margin-bottom:4px}p,small,label{color:var(--muted);font-size:13px}
@@ -76,29 +85,33 @@ body:after{height:24vw;background-position:80% bottom;background-size:160% auto}
 <header><nav aria-label="Ax3l">
 <img alt="" width="64" height="64" src="data:image/png;base64,/*LOGO*/">
 <div class="brand">Ax3l <span>6.x</span><div class="title">Experiment dashboard</div></div>
+<div id="signal" class="signal">Offline archive</div>
 </nav></header>
 <main>
 <div class="toolbar"><div><div class="kicker" id="id"></div><h1 id="name"></h1></div>
 <label>Experiment<select id="pick"></select></label></div>
 <div class="stats" id="stats" aria-live="polite"></div>
-<div class="plots">
+<div class="meter" id="meter" hidden></div>
+<article id="waiting" hidden><h2>Waiting for the first result</h2><p>Charts appear when Snake Lab records a completed simulation. Choose an earlier experiment to see its scores.</p></article>
+<div class="plots" id="plots">
 <article><h2>Experiment high scores</h2><p>Best game so far at each epoch. Select a seed to isolate it.</p>
 <div id="legend" class="legend"></div><div id="peaks" class="plot" role="img" aria-label="Running high score per seed"></div></article>
 <article><h2>Score distribution</h2><p id="dist-description"></p>
 <div class="switch"><button id="games">All games</button><button id="maxima">Simulation peaks</button></div>
 <div id="dist" class="plot" role="img" aria-label="Score frequency histogram"></div></article>
 </div>
-<article><div class="flex"><h2>Simulation results</h2><button id="download">Download scores ↓</button></div>
-<div class="table-wrap"><table><thead><tr><th>Master seed</th><th>Epochs</th><th>High score</th><th>First reached</th><th>Mean score</th><th>Moves</th><th>Wall</th><th>Body</th><th>Move limit</th></tr></thead><tbody id="results"></tbody></table></div>
+<article id="simulations"><div class="flex"><h2>Simulation results</h2><button id="download">Download scores ↓</button></div>
+<div class="table-wrap"><table><thead><tr><th>Master seed</th><th>Epochs</th><th>High score</th><th>First reached</th><th>Mean score</th><th>Moves</th><th>Wall</th><th>Body</th><th>Move limit</th><th>Boards filled</th></tr></thead><tbody id="results"></tbody></table></div>
 <p id="rule"></p></article>
 <article class="history"><h2>Experiment history</h2>
 <div class="table-wrap"><table><thead><tr><th>Experiment</th><th>Run type</th><th>Simulations</th><th>Games</th><th>Best game</th><th>Mean of peaks</th><th>Astra tokens</th></tr></thead><tbody id="history"></tbody></table></div>
 <p>Short simulations are exploratory. UC-06-02 repeated earlier runs to verify reporting and is excluded from this comparison.</p>
 </article>
-<footer>ax3l6 · Recorded simulation results only · Scores count food eaten per game. Seed selection filters the charts only.</footer>
+<footer>ax3l6 · Completed simulations · Scores count food eaten per game. Seed selection filters the charts only.</footer>
 </main>
 <script>
 const records=/*HISTORY*/;
+const archived=records.slice();
 const $=id=>document.getElementById(id), fmt=n=>n.toLocaleString('en-US');
 const colors=['#ffaa32','#73d9f5','#e2b5ff'];
 let current=records.at(-1), selected=null, mode='games';
@@ -106,7 +119,7 @@ const sum=values=>values.reduce((a,b)=>a+b,0);
 const games=r=>sum(r.runs.map(s=>s.epochs));
 const peak=r=>r.runs.length?Math.max(...r.runs.map(s=>s.high_score)):'—';
 const kpi=r=>r.kpi===null?'—':r.kpi.toFixed(2);
-const kind=r=>r.kpi!==null?'Scored':r.eligible?'Incomplete':'Exploratory';
+const kind=r=>r.outside_experiment?'Outside experiment':r.kpi!==null?'Scored':r.eligible?'Incomplete':r.runs.length?'Exploratory':r.usage?.pending?'Research in progress':'Awaiting simulations';
 const dot=i=>'<span class="dot" style="border-color:'+colors[i%colors.length]+';border-top-style:'+['solid','dashed','dotted'][i%3]+'"></span>';
 function plot(id,data,x,y){
   const axis={gridcolor:'#353942',zerolinecolor:'#686b70',rangemode:'tozero',fixedrange:true,automargin:true};
@@ -135,40 +148,100 @@ function draw(){
  plot('dist',[{type:'bar',x:bins.map((v,i)=>i),y:bins,name:all?'Games':'Simulations',marker:{color:'#ff962d'},
     hovertemplate:'%{y} '+(all?'games':'simulations')+'<extra></extra>'}],'Score',all?'Games':'Simulations');
 }
-function show(r){
- current=r;selected=null;mode='games';$('pick').value=r.id;
+function show(r,keep=false){
+ current=r;
+ if(!keep){selected=null;mode='games'}
+ if(!r.runs.some(run=>run.seed===selected))selected=null;
+ $('pick').value=r.id;
  $('name').textContent=r.label;
- $('id').textContent=r.id+'  /  '+kind(r)+(r.id==='UC-06-04'?'  /  Neuromancer':'');
+ $('id').textContent=r.id+'  /  '+kind(r)+(r.id==='UC-06-04'||r.runs.length&&r.usage?'  /  Neuromancer':'');
+ const usage=r.usage;
+ $('meter').hidden=!usage;
+ if(usage){
+   const pending=usage.pending?'Pending':usage.missing?'Incomplete':null;
+   const fields=pending?[['Astra accounting',pending]]:[
+    ['Astra tokens',r.tokens==null?'Unavailable':fmt(r.tokens)],
+    ['Input',fmt(usage.input)],['Output',fmt(usage.output)],
+    ['Estimated cost',usage.estimated_usd==null?'Unavailable':'US$'+usage.estimated_usd.toFixed(2)]];
+   $('meter').replaceChildren(...fields.map(([title,value])=>{
+      const el=document.createElement('span'),b=document.createElement('b');
+      b.textContent=value;el.append(title+' ',b);return el;
+   }));
+   if(!pending&&usage.estimated_usd!=null)$('meter').append('Standard short-context rates'+(usage.assumed_writes?' · Unclassified input priced as 30-minute cache writes':''));
+ }
+ $('waiting').hidden=!!r.runs.length;
+ $('plots').hidden=$('simulations').hidden=!r.runs.length;
  $('stats').innerHTML=[
-   ['Mean high score',kpi(r),r.eligible+' of 3 qualifying seeds'],
+   ['Mean high score',kpi(r),r.outside_experiment?'Excluded from KPI':r.eligible+' of 3 qualifying seeds'],
    ['Best game',peak(r),'Food eaten in one game'],
    ['Games played',fmt(games(r)),r.runs.length+' simulation'+(r.runs.length===1?'':'s')],
-   ['Moves made',fmt(sum(r.runs.map(s=>s.moves))),r.tokens?fmt(r.tokens)+' Astra tokens':'']
+   ['Moves made',fmt(sum(r.runs.map(s=>s.moves))),!usage&&r.tokens?fmt(r.tokens)+' Astra tokens':'']
  ].map(([a,b,c])=>'<div class="stat"><span>'+a+'</span><b>'+b+'</b><small>'+c+'</small></div>').join('');
  $('results').innerHTML=r.runs.map((s,i)=>'<tr><td>'+dot(i)+s.seed+'</td><td>'+fmt(s.epochs)+'</td><td><strong>'+s.high_score+
   '</strong></td><td>Epoch '+fmt(s.peak_episode)+'</td><td>'+(sum(s.scores)/s.epochs).toFixed(2)+'</td><td>'+fmt(s.moves)+
-  '</td><td>'+fmt(s.outcomes.wall||0)+'</td><td>'+fmt(s.outcomes.snake||0)+'</td><td>'+fmt(s.outcomes.max_moves||0)+'</td></tr>').join('');
- $('rule').textContent=(r.kpi===null?'KPI pending. ':'')+'The KPI averages the high scores of three distinct seeds at 1,500 epochs each.';
+  '</td><td>'+fmt(s.outcomes.wall||0)+'</td><td>'+fmt(s.outcomes.snake||0)+'</td><td>'+fmt(s.outcomes.max_moves||0)+
+  '</td><td>'+fmt(s.outcomes.board_filled||0)+'</td></tr>').join('');
+ $('rule').textContent=r.outside_experiment?'Reference only. These results are outside the neural network experiment.':
+   (r.kpi===null?'KPI pending. ':'')+'The KPI averages the high scores of three distinct seeds at 1,500 epochs each.';
  $('history').innerHTML=records.slice().reverse().map(s=>'<tr class="'+(r===s?'active':'')+'"><td><button>'+s.id+' · '+s.label+
   '</button></td><td>'+kind(s)+'</td><td>'+s.runs.length+'</td><td>'+fmt(games(s))+'</td><td>'+peak(s)+'</td><td>'+kpi(s)+
-  '</td><td>'+(s.tokens?fmt(s.tokens):'—')+'</td></tr>').join('');
+  '</td><td>'+(s.tokens!=null?fmt(s.tokens):s.usage?.pending?'Pending':'—')+'</td></tr>').join('');
  for(const table of document.querySelectorAll('table')){
    const headers=table.tHead.rows[0].cells;
    for(const row of table.tBodies[0].rows)
      Array.from(row.cells).forEach((cell,i)=>cell.dataset.field=headers[i].textContent);
  }
  $('history').querySelectorAll('button').forEach((b,i)=>b.onclick=()=>{show(records.at(-1-i));window.scrollTo(0,0);$('pick').focus()});
- draw();
+ if(r.runs.length)draw();
 }
 $('download').onclick=()=>{
  const rows=current.runs.flatMap(s=>s.scores.map((score,i)=>[current.id,s.seed,i+1,score].join(',')));
  const url=URL.createObjectURL(new Blob([['experiment,seed,epoch,score',...rows].join('\n')+'\n'],{type:'text/csv'}));
  const a=document.createElement('a');a.href=url;a.download=current.id+'-scores.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
 };
-for (const r of records.slice().reverse()) $('pick').add(new Option(r.id+' · '+r.label,r.id));
+function options(){
+ $('pick').replaceChildren(...records.slice().reverse().map(r=>new Option(r.id+' · '+r.label,r.id)));
+}
+options();
 $('pick').onchange=e=>show(records.find(r=>r.id===e.target.value));
 for (const m of ['games','maxima']) $(m).onclick=()=>{mode=m;draw()};
 show(current);
+let previous='',lastUpdate=0,manual=false;
+$('pick').addEventListener('change',()=>{manual=true});
+$('history').addEventListener('click',()=>{manual=true},true);
+$('plots').addEventListener('click',e=>{if(e.target.closest('button'))manual=true},true);
+function signal(state,message){
+ $('signal').dataset.state=state;
+ $('signal').textContent=message+(lastUpdate?' · '+new Date(lastUpdate).toLocaleTimeString():'');
+}
+function freshness(){
+ if(Date.now()-lastUpdate>120000)signal('stale','Stale data');
+ else signal('live','Live');
+}
+async function refresh(){
+ try{
+   const response=await fetch('/',{headers:{Accept:'application/vnd.ax3l.metrics+json'},cache:'no-store',signal:AbortSignal.timeout(8000)});
+   if(!response.ok)throw Error();
+   const feed=await response.json(),stamp=Date.parse(feed.updated);
+   if(!Number.isFinite(stamp)||!feed.records?.length)throw Error();
+   // The two workers can receive a replacement at different times.
+   if(stamp<lastUpdate){freshness();return}
+   const data=JSON.stringify(feed.records);
+   if(previous!==data){
+     const items=new Map(archived.map(r=>[r.id,r]));
+     for(const r of feed.records)items.set(r.id,r);
+     records.splice(0,records.length,...items.values());
+     const next=manual&&items.has(current.id)?items.get(current.id):records.findLast(r=>r.runs.length)||records.at(-1);
+     options();show(next,next.id===current.id);
+     previous=data;
+   }
+   lastUpdate=stamp;
+   freshness();
+ }catch{
+   signal('stale',lastUpdate?'Updates paused':'Feed unavailable · Archive');
+ }finally{setTimeout(refresh,15000)}
+}
+if(location.protocol==='https:'||location.protocol==='http:')refresh();
 </script>
 </body>
 </html>

@@ -49,6 +49,29 @@ scripts/build-model --site --repository NadimGhaznavi/ax3l \
   --revision "$(git rev-parse HEAD)" --output "$(mktemp -d)"
 ```
 
+### 6.0.5 release review
+
+[UC-06-10](UC-06.md#uc-06-10--supervise-a-budgeted-session) adds a session
+budget, scoped token checks and the persistent Neuromancer worker to
+the 6.0.4 workflow. [UC-04](UC-04.md#live-scores-and-usage) receives
+completed results and scoped usage through a read-only mount.
+[BMOps #17](https://github.com/NadimGhaznavi/bmops/issues/17) tracks
+deployment and acceptance separately from the local image checks.
+[BMOps #18](https://github.com/NadimGhaznavi/bmops/issues/18) tracks
+the delayed receipt. A missing total must remain visible.
+
+Keep both the short integration run and the three measured reports.
+The former checks the predicted trajectory and exclusion from scoring.
+The latter confirm [Astra’s solution](../../evaluation/uc06-10/README.md)
+and preserve the three peaks outside the neural-network KPI.
+Retain archive tests for offline readers,
+live checks for freshness and receipt isolation, and the native database,
+installation, ZeroMQ, HTTP, reporting and viewer fixtures for existing
+interfaces. No obligations or dependencies were retired. Verify the
+image using the release recipe and exercise feed replacement separately.
+The developer records the verified feature commit locally because this
+release script predates automatic checkpoint enforcement.
+
 ### 6.0.4 release review
 
 Since 6.0.3, [UC-06](UC-06.md) connects the experiment brief, source
@@ -108,6 +131,7 @@ agreed client boundary and the first acceptance check for reporting.
 
 - [UC-05 · Run the default baseline](UC-05.md) · [6.0.0 review](UC-05.md#release-review)
 - [UC-06 · Run an experiment directed by Astra](UC-06.md)
+- [UC-06-10 · Supervise a budgeted session](UC-06.md#uc-06-10--supervise-a-budgeted-session) · [The first perfect game](../../evaluation/uc06-10/README.md) · [Live scores and usage](UC-04.md#live-scores-and-usage)
 - [UC-06-08 · Give Astra the research brief](UC-06.md#uc-06-08--give-astra-the-research-brief) · [Trial details](../../evaluation/README.md#share-current-trial-details)
 - [UC-06-09 · Inspect a copy of Snake Lab](UC-06.md#uc-06-09--inspect-a-copy-of-snake-lab)
 - [UC-06-06 · Manage Astra’s prompts](UC-06.md#uc-06-06--manage-astras-prompts) · [Offline preview](../../evaluation/README.md#preview-offline)

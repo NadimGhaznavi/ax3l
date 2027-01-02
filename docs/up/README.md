@@ -6,6 +6,7 @@ Keep UC-01 through UC-03 in the existing model. The dashboard is a separate
 reader interaction. No training, model selection or prompt changes are involved.
 
 - [UC-04 · Read a current experiment dashboard](UC-04.md)
+- [UC-06-07 · Managed research sessions](UC-06.md#uc-06-07--managed-research-sessions)
 
 ## Browse the project model
 
@@ -26,7 +27,8 @@ a diagram. Use `--output DIR` for a new or empty destination.
 
 Select **Analysis** to see which responsibilities belong together or
 **Design** to inspect the code that carries them out. Each section has
-a class diagram for [the baseline](UC-05.md) and [the dashboard](UC-04.md).
+a class diagram for [the baseline](UC-05.md), [the replay review](UC-06.md)
+and [the dashboard](UC-04.md).
 In [Analysis](analysis.md), select **Baseline evaluation**, then follow
 **Also appears in** to `run_baseline.py` in [Design](design.md).
 
@@ -76,6 +78,13 @@ candidate and full suite result.
 
 ## Ax3l 6.x evaluation
 
-- [UC-05 · Run the default baseline](UC-05.md) · [6.0.0 review](UC-05.md#release-review)
+[Simulation data access](UC-06.md#simulation-data-access) describes the
+agreed client boundary and the first acceptance check for reporting.
 
+- [UC-05 · Run the default baseline](UC-05.md) · [6.0.0 review](UC-05.md#release-review)
+- [UC-06 · Run an experiment directed by Astra](UC-06.md)
+- [UC-06-06 · Manage Astra’s prompts](UC-06.md#uc-06-06--manage-astras-prompts) · [Offline preview](../../evaluation/README.md#preview-offline)
+- [UC-06-05 · Native reporting tools](UC-06.md#uc-06-05--native-reporting-tools) · [Prompt files](../../evaluation/README.md#astra-prompts)
+- [UC-06-04 · Neuromancer results and feedback](UC-06.md#assessment-of-uc-06-04)
+- [UC-04 · Offline 6.x dashboard](UC-04.md#offline-6x-dashboard)
 - [One-week experiment evaluation and token budget](experiment-evaluation.md)

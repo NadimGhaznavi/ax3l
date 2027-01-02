@@ -4,6 +4,26 @@
 
 **Owner — Ax3l.** Determine what the orchestrator needs to prepare an experiment, interpret results and plan the next attempt. Estimate the token budget for that work. The one-week trial and token budget remain open.
 
+## Current procedure
+
+1. Give Astra the [experiment prompt](../../ax3l/presentation/prompts/astra/experiment.md)
+   with the [trial inputs](../../evaluation/README.md#preview-offline). Astra chooses the approach, modules, settings,
+   seeds and run lengths. No rationale, predictions or method are required.
+2. Run her submission in isolation. Preserve the original prompts, replies,
+   settings, sources, outcomes and usage. Keep shorter explorations visible.
+3. For a given submission, take the highest score in each of three completed
+   simulations of exactly 1,500 epochs on distinct master seeds. Their
+   arithmetic mean is the KPI. Short runs never enter it. A missing seed
+   leaves it pending. See [UC-06-04](UC-06.md#acceptance-for-uc-06-04).
+4. Share measured results. In a separate metered call invite Astra to
+   identify [missing simulation information](../../ax3l/presentation/prompts/astra/feedback.md).
+   Preserve her response for discussion.
+
+## Earlier evidence
+
+The following baseline and replay studies document past iterations.
+Their constraints do not carry over to Astra’s current experiments.
+
 ## First iteration · Exercise the API
 
 Follow [UC-05](UC-05.md) to run the [default 0.0.0 example](../../evaluation/README.md) once through
@@ -19,12 +39,121 @@ sources matched on readback. One execution at seed 1970 produced
 The scores were 0, 1, 0 and 0 over 177 moves with four training updates.
 This verifies the local API path only. No managed simulation was submitted.
 
-## Procedure
+## Second iteration · Supervised review and feedback
 
-1. Give the model the experiment objective and a fixed revision of the client contract. Record its questions and assumptions before clarifying the task. Capture gaps even when no simulation is submitted.
-2. Start with a built-in baseline and a replay-memory replacement. Try further combinations as time permits. Include an iteration that uses the previous run's observations to prepare the next submission.
-3. Record the experiment ID, contract revision, module choices, run IDs if issued and outcome. For each gap, identify the missing information, impact, owner and a small example that would settle it. Distinguish orchestration issues from requests to change a server interface.
-4. Repeat affected examples after clarification. At the end of the week, review outstanding needs and costs with the architect.
+[UC-06-01](UC-06.md) used the saved baseline to propose a replay change,
+then reviewed one new local execution. Astra predicted an increase in
+first-episode training loss and the measured value rose from 0.01118 to
+4.42351. Scores stayed at 0, 1, 0, 0. The
+[feedback and designer discussion](UC-06.md#designer-discussion) keep
+the question of useful learning open.
+
+| Phase | Input | Output | Total |
+| --- | ---: | ---: | ---: |
+| Review and plan | 2,833 | 976 | 3,809 |
+| Post-run feedback | 3,934 | 694 | 4,628 |
+| One supervised experiment | 6,767 | 1,670 | 8,437 |
+
+Both `gpt-6.3-astra` calls matched authenticated `ax3l6/dev` usage.
+The [record](../../evaluation/uc06-01/usage.json) includes all attempts.
+No missing counts, discarded calls or retries. Corrections consumed zero
+tokens (0%). The 39 reasoning tokens are already in output. Cached input
+was zero. Effort and verbosity were left to the provider.
+
+The two calls are the recurring cost of this procedure, including context
+supplied anew. Setup and contract inspection used no separate Astra calls.
+This excludes earlier access checks and development work. One successful
+pair and zero retry-heavy examples cannot establish a weekly cap. Measure
+further iterations before extrapolating. No week-long run has started.
+
+## Follow-up · Observe replay before extending the trial
+
+[UC-06-02](UC-06.md#assessment-of-uc-06-02) compared both policies with
+reporting off and on. Only the fourth uniform batch sampled a food reward.
+All four replacement batches sampled a terminal transition. These local
+checks cost zero Astra tokens. Keep them separate from the single
+metered experiment when estimating the weekly budget.
+
+## UC-06-03 · Reconsider replay
+
+The [trial](UC-06.md#assessment-of-uc-06-03) used two observed controls
+to revise the sampling rule. Both `gpt-6.3-astra` responses matched their
+authenticated `ax3l6/dev` transactions. See the [call record](../../evaluation/uc06-03/usage.json).
+
+| Phase | Input | Output | Total |
+| --- | ---: | ---: | ---: |
+| Reconsider strategy and plan | 1,986 | 1,170 | 3,156 |
+| Post-run feedback | 4,055 | 687 | 4,742 |
+| UC-06-03 | 6,041 | 1,857 | 7,898 |
+
+The 32 reasoning tokens are included in output. No cached input, missing
+usage, failed calls, discarded answers or retries. Correction share was
+0%. The planning transaction succeeded despite an interruption in the
+supervising session. No separate discovery call was needed.
+
+UC-06-01 and UC-06-03 together used **16,335 tokens** for two supervised
+experiments with feedback. UC-06-02 used none. The two planning prompts
+covered different material. Neither iteration measured retry-heavy work,
+so the weekly cap remains open.
+
+## UC-06-04 · Token consumption
+
+[Astra’s first scored experiment](UC-06.md#assessment-of-uc-06-04) used
+two metered calls. Both matched authenticated `ax3l6/dev` transactions.
+The [usage record](../../evaluation/uc06-04/usage.json) includes digests,
+model settings and timing.
+
+| Phase | Input | Output | Total |
+| --- | ---: | ---: | ---: |
+| Objective and API to submission | 1,221 | 2,703 | 3,924 |
+| Post-run feedback | 2,064 | 2,554 | 4,618 |
+| UC-06-04 | 3,285 | 5,257 | 8,542 |
+
+Output includes 1,259 reasoning tokens. No cached input, missing counts,
+retries, corrections or discarded responses. Cumulative Astra consumption
+was **24,877 tokens** across UC-06-01 to UC-06-04. Only UC-06-04 measured
+this procedure. One scored experiment cannot establish the weekly budget.
+
+## UC-06-05 · Reporting access
+
+The [single question](../../evaluation/uc06-05/question.md) took five
+metered turns. Each turn includes the preceding context. The
+[record](../../evaluation/uc06-05/usage.json) retains the exact tool
+arguments, reply digests and usage without private transaction IDs.
+Prompt bytes here measure the full serialized native request, including
+tools and history. Earlier one-shot records measure prompt text.
+
+| Turn | Tool calls | Input | Output | Total |
+| --- | ---: | ---: | ---: | ---: |
+| Discover tables and rules | 2 | 257 | 44 | 301 |
+| Inspect fields and count simulations | 3 | 923 | 68 | 991 |
+| Read settings and outcomes | 2 | 1,705 | 140 | 1,845 |
+| Compare episodes and check replay | 3 | 4,581 | 213 | 4,794 |
+| Answer | 0 | 5,392 | 3,017 | 8,409 |
+| UC-06-05 | 10 | 12,858 | 3,482 | 16,340 |
+
+All five authenticated receipts matched. The output includes 28 reasoning
+tokens. No cached input, retries, corrections or missing usage. Cumulative
+consumption through UC-06-05 is **41,217 tokens**. This read-only inquiry
+measures discovery and analysis separately from a scored experiment.
+
+## UC-06-07 · Managed sessions
+
+Use the authenticated session total once. Tool result submissions and status
+polls share that total. Compare the reported input and output with the
+development receipt and keep the reasoning and cached subsets separate.
+Report OpenAI’s best-effort session spend in whole US cents when available.
+An absent value is unknown. Keep this project usage separate from plan
+allowance and distinguish a history lookup from a fresh simulation query.
+
+[The first managed session](../../evaluation/uc06-07/usage.json) used
+520,953 input tokens (480,800 cached) and 8,600 output tokens (1,450
+reasoning). OpenAI and shared accounting agreed on **529,553 total**.
+The completed session reported an estimated US$0.93. The final OpenAI Analytics
+view showed 21 requests and matched all three token counts. The earlier
+US$0.51 and 239,569 tokens were a partial observation. The 21 requests,
+43 Snake Lab results and one accounting receipt describe different parts
+of the same review. No scoring run was involved.
 
 ## Token budget
 

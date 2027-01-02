@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ax3l 6.x · Experiment dashboard</title>
+<link rel="icon" href="data:,">
+<style>
+*{box-sizing:border-box}
+:root{--ink:#152e2b;--muted:#51685f;--line:#dbe4de;--teal:#006e59;--lime:#c7f88e}
+body{margin:0;background:#f4f7f4;color:var(--ink);font:15px/1.5 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+main,nav{width:min(1230px,94%);margin:auto}
+header{background:#102f2a;color:white}
+nav,.toolbar,.flex,.legend{display:flex;align-items:center;gap:14px}
+nav{height:66px}.brand{font-size:24px;letter-spacing:-1px;font-weight:750}
+.grow{flex:1}.version{border:1px solid #53736a;border-radius:5px;padding:1px 7px;font:13px monospace;color:var(--lime)}
+nav .title{border-left:1px solid #4e6b65;padding-left:18px;margin-left:6px;color:#e3ede7}
+nav small{color:#b7d1c6;letter-spacing:.5px}
+.toolbar{justify-content:space-between;flex-wrap:wrap;margin:28px 0 20px}
+h1,h2,p{margin:0}h1{font-size:clamp(27px,3.5vw,38px);letter-spacing:-1.25px;line-height:1.25}
+h2{font-size:19px;letter-spacing:-.55px}p,small,label{color:var(--muted);font-size:13px}
+.kicker{color:var(--teal);font:700 12px/1.8 ui-monospace,monospace;letter-spacing:1.3px;text-transform:uppercase}
+select,button{font:inherit;font-size:13px;color:inherit;cursor:pointer;background:white;border:1px solid #cbd8d1;border-radius:8px;padding:9px 12px}
+select{width:100%;margin-top:4px}
+button:hover,select:hover{border-color:var(--teal)}
+:focus-visible{outline:3px solid #2e927d;outline-offset:3px}
+.stats{display:grid;grid-template-columns:1.14fr 1fr 1fr 1fr;gap:14px}
+article,.stat{background:white;border:1px solid var(--line);border-radius:15px;min-width:0}
+.stat{padding:17px 21px}.stat b{display:block;font-size:32px;line-height:1.4;letter-spacing:-1px}
+.stat span{font-size:13px;font-weight:600}.stat:first-child{background:#154d42;border-color:#154d42;color:white}
+.stat:first-child b{color:var(--lime)}.stat:first-child small{color:#d7ebe1}
+.plots{display:grid;grid-template-columns:1.25fr 1fr;gap:16px;margin:16px 0}
+article{padding:19px 21px}.plot{height:276px;min-width:0}
+.flex{justify-content:space-between;flex-wrap:wrap;gap:8px}
+.legend{flex-wrap:wrap;gap:8px;margin-top:12px}
+.legend button,.switch button{padding:5px 9px;font-size:12px;font-weight:600}
+button[aria-pressed=true]{background:#e5f4ec;border-color:#b2d5c4;color:#095340}
+button[aria-pressed=false]{color:#687671;background:white}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px}
+.switch{display:flex;gap:4px;margin-top:12px}
+.table-wrap{overflow:auto}
+table{border-collapse:collapse;width:100%;white-space:nowrap;text-align:right;font-size:14px}
+td,th{padding:11px 9px;border-bottom:1px solid var(--line)}
+td:first-child,th:first-child{text-align:left;padding-left:0}
+th{font-weight:500;font-size:12px;color:var(--muted)}
+tbody tr:last-child td{border:0}
+td strong{font-size:17px;color:var(--teal)}
+#history button{padding:0;border:none;color:var(--teal);font-weight:650;text-align:left}
+#history tr.active{background:#f0f8f3}
+#history td:first-child{padding-left:8px}
+.history{margin-top:16px}
+footer{margin:20px 0 34px;color:var(--muted);font-size:12px}
+@media(max-width:1000px){.plots{grid-template-columns:1fr}.stats{grid-template-columns:1fr 1fr}.plot{height:254px}}
+@media(max-width:600px){nav{gap:8px;height:56px}nav small{display:none}nav .title{padding-left:10px;font-size:13px}
+.stats{gap:8px}.stat{padding:12px}.stat b{font-size:25px}.stat small{font-size:11px}.stat span{font-size:12px}
+article{padding:14px}.toolbar{margin:19px 0 14px}.toolbar label{width:100%}.legend{gap:4px}
+.legend button{padding:5px 6px;font-size:11px}.plots{margin:10px 0;gap:10px}.history{margin-top:10px}}
+</style>
+<script>/*PLOTLY*/</script>
+</head>
+<body>
+<header><nav aria-label="Ax3l">
+<svg width="34" height="34" viewBox="0 0 36 36" aria-hidden="true"><path d="M5 29h21a5 5 0 0 0 0-10H11a6 6 0 0 1 0-12h11" stroke="#c7f88e" stroke-width="6" stroke-linecap="round" fill="none"/><rect x="18" y="2" width="13" height="10" rx="4" fill="#c7f88e"/><circle cx="27" cy="5.5" r="1.5" fill="#102f2a"/></svg>
+<span class="brand">Ax3l</span><span class="version">6.x</span><span class="title">Experiment dashboard</span>
+<span class="grow"></span><small>SNAKE LAB &nbsp; / &nbsp; OFFLINE SNAPSHOT</small>
+</nav></header>
+<main>
+<div class="toolbar"><div><div class="kicker" id="id"></div><h1 id="name"></h1></div>
+<label>Experiment<select id="pick"></select></label></div>
+<div class="stats" id="stats" aria-live="polite"></div>
+<div class="plots">
+<article><h2>Experiment high scores</h2><p>Best game so far at each epoch. Select a seed to isolate it.</p>
+<div id="legend" class="legend"></div><div id="peaks" class="plot" role="img" aria-label="Running high score per seed"></div></article>
+<article><h2>Score distribution</h2><p id="dist-description"></p>
+<div class="switch"><button id="games">All games</button><button id="maxima">Simulation peaks</button></div>
+<div id="dist" class="plot" role="img" aria-label="Score frequency histogram"></div></article>
+</div>
+<article><div class="flex"><h2>Simulation results</h2><button id="download">Download scores ↓</button></div>
+<div class="table-wrap"><table><thead><tr><th>Master seed</th><th>Epochs</th><th>High score</th><th>First reached</th><th>Mean score</th><th>Moves</th><th>Wall</th><th>Body</th><th>Move limit</th></tr></thead><tbody id="results"></tbody></table></div>
+<p id="rule"></p></article>
+<article class="history"><h2>Experiment history</h2>
+<div class="table-wrap"><table><thead><tr><th>Experiment</th><th>Run type</th><th>Simulations</th><th>Games</th><th>Best game</th><th>Mean of peaks</th><th>Astra tokens</th></tr></thead><tbody id="history"></tbody></table></div>
+<p>Short simulations are exploratory. UC-06-02 repeated earlier runs to verify reporting and is excluded from this comparison.</p>
+</article>
+<footer>Ax3l 6.x · Recorded simulation results only · Scores count food eaten per game. Seed selection filters the charts only.</footer>
+</main>
+<script>
+const records=/*HISTORY*/;
+const $=id=>document.getElementById(id), fmt=n=>n.toLocaleString('en-US');
+const colors=['#00785e','#6258c6','#c56523'];
+let current=records.at(-1), selected=null, mode='games';
+const sum=values=>values.reduce((a,b)=>a+b,0);
+const games=r=>sum(r.runs.map(s=>s.epochs));
+const peak=r=>r.runs.length?Math.max(...r.runs.map(s=>s.high_score)):'—';
+const kpi=r=>r.kpi===null?'—':r.kpi.toFixed(2);
+const kind=r=>r.kpi!==null?'Scored':r.eligible?'Incomplete':'Exploratory';
+const dot=i=>'<span class="dot" style="background:'+colors[i%colors.length]+'"></span>';
+function plot(id,data,x,y){
+  const axis={gridcolor:'#e2ebe6',zerolinecolor:'#cbdad2',rangemode:'tozero',fixedrange:true,automargin:true};
+  Plotly.react(id,data,{margin:{l:44,r:15,t:16,b:48},font:{family:'system-ui',size:11,color:'#51685f'},showlegend:false,
+    xaxis:{...axis,title:{text:x,standoff:10},showgrid:false,...(id==='dist'?{rangemode:'normal'}:{})},
+    yaxis:{...axis,title:{text:y,standoff:7},...(data.every(t=>Math.max(...t.y)<=4)?{dtick:1}:{})},
+    hovermode:'x unified',hoverlabel:{bgcolor:'#fff'}},
+    {responsive:true,displayModeBar:false,scrollZoom:false});
+}
+function draw(){
+ const runs=current.runs.filter(r=>selected===null||r.seed===selected);
+ $('legend').innerHTML=[['All',null],...current.runs.map((r,i)=>[dot(i)+r.seed,r.seed])].map(([s,k])=>
+   '<button aria-pressed="'+(selected===k)+'">'+s+'</button>').join('');
+ Array.from($('legend').children).forEach((b,i)=>b.onclick=()=>{selected=i?current.runs[i-1].seed:null;draw();$('legend').children[i].focus()});
+ plot('peaks',runs.map(r=>{
+   let high=0;
+   return {x:r.scores.map((_,i)=>i+1),y:r.scores.map(v=>high=Math.max(high,v)),name:'Seed '+r.seed,
+     type:'scatter',mode:'lines',line:{shape:'hv',width:2.5,color:colors[current.runs.indexOf(r)%colors.length]},
+     hovertemplate:'Seed '+r.seed+' · %{y}<extra></extra>'}
+ }),'Epoch','High score');
+ const all=mode==='games', scores=runs.flatMap(r=>all?r.scores:[r.high_score]);
+ const bins=Array(Math.max(0,...scores)+1).fill(0);
+ scores.forEach(v=>bins[v]++);
+ $('dist-description').textContent=all?fmt(scores.length)+' games, including zero scores.':'One highest game per selected simulation.';
+ for(const m of ['games','maxima']) $(m).setAttribute('aria-pressed',mode===m);
+ plot('dist',[{type:'bar',x:bins.map((v,i)=>i),y:bins,name:all?'Games':'Simulations',marker:{color:'#128269'},
+    hovertemplate:'%{y} '+(all?'games':'simulations')+'<extra></extra>'}],'Score',all?'Games':'Simulations');
+}
+function show(r){
+ current=r;selected=null;mode='games';$('pick').value=r.id;
+ $('name').textContent=r.label;
+ $('id').textContent=r.id+'  /  '+kind(r)+(r.id==='UC-06-04'?'  /  Neuromancer':'');
+ $('stats').innerHTML=[
+   ['Mean high score',kpi(r),r.eligible+' of 3 qualifying seeds'],
+   ['Best game',peak(r),'Food eaten in one game'],
+   ['Games played',fmt(games(r)),r.runs.length+' simulation'+(r.runs.length===1?'':'s')],
+   ['Moves made',fmt(sum(r.runs.map(s=>s.moves))),r.tokens?fmt(r.tokens)+' Astra tokens':'']
+ ].map(([a,b,c])=>'<div class="stat"><span>'+a+'</span><b>'+b+'</b><small>'+c+'</small></div>').join('');
+ $('results').innerHTML=r.runs.map((s,i)=>'<tr><td>'+dot(i)+s.seed+'</td><td>'+fmt(s.epochs)+'</td><td><strong>'+s.high_score+
+  '</strong></td><td>Epoch '+fmt(s.peak_episode)+'</td><td>'+(sum(s.scores)/s.epochs).toFixed(2)+'</td><td>'+fmt(s.moves)+
+  '</td><td>'+fmt(s.outcomes.wall||0)+'</td><td>'+fmt(s.outcomes.snake||0)+'</td><td>'+fmt(s.outcomes.max_moves||0)+'</td></tr>').join('');
+ $('rule').textContent=(r.kpi===null?'KPI pending. ':'')+'The KPI averages the high scores of three distinct seeds at 1,500 epochs each.';
+ $('history').innerHTML=records.slice().reverse().map(s=>'<tr class="'+(r===s?'active':'')+'"><td><button>'+s.id+' · '+s.label+
+  '</button></td><td>'+kind(s)+'</td><td>'+s.runs.length+'</td><td>'+fmt(games(s))+'</td><td>'+peak(s)+'</td><td>'+kpi(s)+
+  '</td><td>'+(s.tokens?fmt(s.tokens):'—')+'</td></tr>').join('');
+ $('history').querySelectorAll('button').forEach((b,i)=>b.onclick=()=>{show(records.at(-1-i));window.scrollTo(0,0);$('pick').focus()});
+ draw();
+}
+$('download').onclick=()=>{
+ const rows=current.runs.flatMap(s=>s.scores.map((score,i)=>[current.id,s.seed,i+1,score].join(',')));
+ const url=URL.createObjectURL(new Blob([['experiment,seed,epoch,score',...rows].join('\n')+'\n'],{type:'text/csv'}));
+ const a=document.createElement('a');a.href=url;a.download=current.id+'-scores.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+};
+for (const r of records.slice().reverse()) $('pick').add(new Option(r.id+' · '+r.label,r.id));
+$('pick').onchange=e=>show(records.find(r=>r.id===e.target.value));
+for (const m of ['games','maxima']) $(m).onclick=()=>{mode=m;draw()};
+show(current);
+</script>
+</body>
+</html>

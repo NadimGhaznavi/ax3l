@@ -1,0 +1,46 @@
+{
+  "scope": "ax3l6/dev",
+  "stream": false,
+  "calls": [
+    {
+      "sequence": 1,
+      "application": "ax3l6",
+      "model": "gpt-6.3-astra",
+      "effective_model": "gpt-6.3-astra",
+      "status": "succeeded",
+      "started_at": "2027-01-02T07:09:01.262547+00:00",
+      "finished_at": "2027-01-02T07:12:40.054671+00:00",
+      "duration_ms": 218714,
+      "prompt_bytes": 2074,
+      "response_bytes": 4919,
+      "first_text_ms": null,
+      "cached_input_tokens": 480800,
+      "cache_write_input_tokens": null,
+      "reasoning_output_tokens": 1450,
+      "input_tokens": 520953,
+      "output_tokens": 8600,
+      "total_tokens": 529553
+    }
+  ],
+  "prompt_sha256": "56e2b2177ea1f26b746c049ad2b7c35cd2f9faa5c0e1cc4e4e6283baf6ae8a10",
+  "response_sha256": "3f12393ed3593375642e39931e1039fa138fc84b0e84fb4398fe93f3f4086ed4",
+  "totals": {
+    "input_tokens": 520953,
+    "output_tokens": 8600,
+    "total_tokens": 529553
+  },
+  "api": "agents",
+  "effort": "persistent",
+  "time_awareness": true,
+  "items": {
+    "message": 6,
+    "function_call": 48,
+    "function_call_output": 48,
+    "reasoning": 16
+  },
+  "function_calls": 43,
+  "spend_control": {
+    "limit": null,
+    "consumed": 93
+  }
+}

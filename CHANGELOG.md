@@ -9,6 +9,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [6.0.5] - 2027-01-02 @ 04:23
+
 ### Summary
 
 Astra can check usage during a supervised session with a US dollar budget.

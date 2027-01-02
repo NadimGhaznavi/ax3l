@@ -10,13 +10,22 @@ from ax3l.interface.SnakeLabMcp import reporting
 from ax3l.interface.SourceCopy import SourceCopy
 
 
-def configuration(prompt, model, stores, catalog):
+USAGE = dict(name="session_usage", description=(
+    "Read this session's cumulative OpenAI token counts and spend_control. "
+    "Limit and consumed are in US cents. Readings can lag. Null means unknown."),
+    inputSchema=dict(type="object", properties={}, additionalProperties=False))
+
+
+def configuration(prompt, model, stores, catalog, budget_cents=None):
     # Agents function definitions use the original MCP schema without Responses' strict field.
     functions = [dict(type="function", name=t["name"], description=t["description"],
                       parameters=t["inputSchema"]) for t in catalog.values()]
     agent = dict(model=model, reasoning=dict(effort="persistent"),
                  experimental=dict(time_awareness=True), tools=stores + functions)
-    return dict(agent=agent, environment=dict(type="none"), input=prompt, stream=False)
+    request = dict(agent=agent, environment=dict(type="none"), input=prompt, stream=False)
+    if budget_cents is not None:
+        request["spend_control"] = dict(limit=budget_cents)
+    return request
 
 
 def confirm_agent(session, requested):
@@ -30,7 +39,7 @@ def confirm_agent(session, requested):
             raise ValueError("The managed session did not confirm the requested tools")
 
 
-async def results(actions, catalog, record, submitted, source: SourceCopy | None):
+async def results(actions, catalog, record, submitted, source: SourceCopy | None, reading=None):
     """An accepted result may still be listed while the service resumes the turn."""
     pending = []
     for action in actions:
@@ -53,7 +62,9 @@ async def results(actions, catalog, record, submitted, source: SourceCopy | None
         for action in pending:
             name = action["name"]
             record("call", action)
-            if source and name == source.name:
+            if reading is not None and name == USAGE["name"]:
+                result = reading if action["arguments"] == {} else dict(error="Expected no arguments")
+            elif source and name == source.name:
                 result = source.read(action["arguments"])
             else:
                 if lab is None:
@@ -84,11 +95,17 @@ def answer(items, record):
     return messages[-1], dict(counts)
 
 
-async def managed(prompt, astra, api: Agents, record, source: SourceCopy | None = None):
+async def managed(prompt, astra, api: Agents, record, source: SourceCopy | None = None, *, budget_cents=None):
+    if budget_cents is not None and (type(budget_cents) is not int or budget_cents <= 0):
+        raise ValueError("Expected a positive session budget in US cents")
     stores = api.stores()
     async with reporting() as lab:
         catalog = source.catalog(lab.tools) if source else lab.tools
-    request = configuration(prompt, astra.settings.MODEL, stores, catalog)
+    if budget_cents is not None:
+        if USAGE["name"] in catalog:
+            raise ValueError("Reporting and session tool names overlap")
+        catalog = catalog | {USAGE["name"]: USAGE}
+    request = configuration(prompt, astra.settings.MODEL, stores, catalog, budget_cents)
     record("start", request)
     submitted = {}
     data = encode(request)
@@ -97,17 +114,44 @@ async def managed(prompt, astra, api: Agents, record, source: SourceCopy | None 
         ident = identifier(session["id"])
         metrics.provider_id = ident
         record("session", dict(id=ident, agent=session["agent"]))
-        confirm_agent(session, request["agent"])
+        previous = None
+        stopped = False
+        usage_polls = 0
         while True:
             if session["id"] != ident:
                 raise ValueError("Unexpected agent session ID")
             status = session["status"]
-            if status not in ("in_progress", "requires_action"):
+            active = status in ("in_progress", "requires_action")
+            reading = None
+            if budget_cents is not None:
+                control = session.get("spend_control")
+                reading = dict(usage=session.get("usage"), spend_control=control)
+                if reading != previous:
+                    record("reading", reading)
+                    previous = reading
+                if not control or control.get("limit") != budget_cents:
+                    if active and not stopped:
+                        api.submit(ident, [dict(type="agent.session.input.cancel")])
+                        record("cancel", "Unconfirmed session budget")
+                    stopped = True
+            if not stopped:
+                confirm_agent(session, request["agent"])
+            if not active:
+                # A completed turn may precede its counters. Keep the original
+                # transaction open while reading the same session, never resubmit.
+                if (status in ("idle", "budget_reached") and session.get("usage") is None
+                        and not stopped and usage_polls < 15):
+                    usage_polls += 1
+                    if usage_polls == 1:
+                        record("waiting_for_usage", status)
+                    await asyncio.sleep(2)
+                    session = api.session(ident)
+                    continue
                 break
-            if status == "requires_action":
+            if not stopped and status == "requires_action":
                 if not session["required_actions"]:
                     raise ValueError("Missing pending actions")
-                events = await results(session["required_actions"], catalog, record, submitted, source)
+                events = await results(session["required_actions"], catalog, record, submitted, source, reading)
                 if events:
                     api.submit(ident, events)
             await asyncio.sleep(2)
@@ -117,6 +161,10 @@ async def managed(prompt, astra, api: Agents, record, source: SourceCopy | None 
         record("outcome", dict(status=status, usage=session.get("usage"),
                                spend_control=session.get("spend_control"), error=session.get("error")))
         astra.measure(dict(id=ident, model=session["agent"]["model"], usage=session.get("usage")), metrics)
+        if stopped:
+            raise RuntimeError("Managed session did not confirm the requested budget")
+        if status == "budget_reached":
+            raise RuntimeError("Managed session reached its budget. Inspect the private outcome")
         if status != "idle" or session.get("error"):
             raise RuntimeError("Managed session did not complete. Inspect the private outcome")
         if (metrics.input_tokens is None or metrics.output_tokens is None

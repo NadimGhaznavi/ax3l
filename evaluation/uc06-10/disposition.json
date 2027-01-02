@@ -1,0 +1,4 @@
+{
+  "status": "outside_experiment",
+  "reason": "A programmed Hamiltonian controller uses a learned reward table. No neural network was trained."
+}

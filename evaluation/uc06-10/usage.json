@@ -1,0 +1,47 @@
+{
+  "scope": "ax3l6/dev",
+  "stream": false,
+  "calls": [
+    {
+      "sequence": 1,
+      "application": "ax3l6",
+      "model": "gpt-6.3-astra",
+      "effective_model": "gpt-6.3-astra",
+      "status": "succeeded",
+      "started_at": "2027-01-02T08:46:59.904927+00:00",
+      "finished_at": "2027-01-02T09:02:23.542598+00:00",
+      "duration_ms": 923599,
+      "prompt_bytes": 7509,
+      "response_bytes": 17328,
+      "first_text_ms": null,
+      "cached_input_tokens": 3460888,
+      "cache_write_input_tokens": null,
+      "reasoning_output_tokens": 11887,
+      "input_tokens": 3545825,
+      "output_tokens": 33659,
+      "total_tokens": 3579484
+    }
+  ],
+  "prompt_sha256": "af537bb446183f1cccef37f39062ec49003d14c77869bd982c3ff7560cadf036",
+  "response_sha256": "54a731c85137b262df5e2a7a9c97be3465f4b08c4535399a31a533b4d091cb09",
+  "totals": {
+    "input_tokens": 3545825,
+    "output_tokens": 33659,
+    "total_tokens": 3579484
+  },
+  "api": "agents",
+  "effort": "persistent",
+  "time_awareness": true,
+  "spend_control": {
+    "limit": 500,
+    "consumed": 357
+  },
+  "source": "Completed session and matching turn",
+  "journal_complete": false,
+  "tools": {
+    "session_usage": 35,
+    "simulation_contract": 1,
+    "kb_tool": 42,
+    "query": 12
+  }
+}
